@@ -121,7 +121,7 @@ const ALUMNO = [
     titulo: 'No veo mi certificado',
     claves: ['no veo mi certificado', 'no aparece mi constancia', 'donde esta mi constancia', 'donde esta mi diploma', 'no me dieron certificado', 'termine y no tengo certificado'],
     pasos: [
-      'Revisa que cumpliste la regla del curso: aprobar el **examen final** (normalmente con 80%) o completar las lecciones obligatorias.',
+      'Revisa que cumpliste lo que pide el curso: las lecciones, la **encuesta de satisfacción** y la calificación mínima en sus exámenes (normalmente 80%). Algunos diplomados presenciales no entregan certificado en el portal.',
       'Si tu curso se termina por lecciones, en el aula toca **Obtener mi certificado**.',
       'Entra a **Certificados** del menú: arriba están los de cursos y abajo las **Constancias de webinars**.',
       'Las constancias de webinar se desbloquean en **Webinars**, dentro de la tarjeta de la sesión.',
@@ -198,7 +198,7 @@ const ALUMNO = [
     claves: ['mi avance no se guarda', 'no se marca la leccion', 'leccion no se completa', 'progreso en cero', 'no avanza el porcentaje'],
     pasos: [
       'Los **videos** cuentan como vistos al llegar al **90%**.',
-      'Los **PDF, lecturas y páginas** se marcan con **Marcar como completada**.',
+      'Los **PDF, lecturas y páginas** se completan solos después de un rato de lectura, o con **Marcar como completada**.',
       'Las **tareas** cuentan al entregarlas; si te piden corregir, la lección vuelve a quedar pendiente.',
       'Recarga la página: el avance se guarda en tu cuenta, no en el dispositivo.',
     ],
@@ -393,6 +393,38 @@ const ALUMNO = [
     texto: 'Es donde tomas tus cursos, presentas exámenes, te registras a webinars gratuitos y descargas tus certificados.',
     flujo: 'info_portal',
   },
+  {
+    id: 'f-campus-virtual',
+    tipo: 'faq',
+    roles: ['publico', 'alumno'],
+    pantallas: ['acceso', 'publico'],
+    titulo: '¿Dónde está el Campus Virtual?',
+    claves: ['campus virtual', 'campus', 'talentlms', 'plataforma anterior', 'campus hce', 'entrar al campus'],
+    texto: 'El Campus Virtual ahora es el **Portal HCE**. Entras en **healthcareexp.com/login** con tu correo y tu contraseña, desde la computadora o instalado como app en tu celular. Si es tu primera vez, toca **Crear cuenta**.',
+    flujo: 'info_portal',
+  },
+  {
+    id: 'f-formas-pago',
+    tipo: 'faq',
+    roles: ['publico', 'alumno'],
+    pantallas: ['publico', 'alumno:explore'],
+    titulo: 'Formas de pago',
+    claves: ['formas de pago', 'como pago', 'pagar en dolares', 'pagar en pesos', 'oxxo', 'efectivo', 'tipo de cambio', 'tarjeta'],
+    texto: 'Pagas en línea con tarjeta de crédito o débito, en **pesos (MXN)** o en **dólares (USD)**. El tipo de cambio de referencia es **1 USD = 18 MXN**. En el ECMO Nursing Care Course, en pesos, también puedes pagar en **efectivo en OXXO**. Si prefieres transferencia, escríbenos por WhatsApp. Hay factura CFDI 4.0.',
+  },
+  {
+    id: 'f-sin-conexion',
+    tipo: 'faq',
+    roles: ['alumno'],
+    pantallas: ['aula', 'alumno:courses'],
+    titulo: 'Estudiar sin internet y descargar PDF',
+    claves: ['sin internet', 'sin conexion', 'offline', 'descargar curso', 'descargar pdf', 'guardar curso', 'pdf no se ve en el celular'],
+    pasos: [
+      'Al inicio del curso toca **Guardar el curso sin conexión** para llevarte todas sus lecciones; también puedes guardar una sola lección.',
+      'En el temario, una marca te dice qué lecciones ya están disponibles sin internet.',
+      'Los PDF se ajustan al ancho del celular y tienen el botón **Descargar** a la vista.',
+    ],
+  },
 ];
 
 /* ── 3. Administrador: problemas y preguntas frecuentes ─────────────────── */
@@ -543,7 +575,7 @@ const ADMIN = [
     claves: ['no le sale el certificado', 'alumno sin certificado', 'certificado no se genera', 'no se emitio la constancia'],
     pasos: [
       'Revisa en el curso la pestaña **Certificado**: debe tener plantilla.',
-      'En **Reglas**, revisa cómo se termina el curso (examen final o lecciones).',
+      'En **Reglas → Certificado**, revisa que el curso **entregue certificado** y qué pide (lecciones, encuestas, calificación mínima o porcentaje del video).',
       'En **Alumnos → Reporte completo** ve si el alumno ya cumplió la regla.',
       'Si el curso termina por lecciones, el alumno debe tocar **Obtener mi certificado** en el aula.',
     ],
@@ -645,9 +677,40 @@ const ADMIN = [
     pasos: [
       'En **Mensajes**, toca **Nuevo comunicado**.',
       'Elige **Dónde se muestra**: **Interno** (portal del alumno) o **Externo** (página de inicio).',
+      'Si es interno, en **Para** elige **Todos los alumnos** o **un grupo**.',
       'Pon las fechas **Desde** y **Hasta** y guarda.',
     ],
     ir: irAdmin('mensajes', 'Ir a Mensajes'),
+  },
+  {
+    id: 'a-mensajes-programados',
+    tipo: 'faq',
+    roles: ['admin'],
+    pantallas: ['admin:mensajes'],
+    titulo: 'Programar un mensaje o recordatorio',
+    claves: ['programar mensaje', 'recordatorio programado', 'mandar despues', 'recordatorio de examen', 'avisar manana', 'mensaje con fecha'],
+    pasos: [
+      'En **Mensajes**, toca **Nuevo mensaje** y elige a quién: una persona, un grupo, los inscritos de un curso o todos.',
+      'Escribe el asunto y el mensaje (puedes usar negritas, viñetas y colores).',
+      'Marca **Programar envío**, elige la fecha y la hora y toca **Programar**.',
+      'Sale solo a esa hora (con hasta 10 minutos de diferencia): al portal y al correo del alumno, a nombre de **Academia HCE**.',
+      'En la pestaña **Programados** ves los pendientes y puedes cancelarlos.',
+    ],
+    ir: irAdmin('mensajes', 'Ir a Mensajes'),
+  },
+  {
+    id: 'a-preinscripcion',
+    tipo: 'faq',
+    roles: ['admin'],
+    pantallas: ['admin:courses', 'admin:students'],
+    titulo: 'Inscribir correos que aún no tienen cuenta',
+    claves: ['pre inscripcion', 'preinscripcion', 'sin cuenta', 'no tiene cuenta', 'inscribir antes de registrarse', 'lista de correos'],
+    pasos: [
+      'En el curso, pestaña **Alumnos** → **Inscribir**, pega la lista de correos.',
+      'Quien ya tiene cuenta queda inscrito al momento. Quien no, queda **pre-inscrito**.',
+      'En cuanto esa persona se registra con ese mismo correo, entra sola al curso y le llega el aviso de curso asignado. No hace falta volver a pegarlo.',
+    ],
+    ir: irAdmin('courses', 'Ir a Cursos'),
   },
   {
     id: 'a-notificaciones',

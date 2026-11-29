@@ -49,7 +49,7 @@ export const GUIA_ADMIN = [
         ir: { tab: 'certificates', texto: 'Ir a Certificados' },
         pasos: [
           'En el curso, la pestaña **Certificado** define la plantilla y dónde se escribe el nombre del alumno.',
-          'En **Reglas** decides cómo se termina el curso: con examen final o completando las lecciones.',
+          'En **Reglas → Certificado** decides si el curso entrega certificado y qué pide: lecciones, encuestas y calificación mínima en los exámenes que elijas (en webinars, el porcentaje del video).',
           'Cuando el alumno cumple la regla, la constancia se emite sola, con folio.',
           'En **Certificados** del menú ves las emitidas y quiénes están por terminar.',
         ],
@@ -69,7 +69,7 @@ export const GUIA_ADMIN = [
           'Revisa los datos del alumno. Si aplica, elige su **Grupo** y los cursos adicionales.',
           'Toca **Activar cuenta**. Si no corresponde, **Rechazar cuenta**.',
         ],
-        nota: 'Mientras su cuenta esté en revisión, el alumno puede entrar pero ve sus cursos cerrados.',
+        nota: 'Casi todas las cuentas nuevas ya nacen activas; aquí solo aparecen las que piden aprobación (por ejemplo, de una división).',
       },
       {
         id: 'inscribir-a-mano',
@@ -203,9 +203,9 @@ export const GUIA_ALUMNO = [
         resumen: 'Cuando terminas el curso.',
         ir: { tab: 'certificates', texto: 'Ir a Certificados' },
         pasos: [
-          'Termina las lecciones obligatorias o aprueba el examen final, según tu curso.',
+          'Cumple lo que pide tu curso: sus lecciones, la encuesta de satisfacción y la calificación mínima en sus exámenes.',
           'Entra a **Certificados** y toca **Descargar**.',
-          'Tu constancia lleva un folio único y queda guardada en tu perfil.',
+          'Tu constancia lleva un folio único y un **código QR**: al escanearlo se comprueba que es válida.',
         ],
       },
     ],
