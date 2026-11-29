@@ -19,7 +19,121 @@ export const REGLAS_BASE = {
   // 'secuencial': cada lección se abre al terminar las obligatorias anteriores
   // (supabase/curso-avance.sql). 'libre': en el orden que quiera el alumno.
   orden_avance: 'libre',
+  // Requisitos del certificado (supabase/certificados-requisitos.sql). Estos
+  // valores repiten lo de siempre: lecciones según la regla de finalización,
+  // examen final heredado si el curso tiene preguntas y nada más.
+  entrega_certificado: true,
+  // null: las lecciones de la regla de finalización. Lista: solo esas.
+  cert_lecciones: null,
+  cert_encuestas: [],
+  cert_examenes: [],
+  // null: basta con aprobar cada examen elegido con su propio mínimo.
+  cert_promedio_min: null,
+  cert_promedio_modo: 'promedio',
+  cert_examen_final: true,
+  // null: un curso de un solo video pide verlo completo (90%).
+  cert_video_min: null,
+  cert_qr_posicion: 'abajo-derecha',
 };
+
+/** Columnas de los requisitos del certificado, con su valor de siempre. */
+export const CERT_BASE = {
+  entrega_certificado: true,
+  cert_lecciones: null,
+  cert_encuestas: [],
+  cert_examenes: [],
+  cert_promedio_min: null,
+  cert_promedio_modo: 'promedio',
+  cert_examen_final: true,
+  cert_video_min: null,
+  cert_qr_posicion: 'abajo-derecha',
+};
+
+export const POSICIONES_QR = {
+  'abajo-derecha': 'Abajo a la derecha',
+  'abajo-izquierda': 'Abajo a la izquierda',
+  'arriba-derecha': 'Arriba a la derecha',
+  'arriba-izquierda': 'Arriba a la izquierda',
+};
+
+export const FALTA_MIGRACION_CERT = 'Para los requisitos del certificado falta correr en Supabase la migración certificados-requisitos.sql.';
+
+const idsValidos = (valor) => (Array.isArray(valor)
+  ? [...new Set(valor.map(Number).filter((n) => Number.isInteger(n) && n > 0))]
+  : null);
+
+const enteroOpcional = (valor, mensaje) => {
+  if (valor === '' || valor == null) return null;
+  const n = Number(valor);
+  if (!Number.isInteger(n) || n < 1 || n > 100) throw new Error(mensaje);
+  return n;
+};
+
+/** Los requisitos del certificado listos para guardar (valida y limpia). */
+export function filaCertificado(reglas = {}) {
+  return {
+    entrega_certificado: reglas.entrega_certificado !== false,
+    cert_lecciones: idsValidos(reglas.cert_lecciones),
+    cert_encuestas: idsValidos(reglas.cert_encuestas) || [],
+    cert_examenes: idsValidos(reglas.cert_examenes) || [],
+    cert_promedio_min: enteroOpcional(reglas.cert_promedio_min, 'La calificación mínima de los exámenes debe estar entre 1 y 100.'),
+    cert_promedio_modo: reglas.cert_promedio_modo === 'cada_uno' ? 'cada_uno' : 'promedio',
+    cert_examen_final: reglas.cert_examen_final !== false,
+    cert_video_min: enteroOpcional(reglas.cert_video_min, 'El porcentaje del video debe estar entre 1 y 100.'),
+    cert_qr_posicion: POSICIONES_QR[reglas.cert_qr_posicion] ? reglas.cert_qr_posicion : 'abajo-derecha',
+  };
+}
+
+/** ¿Los requisitos son los de siempre? (así se pueden guardar sin la migración). */
+export const certificadoPorDefecto = (fila) => Object.keys(CERT_BASE)
+  .every((k) => JSON.stringify(fila[k]) === JSON.stringify(CERT_BASE[k]));
+
+const comillas = (texto) => `“${String(texto || 'Sin título').trim()}”`;
+function nombres(lista, max = 3) {
+  const textos = lista.slice(0, max).map((l) => comillas(l.titulo));
+  if (lista.length > max) return `${textos.join(', ')} y ${lista.length - max} más`;
+  if (textos.length < 2) return textos[0] || '';
+  return `${textos.slice(0, -1).join(', ')} y ${textos[textos.length - 1]}`;
+}
+
+/**
+ * Lo que pide el certificado, en frases cortas. Misma lógica que
+ * describirRequisitos() de netlify/functions/certificado-emitir.js.
+ * `lecciones`: las del curso (se ignoran secciones y borradores);
+ * `preguntas`: cuántas tiene el examen final heredado.
+ */
+export function describirRequisitos(reglas, { lecciones = [], preguntas = 0 } = {}) {
+  const r = { ...REGLAS_BASE, ...(reglas || {}) };
+  if (r.entrega_certificado === false) return [];
+  const reales = lecciones.filter((l) => l.tipo !== 'seccion' && l.publicada !== false);
+  const delCurso = (ids, tipo) => reales.filter((l) => (idsValidos(ids) || []).includes(Number(l.id)) && (!tipo || l.tipo === tipo));
+  const listaLecciones = idsValidos(r.cert_lecciones);
+  const elegidas = listaLecciones?.length ? delCurso(listaLecciones) : [];
+  const porLista = listaLecciones != null && (listaLecciones.length === 0 || elegidas.length > 0);
+  const encuestas = delCurso(r.cert_encuestas, 'encuesta');
+  const examenes = delCurso(r.cert_examenes, 'examen');
+  const video = r.cert_video_min === '' || r.cert_video_min == null ? null : Number(r.cert_video_min);
+  const minimo = r.cert_promedio_min === '' || r.cert_promedio_min == null ? null : Number(r.cert_promedio_min);
+
+  const lista = [];
+  if (porLista) {
+    if (elegidas.length) lista.push(elegidas.length === 1 ? `Completar la lección ${comillas(elegidas[0].titulo)}` : `Completar ${elegidas.length} lecciones: ${nombres(elegidas)}`);
+  } else if (reales.length) {
+    lista.push(r.regla_finalizacion === 'porcentaje' ? `Completar al menos el ${r.porcentaje_finalizacion ?? 100}% de las lecciones` : 'Completar las lecciones obligatorias');
+  }
+  if (video != null) {
+    if (!reales.length || reales.some((l) => l.tipo === 'video')) lista.push(`Ver al menos el ${video}% del video`);
+  } else if (!reales.length && !preguntas) lista.push('Ver el video del curso completo');
+  if (encuestas.length) lista.push(encuestas.length === 1 ? `Contestar la encuesta ${comillas(encuestas[0].titulo)}` : `Contestar las encuestas ${nombres(encuestas)}`);
+  if (preguntas > 0 && r.cert_examen_final !== false) lista.push('Aprobar el examen final');
+  if (examenes.length) {
+    const cuales = examenes.length === 1 ? `el examen ${comillas(examenes[0].titulo)}` : `los exámenes ${nombres(examenes)}`;
+    if (minimo == null) lista.push(`Aprobar ${cuales}`);
+    else if (r.cert_promedio_modo === 'cada_uno' || examenes.length === 1) lista.push(`Sacar al menos ${minimo}% en ${cuales}`);
+    else lista.push(`Promedio mínimo de ${minimo}% en ${cuales}`);
+  }
+  return lista;
+}
 
 export const ORDENES_AVANCE = {
   libre: 'Libre: el alumno avanza en el orden que quiera',
@@ -92,21 +206,24 @@ export async function guardarReglasCurso(courseId, reglas) {
     porcentaje_finalizacion: porcentaje,
     modo_acceso: reglas.modo_acceso === 'grupo' ? 'grupo' : 'inmediato',
     orden_avance: reglas.orden_avance === 'secuencial' ? 'secuencial' : 'libre',
+    ...filaCertificado(reglas),
     actualizado_en: new Date().toISOString(),
   };
   // Columnas que llegan con migraciones posteriores. Si todavía no existen, el
   // valor por defecto se guarda sin ellas; otro valor necesita la migración.
   const opcionales = [
-    { columna: 'modo_acceso', base: 'inmediato', aviso: 'Para el acceso por grupo falta correr en Supabase la migración acceso-por-grupo.sql.' },
-    { columna: 'orden_avance', base: 'libre', aviso: 'Para el avance en orden falta correr en Supabase la migración curso-avance.sql.' },
+    { columnas: ['modo_acceso'], base: { modo_acceso: 'inmediato' }, aviso: 'Para el acceso por grupo falta correr en Supabase la migración acceso-por-grupo.sql.' },
+    { columnas: ['orden_avance'], base: { orden_avance: 'libre' }, aviso: 'Para el avance en orden falta correr en Supabase la migración curso-avance.sql.' },
+    // Los requisitos del certificado llegan juntos (certificados-requisitos.sql).
+    { columnas: Object.keys(CERT_BASE), base: CERT_BASE, aviso: FALTA_MIGRACION_CERT },
   ];
   let { error } = await supabase.from('curso_reglas').upsert([fila], { onConflict: 'course_id' });
   for (let intento = 0; error && intento < opcionales.length; intento += 1) {
-    const faltante = opcionales.find((o) => o.columna in fila && new RegExp(o.columna).test(error.message || ''));
+    const faltante = opcionales.find((o) => o.columnas.some((c) => c in fila && new RegExp(c).test(error.message || '')));
     // 42703 / PGRST204: la columna no existe (el mensaje la nombra).
     if (!faltante) break;
-    if (fila[faltante.columna] !== faltante.base) throw new Error(faltante.aviso);
-    delete fila[faltante.columna];
+    if (faltante.columnas.some((c) => JSON.stringify(fila[c]) !== JSON.stringify(faltante.base[c]))) throw new Error(faltante.aviso);
+    faltante.columnas.forEach((c) => { delete fila[c]; });
     ({ error } = await supabase.from('curso_reglas').upsert([fila], { onConflict: 'course_id' }));
   }
   if (error) throw error;

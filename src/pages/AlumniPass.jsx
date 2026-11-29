@@ -21,7 +21,7 @@ import './AlumniPass.css';
  * Los precios los decide netlify/functions/alumni-pass.js; aquí solo se muestran.
  * ------------------------------------------------------------------------ */
 
-const USD_RATE = 17.5; // Igual que la función.
+const USD_RATE = 18; // Igual que la función.
 const PRECIOS = { presencial: 7000, virtual: 4000 };
 // 26 oct 2026: se quitó la modalidad virtual; solo queda presencial. El
 // servidor también la rechaza (VIRTUAL_CERRADA en netlify/functions/alumni-pass.js).
@@ -287,7 +287,7 @@ function PaginaPago({ token, cancelado }) {
             <span className="ap-tarjeta-icono"><PlayCircle size={22} /></span>
             <span>
               <strong>Grabaciones · +{dinero(GRABACIONES, moneda)}</strong>
-              Acceso a las grabaciones de las ponencias por 1 mes en nuestro campus virtual.
+              Acceso a las grabaciones de las ponencias por 1 mes en nuestro Portal HCE.
             </span>
           </label>
           <div className="ap-resumen" aria-live="polite">
@@ -605,7 +605,7 @@ export default function AlumniPass() {
           <span className="ap-tarjeta-icono"><PlayCircle size={22} /></span>
           <span>
             <strong>Agrega las grabaciones · +{dinero(GRABACIONES, 'mxn')}</strong>
-            Acceso a las grabaciones de las ponencias por 1 mes en nuestro campus virtual.
+            Acceso a las grabaciones de las ponencias por 1 mes en nuestro Portal HCE.
           </span>
         </label>
       </section>

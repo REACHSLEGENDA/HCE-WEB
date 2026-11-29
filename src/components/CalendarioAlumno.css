@@ -93,3 +93,12 @@
   .cal-puntos { display: flex; }
   .cal-nav h2 { min-width: 0; font-size: 1rem; }
 }
+
+/* Exámenes con fecha de apertura o cierre: en ámbar. */
+.cal { --cal-examen: #b45309; --cal-examen-fondo: #fef3c7; }
+.crm-layout[data-theme="dark"] .cal { --cal-examen: #fcd34d; --cal-examen-fondo: rgba(245, 158, 11, 0.16); }
+.cal-chip.examen { background: var(--cal-examen-fondo); color: var(--cal-examen); }
+.cal-puntos .examen { background: var(--cal-examen); }
+.cal-lista li.examen { border-left-color: var(--cal-examen); }
+.cal-lista li.examen .cal-lista-icono { color: var(--cal-examen); }
+@media (max-width: 640px) { .cal-chip.examen { display: none; } }

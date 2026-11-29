@@ -26,28 +26,57 @@ async function completarPerfiles(ids, conocidos) {
   return extra;
 }
 
+// Avance como en Métricas (DetalleCurso, "Avance del curso"):
+//   - cuentan las lecciones con contenido (sin secciones) y, de ellas, las
+//     obligatorias; si el curso no marcó ninguna como obligatoria, cuentan todas;
+//   - una lección completada es una fila de leccion_progreso con completada,
+//     la escriba el aula (video, PDF, lectura) o el servidor (encuestas,
+//     exámenes aprobados, sesiones en vivo, tareas);
+//   - con certificado, el avance es 100%.
+// Además, como en el aula y en el certificado, una lección en borrador
+// (publicada = false) no cuenta: el alumno no la ve.
+// Las opcionales hechas (p. ej. una encuesta de satisfacción opcional) se
+// cuentan aparte para que se vea que el alumno sí avanzó.
+function contarAvance(lecciones, progreso) {
+  const contenido = lecciones.filter((l) => l.tipo !== 'seccion' && l.publicada !== false);
+  const requeridas = contenido.filter((l) => l.obligatoria !== false);
+  const soloObligatorias = requeridas.length > 0;
+  const base = new Set((soloObligatorias ? requeridas : contenido).map((l) => Number(l.id)));
+  const extra = new Set(contenido.map((l) => Number(l.id)).filter((idLeccion) => !base.has(idLeccion)));
+  const completadas = new Map();
+  const opcionales = new Map();
+  progreso.forEach((p) => {
+    const idLeccion = Number(p.leccion_id);
+    if (base.has(idLeccion)) completadas.set(p.user_id, (completadas.get(p.user_id) || 0) + 1);
+    else if (extra.has(idLeccion)) opcionales.set(p.user_id, (opcionales.get(p.user_id) || 0) + 1);
+  });
+  return { base, soloObligatorias, completadas, opcionales };
+}
+
+const porcentajeAvance = (hechas, total, certificado) => {
+  if (certificado) return 100;
+  return total ? Math.min(100, Math.round((hechas / total) * 100)) : null;
+};
+
 async function cargarInscritos(courseId, perfiles) {
   const id = Number(courseId);
   const [inscripciones, lecciones, progreso, certificados] = await Promise.all([
     traerTodo('inscripciones', 'id, user_id, origen, created_at', (q) => q.eq('course_id', id)),
-    traerTodo('curso_lecciones', 'id, tipo, obligatoria', (q) => q.eq('course_id', id)),
+    // `*`: trae `publicada` si ya se corrió lecciones-publicar.sql (sin la columna, todas cuentan).
+    traerTodo('curso_lecciones', '*', (q) => q.eq('course_id', id)),
     traerTodo('leccion_progreso', 'user_id, leccion_id', (q) => q.eq('course_id', id).eq('completada', true).order('leccion_id'), { orden: 'user_id' }),
     traerTodo('certificates', 'id, user_id', (q) => q.eq('course_id', id)),
   ]);
 
-  // Mismo criterio que el aula: cuentan las lecciones obligatorias, sin secciones.
-  const obligatorias = new Set(lecciones.filter((l) => l.tipo !== 'seccion' && l.obligatoria !== false).map((l) => l.id));
-  const completadas = new Map();
-  progreso.forEach((p) => {
-    if (obligatorias.has(p.leccion_id)) completadas.set(p.user_id, (completadas.get(p.user_id) || 0) + 1);
-  });
+  const { base, soloObligatorias, completadas, opcionales } = contarAvance(lecciones, progreso);
   const conCertificado = new Set(certificados.map((c) => c.user_id));
 
   const conocidos = new Map((perfiles || []).map((p) => [p.id, p]));
   const extra = await completarPerfiles([...new Set(inscripciones.map((i) => i.user_id))], conocidos);
 
   return {
-    total: obligatorias.size,
+    total: base.size,
+    soloObligatorias,
     filas: inscripciones
       .map((i) => {
         const p = conocidos.get(i.user_id) || extra.get(i.user_id) || {};
@@ -58,7 +87,9 @@ async function cargarInscritos(courseId, perfiles) {
           origen: i.origen,
           inscritoEn: i.created_at,
           completadas: completadas.get(i.user_id) || 0,
+          opcionales: opcionales.get(i.user_id) || 0,
           certificado: conCertificado.has(i.user_id),
+          avance: porcentajeAvance(completadas.get(i.user_id) || 0, base.size, conCertificado.has(i.user_id)),
         };
       })
       .sort((a, b) => String(b.inscritoEn || '').localeCompare(String(a.inscritoEn || ''))),
@@ -78,6 +109,8 @@ export default function InscritosCurso({ courseId, cursos = SIN_CURSOS, perfiles
   const [buscaAlumno, setBuscaAlumno] = useState('');
   const [correos, setCorreos] = useState('');
   const [sinCuenta, setSinCuenta] = useState([]);
+  // Con supabase/admin-preinscripciones.sql, los que no tienen cuenta quedan pre-inscritos.
+  const [preinscritos, setPreinscritos] = useState(false);
   const [ocupado, setOcupado] = useState(null);
 
   const curso = cursos.find((c) => Number(c.id) === Number(courseId));
@@ -146,13 +179,15 @@ export default function InscritosCurso({ courseId, cursos = SIN_CURSOS, perfiles
       notificar(
         `${nuevos} ${nuevos === 1 ? 'alumno inscrito' : 'alumnos inscritos'}` +
         (repetidos ? ` · ${repetidos} ya estaba${repetidos === 1 ? '' : 'n'} inscrito${repetidos === 1 ? '' : 's'}` : '') +
-        (r.sinCuenta?.length ? ` · ${r.sinCuenta.length} sin cuenta` : '') + '.',
-        r.sinCuenta?.length ? 'warning' : 'success'
+        (r.sinCuenta?.length ? ` · ${r.sinCuenta.length} ${r.preinscritos ? 'pre-inscritos (sin cuenta todavía)' : 'sin cuenta'}` : '') + '.',
+        r.sinCuenta?.length && !r.preinscritos ? 'warning' : 'success'
       );
       if (r.borrador) notificar('El curso está en Borrador: los alumnos no lo verán hasta que lo actives (botón "Activar curso" en el editor del curso).', 'warning');
       setSinCuenta(r.sinCuenta || []);
-      // Se quedan en el cuadro solo los que no tienen cuenta, para invitarlos.
-      setCorreos((r.sinCuenta || []).join('\n'));
+      setPreinscritos(Boolean(r.preinscritos));
+      // Pre-inscritos: ya no hace falta volver a pegarlos. Si no, se quedan en
+      // el cuadro para invitarlos y volver a inscribirlos.
+      setCorreos(r.preinscritos ? '' : (r.sinCuenta || []).join('\n'));
       await cargar();
     } catch (err) {
       notificar(`No se pudo inscribir la lista: ${err.message}`, 'error');
@@ -182,7 +217,7 @@ export default function InscritosCurso({ courseId, cursos = SIN_CURSOS, perfiles
     const obligatorias = datos?.total || 0;
     descargarCsv(
       `Inscritos_${curso?.title || `curso_${courseId}`}`,
-      ['Nombre', 'Correo', 'Origen', 'Inscrito', 'Lecciones completadas', 'Lecciones obligatorias', 'Avance %', 'Certificado'],
+      ['Nombre', 'Correo', 'Origen', 'Inscrito', 'Lecciones completadas', datos?.soloObligatorias === false ? 'Lecciones del curso' : 'Lecciones obligatorias', 'Opcionales completadas', 'Avance %', 'Certificado'],
       visibles.map((f) => [
         f.nombre,
         f.email,
@@ -190,7 +225,8 @@ export default function InscritosCurso({ courseId, cursos = SIN_CURSOS, perfiles
         f.inscritoEn ? new Date(f.inscritoEn).toLocaleDateString('es-MX') : '',
         f.completadas,
         obligatorias,
-        obligatorias ? Math.round((f.completadas / obligatorias) * 100) : '',
+        f.opcionales,
+        f.avance ?? '',
         f.certificado ? 'Sí' : 'No',
       ])
     );
@@ -260,7 +296,10 @@ export default function InscritosCurso({ courseId, cursos = SIN_CURSOS, perfiles
           </form>
           {sinCuenta.length > 0 && (
             <div className="lms-aviso">
-              <strong>Sin cuenta en el portal ({sinCuenta.length}):</strong> {sinCuenta.join(', ')}. Invítalos a registrarse y vuelve a inscribirlos.
+              <strong>Sin cuenta en el portal ({sinCuenta.length}):</strong> {sinCuenta.join(', ')}.{' '}
+              {preinscritos
+                ? 'Quedaron pre-inscritos: en cuanto se registren con ese correo entran solos al curso y les llega el aviso.'
+                : 'Invítalos a registrarse y vuelve a inscribirlos.'}
             </div>
           )}
         </div>
@@ -285,7 +324,10 @@ export default function InscritosCurso({ courseId, cursos = SIN_CURSOS, perfiles
             </thead>
             <tbody>
               {visibles.map((f) => {
-                const pct = total ? Math.round((f.completadas / total) * 100) : null;
+                const tipoTotal = datos.soloObligatorias ? 'lecciones obligatorias' : 'lecciones';
+                const detalle = total
+                  ? `${f.completadas} de ${total} ${tipoTotal}${f.opcionales ? ` y ${f.opcionales} ${f.opcionales === 1 ? 'opcional' : 'opcionales'}` : ''}${f.certificado ? '. Tiene certificado: cuenta como 100%' : ''}`
+                  : 'El curso no tiene lecciones';
                 return (
                   <tr key={f.userId}>
                     <td className="inscritos-alumno">
@@ -294,8 +336,9 @@ export default function InscritosCurso({ courseId, cursos = SIN_CURSOS, perfiles
                     </td>
                     <td>{ORIGENES[f.origen] || f.origen || '—'}</td>
                     <td className="inscritos-fecha">{fecha(f.inscritoEn)}</td>
-                    <td className="num" title={total ? `${f.completadas} de ${total} lecciones obligatorias` : 'El curso no tiene lecciones obligatorias'}>
-                      {total ? `${f.completadas}/${total} · ${pct}%` : '—'}
+                    <td className="num" title={detalle}>
+                      {total ? `${f.completadas}/${total} · ${f.avance}%` : f.certificado ? '100%' : '—'}
+                      {f.opcionales > 0 && <small className="inscritos-opcionales" style={{ display: 'block', color: 'var(--text-muted)', fontSize: '.76rem' }}>+{f.opcionales} {f.opcionales === 1 ? 'opcional' : 'opcionales'}</small>}
                     </td>
                     <td>{f.certificado ? <span className="lms-detectado"><Award size={13} /> Sí</span> : 'No'}</td>
                     <td>

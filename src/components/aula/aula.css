@@ -1,0 +1,171 @@
+/* Piezas del aula (src/components/aula/): franja del curso, visor de PDF,
+   visor de archivos, guardar el curso sin conexión y aviso al avanzar.
+   Usan las variables --aula-* que define .classroom-layout (claro y oscuro). */
+
+/* ---- Franja del curso ---------------------------------------------------- */
+.aula-info-curso {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-bottom: 24px; padding: 20px 24px;
+  border: 1px solid var(--aula-borde, #d5dfea); border-radius: 20px;
+  background: var(--aula-superficie, #fff);
+}
+.aula-info-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.aula-info-nombre { display: flex; flex: 1 1 320px; flex-direction: column; gap: 2px; min-width: 0; }
+.aula-info-etiqueta { color: var(--aula-acento, #00838f); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.aula-info-curso h1 {
+  margin: 0; color: var(--aula-texto, #0a192f); font-size: clamp(1.15rem, 2.2vw, 1.55rem); line-height: 1.25;
+  overflow-wrap: anywhere; text-wrap: balance;
+}
+.aula-info-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.aula-info-cuerpo { display: flex; flex-direction: column; gap: 12px; }
+.aula-info-datos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.aula-info-dato {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0; max-width: 100%;
+  padding: 6px 12px; border-radius: 999px; background: var(--aula-suave, #eef3f8); font-size: 0.86rem;
+}
+.aula-info-dato dt { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; color: var(--aula-muted, #4f5f78); font-weight: 700; }
+.aula-info-dato dt svg { align-self: center; }
+.aula-info-dato dd { min-width: 0; margin: 0; color: var(--aula-texto, #0a192f); font-weight: 600; overflow-wrap: anywhere; }
+.aula-info-dato--requisitos { border-radius: 14px; }
+.aula-info-descripcion p {
+  margin: 0; color: var(--aula-secundario, #24364f); font-size: 0.95rem; line-height: 1.6; white-space: pre-line;
+}
+.aula-info-curso:not(.abierta) .aula-info-descripcion.larga p {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.aula-info-mas, .aula-info-plegar {
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+  margin-top: 4px; padding: 0; border: 0; background: none;
+  color: var(--aula-acento, #00838f); font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+}
+.aula-info-mas:hover, .aula-info-plegar:hover { text-decoration: underline; }
+.aula-info-plegar { display: none; min-height: 40px; margin: 0; }
+.aula-info-flecha { transition: transform 0.2s ease; }
+.aula-info-curso.abierta .aula-info-flecha { transform: rotate(180deg); }
+
+@media (max-width: 768px) {
+  .aula-info-curso { gap: 8px; margin-bottom: 16px; padding: 14px 16px; border-radius: 16px; }
+  .aula-info-nombre { flex-basis: 100%; }
+  .aula-info-acciones { width: 100%; }
+  .aula-info-plegar { display: inline-flex; }
+  .aula-info-cuerpo { display: none; }
+  .aula-info-curso.abierta .aula-info-cuerpo { display: flex; }
+  .aula-info-mas { display: none; }
+  .aula-info-descripcion p { font-size: 0.9rem; }
+}
+
+/* ---- Guardar todo el curso sin conexión --------------------------------- */
+.aula-guardar-curso {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; max-width: 100%; padding: 8px 16px;
+  border: 1px solid var(--aula-acento, #00838f); border-radius: 999px; background: transparent;
+  color: var(--aula-acento, #00838f); font: inherit; font-size: 0.86rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+.aula-guardar-curso svg { flex-shrink: 0; }
+button.aula-guardar-curso:hover:not(:disabled) { background: var(--aula-seleccion, #e2f5fa); }
+button.aula-guardar-curso:disabled { opacity: 0.75; cursor: wait; }
+.aula-guardar-curso--listo { border-color: transparent; background: rgba(16, 185, 129, 0.12); color: var(--aula-positivo, #047857); cursor: default; }
+.aula-guardar-curso--listo a { color: inherit; text-decoration: underline; }
+@media (max-width: 768px) {
+  .aula-guardar-curso { width: 100%; justify-content: center; text-align: center; }
+}
+
+/* ---- Visor de PDF -------------------------------------------------------- */
+.visor-pdf { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.visor-pdf-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.visor-pdf-acciones .sin-conexion-boton, .visor-pdf-acciones .sin-conexion-estado { margin-top: 0; }
+.visor-pdf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 8px 16px;
+  border: 1px solid var(--aula-borde, #d5dfea); border-radius: 999px; background: var(--aula-superficie, #fff);
+  color: var(--aula-texto, #0a192f); font-size: 0.86rem; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.visor-pdf-btn:hover { border-color: var(--aula-acento, #00838f); }
+.visor-pdf-btn--principal { border-color: #00838f; background: #00838f; color: #fff; }
+.visor-pdf-btn--principal:hover { background: #006f79; border-color: #006f79; }
+.visor-pdf .visor-pdf-marco { display: block; width: 100%; max-width: 100%; height: min(80vh, 900px); min-height: 360px; }
+.visor-pdf-celular {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 16px;
+  border: 1px dashed var(--aula-borde, #cbd5e1); border-radius: 14px; background: var(--aula-suave, #f8fafc);
+  color: var(--aula-texto, #0a192f); text-align: center;
+}
+.visor-pdf-celular > svg { color: var(--aula-acento, #00838f); }
+.visor-pdf-celular strong { max-width: 100%; overflow-wrap: anywhere; }
+.visor-pdf-celular p { margin: 0; color: var(--aula-secundario, #24364f); font-size: 0.9rem; line-height: 1.5; }
+.visor-pdf-celular .visor-pdf-btn { width: 100%; max-width: 320px; }
+.visor-pdf-enlace {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; border: 0; background: none;
+  color: var(--aula-acento, #00838f); font: inherit; font-size: 0.86rem; font-weight: 600; text-decoration: underline; cursor: pointer;
+}
+@media (max-width: 768px) {
+  .visor-pdf-acciones .visor-pdf-btn { flex: 1 1 calc(50% - 8px); }
+  .visor-pdf .visor-pdf-marco { height: 75vh; height: 75dvh; min-height: 320px; border-radius: 10px; }
+}
+@media (max-width: 420px) {
+  .visor-pdf-acciones .visor-pdf-btn { flex-basis: 100%; }
+}
+
+/* ---- Visor de archivos de la biblioteca ---------------------------------- */
+.visor-archivo-fondo {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(15, 23, 42, 0.6);
+}
+.visor-archivo {
+  display: flex; flex-direction: column; width: min(1000px, 100%); max-height: 100%; overflow: hidden;
+  border-radius: 18px; background: var(--aula-superficie, #fff); color: var(--aula-texto, #0a192f);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+.visor-archivo-cabeza {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid var(--aula-borde, #d5dfea);
+}
+.visor-archivo-cabeza strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visor-archivo-cerrar {
+  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border: 0; border-radius: 999px; background: var(--aula-suave, #eef3f8); color: var(--aula-texto, #0a192f); cursor: pointer;
+}
+.visor-archivo-cuerpo { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; overflow-y: auto; }
+.visor-archivo-cuerpo .visor-pdf .visor-pdf-marco { height: min(72vh, 860px); }
+.visor-archivo-imagen { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 10px; object-fit: contain; }
+.visor-archivo-aviso { display: flex; align-items: center; gap: 8px; margin: 0; padding: 24px 0; color: var(--aula-secundario, #24364f); }
+@media (max-width: 768px) {
+  .visor-archivo-fondo { padding: 0; }
+  .visor-archivo { width: 100%; height: 100%; border-radius: 0; }
+  .visor-archivo-cabeza { padding: 8px 8px 8px 16px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .visor-archivo-cuerpo { padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---- Aviso "¿Ya terminaste esta lección?" -------------------------------- */
+.aviso-marcar-fondo {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(15, 23, 42, 0.5);
+}
+.aviso-marcar {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: min(440px, 100%); padding: 28px 24px 22px; border-radius: 20px;
+  background: var(--aula-superficie, #fff); color: var(--aula-texto, #0a192f); text-align: center;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+}
+.aviso-marcar h2 { margin: 4px 0 0; font-size: 1.2rem; }
+.aviso-marcar p { margin: 0 0 8px; color: var(--aula-secundario, #24364f); font-size: 0.95rem; line-height: 1.5; }
+.aviso-marcar-icono { color: #10b981; }
+.aviso-marcar-cerrar {
+  position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border: 0; border-radius: 999px; background: none; color: var(--aula-muted, #4f5f78); cursor: pointer;
+}
+.aviso-marcar-cerrar:hover { background: var(--aula-suave, #eef3f8); }
+.aviso-marcar-acciones { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.aviso-marcar-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 16px;
+  border: 1px solid var(--aula-borde, #d5dfea); border-radius: 999px; background: transparent;
+  color: var(--aula-texto, #0a192f); font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+}
+.aviso-marcar-btn:hover { border-color: var(--aula-acento, #00838f); }
+.aviso-marcar-btn--principal { border-color: #00838f; background: #00838f; color: #fff; }
+.aviso-marcar-btn--principal:hover { background: #006f79; }
+
+/* ---- Marca "disponible sin internet" en el temario ----------------------- */
+.temario-sin-conexion { display: inline-flex; align-items: center; gap: 3px; color: var(--aula-positivo, #047857); font-weight: 700; white-space: nowrap; }
+.temario-sin-conexion svg { flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aula-info-flecha { transition: none; }
+}

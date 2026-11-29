@@ -307,6 +307,7 @@ const AdminDashboard = () => {
     duracion: '',
     modalidad: 'Online',
     requisitos: '',
+    dirigido_a: '',
     image: '',
     link: '',
     minAprobacion: 80,
@@ -346,6 +347,8 @@ const AdminDashboard = () => {
   const [busquedaCursos, setBusquedaCursos] = useState('');
   const [filtroEstadoCursos, setFiltroEstadoCursos] = useState('todos');
   const [filtroAccesoCursos, setFiltroAccesoCursos] = useState('todos');
+  // Cursos o Webinars: se distingue por el nombre de la categoría o del curso.
+  const [filtroTipoCursos, setFiltroTipoCursos] = useState('todos');
 
   // Divisiones, para filtrar el directorio de alumnos.
   const [divisionesLista, setDivisionesLista] = useState([]);
@@ -401,12 +404,14 @@ const AdminDashboard = () => {
   const [studentSearch, setStudentSearch] = useState('');
   const [studentSpecialtyFilter, setStudentSpecialtyFilter] = useState('');
   const [studentCountryFilter, setStudentCountryFilter] = useState('');
-  // Cuentas que no han confirmado su correo (auth.users, vía cuenta-admin). null = sin cargar.
+  // Cuentas que no han confirmado su correo y último inicio de sesión de cada
+  // una (auth.users, vía cuenta-admin). null = sin cargar.
   const [correosSinConfirmar, setCorreosSinConfirmar] = useState(null);
+  const [ultimoAcceso, setUltimoAcceso] = useState({});
   useEffect(() => {
     if (activeTab !== 'students' || correosSinConfirmar) return;
     llamarCuenta('correos-sin-confirmar')
-      .then((r) => setCorreosSinConfirmar(new Set(r.sinConfirmar || [])))
+      .then((r) => { setCorreosSinConfirmar(new Set(r.sinConfirmar || [])); setUltimoAcceso(r.ultimoAcceso || {}); })
       .catch(() => setCorreosSinConfirmar(new Set()));
   }, [activeTab, correosSinConfirmar]);
 
@@ -1573,6 +1578,7 @@ const AdminDashboard = () => {
           duracion: c.duracion,
           modalidad: c.modalidad,
           requisitos: c.requisitos,
+          dirigido_a: c.dirigido_a || '',
           image: c.image_url,
           link: c.link || '',
           youtube_video_id: videosPorCurso[c.id] || c.youtube_video_id,
@@ -1663,6 +1669,7 @@ const AdminDashboard = () => {
     duracion: '',
     modalidad: 'Online',
     requisitos: '',
+    dirigido_a: '',
     image: '',
     link: '',
     minAprobacion: 80,
@@ -1692,6 +1699,7 @@ const AdminDashboard = () => {
       duracion: course.duracion,
       modalidad: course.modalidad,
       requisitos: course.requisitos,
+      dirigido_a: course.dirigido_a || '',
       image: course.image,
       link: course.link || '',
       minAprobacion: course.minAprobacion ?? 80,
@@ -1943,6 +1951,15 @@ const AdminDashboard = () => {
           if (Number(courseForm.vigencia_meses) > 0 && /vigencia_meses/i.test(err?.message || '')) throw new Error('Falta la migración lms-estructura.sql para guardar la vigencia del certificado.');
           if (!columnaFaltante(err) || intento === dbData) throw err;
         }
+      }
+
+      // "Dirigido a" va aparte (supabase/admin-curso-dirigido-a.sql): si aún no
+      // existe la columna, el curso se guarda igual y solo se avisa.
+      if (courseId) {
+        const dirigidoA = String(courseForm.dirigido_a || '').trim();
+        const { error: errDirigido } = await supabase.from('courses').update({ dirigido_a: dirigidoA || null }).eq('id', Number(courseId));
+        if (errDirigido && !columnaFaltante(errDirigido)) throw errDirigido;
+        if (errDirigido && dirigidoA) showToast('Para guardar "Dirigido a" falta correr en Supabase admin-curso-dirigido-a.sql.', 'error');
       }
 
       // Si el curso nuevo ya existe y algo de abajo falla, reintentar debe
@@ -2843,7 +2860,11 @@ const AdminDashboard = () => {
 
   // Lista de cursos con búsqueda y filtros.
   const textoBusquedaCursos = busquedaCursos.trim().toLowerCase();
+  const nombreCategoria = new Map(categories.map((cat) => [String(cat.id), cat.name]));
+  const esWebinar = (c) => /webinar/i.test(`${nombreCategoria.get(String(c.category_id)) || ''} ${c.title || ''}`);
   const cursosFiltrados = courses.filter((c) => {
+    if (filtroTipoCursos === 'cursos' && esWebinar(c)) return false;
+    if (filtroTipoCursos === 'webinars' && !esWebinar(c)) return false;
     if (filtroEstadoCursos === 'activos' && !c.activo) return false;
     if (filtroEstadoCursos === 'borradores' && c.activo) return false;
     const dePago = c.tipo === 'pago';
@@ -2858,9 +2879,11 @@ const AdminDashboard = () => {
     borradores: courses.filter((c) => !c.activo).length,
     gratis: courses.filter((c) => c.tipo !== 'pago').length,
     pago: courses.filter((c) => c.tipo === 'pago').length,
+    webinars: courses.filter(esWebinar).length,
+    cursos: courses.filter((c) => !esWebinar(c)).length,
   };
-  const hayFiltrosCursos = !!textoBusquedaCursos || filtroEstadoCursos !== 'todos' || filtroAccesoCursos !== 'todos';
-  const limpiarFiltrosCursos = () => { setBusquedaCursos(''); setFiltroEstadoCursos('todos'); setFiltroAccesoCursos('todos'); };
+  const hayFiltrosCursos = !!textoBusquedaCursos || filtroEstadoCursos !== 'todos' || filtroAccesoCursos !== 'todos' || filtroTipoCursos !== 'todos';
+  const limpiarFiltrosCursos = () => { setBusquedaCursos(''); setFiltroEstadoCursos('todos'); setFiltroAccesoCursos('todos'); setFiltroTipoCursos('todos'); };
 
   // Editor de curso: curso guardado (si existe), estado y errores por campo.
   const idCursoEditado = editingCourse?.id && !isNaN(Number(editingCourse.id)) ? Number(editingCourse.id) : null;
@@ -3048,7 +3071,7 @@ const AdminDashboard = () => {
           {activeTab === 'facturacion' && <VistaFacturacion contexto={{ CheckCircle, Receipt, Trash2, facturacionReqs, loadingFacturacion, setFacturacionReqs, setLoadingFacturacion, supabase }} />}
 
           {/* VIEW: CURSOS (CRUD) */}
-          {activeTab === 'courses' && <VistaCursos contexto={{ BarraGuardarCurso, BibliotecaCurso, BookOpen, ChecklistPublicar, Copy, Edit, EditorCursoPestanas, EditorLecciones, ExternalLink, ImageIcon, InscritosCurso, Plus, RefreshCw, ReglasCurso, Search, Trash2, TrendingUp, Upload, actionLoading, actualizarCurso, avisoCampoCurso, busquedaCursos, cambiarPestanaCurso, cambiosEvaluacion, cambiosReglas, categories, conteoCursos, courseForm, courseFormRef, courses, cursoEditadoGuardado, cursoSucio, cursosCargados, cursosFiltrados, errorCursos, erroresCurso, esPestanaFormulario, estadoGuardadoCurso, fetchCourses, filtroAccesoCursos, filtroEstadoCursos, formatoPrecio, guardarCurso, handleCertificateTemplateChange, handleClonarCourse, handleCloseCourseForm, handleCoursePortadaUpload, handleDeleteCourse, handleOpenCourseCreate, handleOpenCourseEdit, handleToggleCourseStatus, hayFiltrosCursos, idCursoEditado, intentoGuardarCurso, limpiarFiltrosCursos, naturalDimensions, pestanaCurso, pestanasConErrorCurso, pestanasCursoVisitadas, profiles, propsCampoCurso, recargaChecklist, setActiveTab, setBusquedaCursos, setFiltroAccesoCursos, setFiltroEstadoCursos, setMetricasDeCurso, setNaturalDimensions, setRecargaChecklist, showConfirm, showCourseForm, showToast, tocarCampoCurso }} />}
+          {activeTab === 'courses' && <VistaCursos contexto={{ BarraGuardarCurso, BibliotecaCurso, BookOpen, ChecklistPublicar, Copy, Edit, EditorCursoPestanas, EditorLecciones, ExternalLink, ImageIcon, InscritosCurso, Plus, RefreshCw, ReglasCurso, Search, Trash2, TrendingUp, Upload, actionLoading, actualizarCurso, avisoCampoCurso, busquedaCursos, cambiarPestanaCurso, cambiosEvaluacion, cambiosReglas, categories, conteoCursos, courseForm, courseFormRef, courses, cursoEditadoGuardado, cursoSucio, cursosCargados, cursosFiltrados, errorCursos, erroresCurso, esPestanaFormulario, estadoGuardadoCurso, fetchCourses, filtroAccesoCursos, filtroEstadoCursos, filtroTipoCursos, formatoPrecio, guardarCurso, handleCertificateTemplateChange, handleClonarCourse, handleCloseCourseForm, handleCoursePortadaUpload, handleDeleteCourse, handleOpenCourseCreate, handleOpenCourseEdit, handleToggleCourseStatus, hayFiltrosCursos, idCursoEditado, intentoGuardarCurso, limpiarFiltrosCursos, naturalDimensions, pestanaCurso, pestanasConErrorCurso, pestanasCursoVisitadas, profiles, propsCampoCurso, recargaChecklist, setActiveTab, setBusquedaCursos, setFiltroAccesoCursos, setFiltroEstadoCursos, setFiltroTipoCursos, setMetricasDeCurso, setNaturalDimensions, setRecargaChecklist, showConfirm, showCourseForm, showToast, tocarCampoCurso }} />}
 
           {/* VIEW: ALUMNOS (Students Directory & Detail/Enrollment) */}
           {reporteAlumno && (
@@ -3061,7 +3084,7 @@ const AdminDashboard = () => {
             />
           )}
 
-          {activeTab === 'students' && <VistaAlumnos contexto={{ CuentasPorActivar, correosSinConfirmar, Download, Filter, Lock, Plus, Search, SolicitudesInscripcion, Trash2, Unlock, X, actionLoading, certificates, courses, cuentasPendientes, descargarCsv, divisionesLista, downloadCertificateFile, enrollCourseId, especialidades, fetchProfiles, filteredStudents, formatDate, handleCloseAddStudentModal, handleCreateStudent, handleManualEnroll, handleQuitarInscripcion, handleToggleBlockStudent, inscribiendoAlumno, inscripcionesAlumno, loadingProfiles, newStudentForm, paises, profiles, selectedStudent, setEnrollCourseId, setNewStudentForm, setReporteAlumno, setSelectedStudent, setShowAddStudentModal, setStudentCountryFilter, setStudentDivisionFilter, setStudentSearch, setStudentSpecialtyFilter, showAddStudentModal, showConfirm, showToast, studentCountryFilter, studentDivisionFilter, studentSearch, studentSpecialtyFilter }} />}
+          {activeTab === 'students' && <VistaAlumnos contexto={{ CuentasPorActivar, correosSinConfirmar, ultimoAcceso, Download, Filter, Lock, Plus, Search, SolicitudesInscripcion, Trash2, Unlock, X, actionLoading, certificates, courses, cuentasPendientes, descargarCsv, divisionesLista, downloadCertificateFile, enrollCourseId, especialidades, fetchProfiles, filteredStudents, formatDate, handleCloseAddStudentModal, handleCreateStudent, handleManualEnroll, handleQuitarInscripcion, handleToggleBlockStudent, inscribiendoAlumno, inscripcionesAlumno, loadingProfiles, newStudentForm, paises, profiles, selectedStudent, setEnrollCourseId, setNewStudentForm, setReporteAlumno, setSelectedStudent, setShowAddStudentModal, setStudentCountryFilter, setStudentDivisionFilter, setStudentSearch, setStudentSpecialtyFilter, showAddStudentModal, showConfirm, showToast, studentCountryFilter, studentDivisionFilter, studentSearch, studentSpecialtyFilter }} />}
 
           {/* VIEW: CERTIFICADOS */}
           {activeTab === 'certificates' && <VistaCertificados contexto={{ certificates, downloadCertificateFile, loadingCertificates }} />}

@@ -14,13 +14,54 @@
 //   curso_abierto        cursos por generación que se abrieron: llegó la fecha
 //                        de inicio del grupo, o se agregó al alumno a un grupo
 //                        que ya había abierto
+//   mensajes programados los que el equipo programó para una fecha y hora
+//                        (supabase/comunicacion-recordatorios.sql)
 
 import { admin, isConfigured as supabaseListo } from './_supabase.js';
 import { textoAcceso } from './_inscripciones.js';
 import { notificar } from './_notificaciones.js';
 import { fechaMexico, enlaceCalendario } from './_sesiones.js';
+import { entregarMensaje } from './_mensajes.js';
 
 const MIN = 60 * 1000;
+
+// Mensajes programados que ya llegaron a su hora. Cada uno se aparta antes de
+// mandarlo (enviado_en), así dos ejecuciones nunca lo mandan doble. Pocos por
+// corrida para no pasar el límite de tiempo de Netlify; el resto sale en la
+// siguiente (10 minutos).
+async function mensajesProgramados(db) {
+  const { data: pendientes, error } = await db.from('mensajes_programados').select('*')
+    .is('enviado_en', null).eq('cancelado', false).lte('enviar_en', new Date().toISOString())
+    .order('enviar_en').limit(3);
+  if (error) {
+    if (!['42P01', 'PGRST205'].includes(error.code)) console.error('Mensajes programados:', error.message);
+    return 0;
+  }
+  let enviados = 0;
+  for (const m of pendientes || []) {
+    const { data: apartado } = await db.from('mensajes_programados').update({ enviado_en: new Date().toISOString() })
+      .eq('id', m.id).is('enviado_en', null).select('id').maybeSingle();
+    if (!apartado) continue;
+    try {
+      const res = await entregarMensaje(db, {
+        remitenteId: m.creado_por,
+        esAdmin: true,
+        destinoTipo: m.destino_tipo,
+        destinoId: m.destino_id,
+        asunto: m.asunto,
+        texto: m.cuerpo,
+        adjuntoPath: m.adjunto_path,
+        adjuntoNombre: m.adjunto_nombre,
+      });
+      await db.from('mensajes_programados').update({ mensaje_id: res.id, destinatarios: res.destinatarios }).eq('id', m.id);
+      enviados += 1;
+    } catch (err) {
+      console.error('Mensaje programado', m.id, err.message);
+      await db.from('mensajes_programados').update({ error: String(err.message).slice(0, 500) }).eq('id', m.id);
+    }
+  }
+  return enviados;
+}
 
 async function hayNotificacion(db, evento) {
   const { data, error } = await db.from('notificaciones').select('id').eq('evento', evento).eq('activo', true).limit(1);
@@ -31,7 +72,14 @@ export default async () => {
   if (!supabaseListo()) return new Response('Sin configurar', { status: 200 });
   const db = admin();
   const ahora = Date.now();
-  const resumen = { recordatorios: 0, recordatoriosDia: 0, respuestas: 0, tareas: 0, cursos: 0, inscritos: 0, abiertos: 0 };
+  const resumen = { recordatorios: 0, recordatoriosDia: 0, respuestas: 0, tareas: 0, cursos: 0, inscritos: 0, abiertos: 0, programados: 0 };
+
+  // Primero los mensajes programados: tienen una hora prometida.
+  try {
+    resumen.programados = await mensajesProgramados(db);
+  } catch (err) {
+    console.error('Mensajes programados:', err.message);
+  }
 
   // Recordatorio 1 hora antes de cada sesión en vivo.
   if (await hayNotificacion(db, 'sesion_recordatorio')) {

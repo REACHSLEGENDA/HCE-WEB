@@ -36,6 +36,10 @@
   border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); cursor: pointer;
 }
 .erp-quitar:hover { background: rgba(220, 38, 38, .08); color: #dc2626; }
+/* Subir y bajar una opción. */
+.erp-mover { display: inline-flex; flex: none; gap: 0; }
+.erp-mover .erp-quitar:hover { background: var(--bg-gray); color: var(--primary-cyan); }
+.erp-mover .erp-quitar:disabled { opacity: .35; cursor: default; background: transparent; color: var(--text-muted); }
 .erp-marcar:focus-visible, .erp-quitar:focus-visible, .erp-agregar-opcion:focus-visible { outline: 2px solid var(--primary-cyan); outline-offset: 1px; }
 .erp-agregar-opcion {
   justify-self: start; display: inline-flex; align-items: center; gap: 4px; margin-left: 42px; padding: 4px 8px;

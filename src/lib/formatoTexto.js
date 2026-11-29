@@ -127,18 +127,50 @@ export const COLORES_TEXTO = [
   ['morado', 'Morado'],
 ];
 
+const MARCAS_COLOR = /\{\/?(?:rojo|azul|verde|naranja|morado)\}/g;
+const ABRE_AL_FINAL = /\{(?:rojo|azul|verde|naranja|morado)\}$/;
+const CIERRA_AL_INICIO = /^\{\/(?:rojo|azul|verde|naranja|morado)\}/;
+const PREFIJO_LINEA = /^(\s*(?:#{1,2}\s+|[-*]\s+|\d+[.)]\s+)?)([\s\S]*)$/;
+
 /**
  * Pone la selección de un color: {rojo}texto{/rojo}. Si ya tenía color, se lo
  * cambia; con `color` vacío se lo quita.
+ *  - Las marcas que ya hubiera dentro de la selección se quitan (no se anidan).
+ *  - Si se seleccionó solo el texto de un color, se cambian también sus marcas.
+ *  - Los espacios de las orillas quedan fuera: "{naranja}ECMO SIM{/naranja} para".
+ *  - Con varias líneas se colorea cada una, después de la viñeta, el número o
+ *    el título, para que las listas sigan siendo listas.
  */
 export function colorear(texto, inicio, fin, color) {
-  const marca = /^\{(rojo|azul|verde|naranja|morado)\}([\s\S]*)\{\/(rojo|azul|verde|naranja|morado)\}$/;
-  let elegido = texto.slice(inicio, fin) || (color ? 'texto' : '');
-  const previo = elegido.match(marca);
-  if (previo) elegido = previo[2];
-  const nuevo = color ? `{${color}}${elegido}{/${color}}` : elegido;
-  const abre = color ? color.length + 2 : 0;
-  return { texto: texto.slice(0, inicio) + nuevo + texto.slice(fin), inicio: inicio + abre, fin: inicio + abre + elegido.length };
+  if (inicio === fin) {
+    if (!color) return { texto, inicio, fin };
+    const nuevo = `{${color}}texto{/${color}}`;
+    const abre = color.length + 2;
+    return { texto: texto.slice(0, inicio) + nuevo + texto.slice(fin), inicio: inicio + abre, fin: inicio + abre + 5 };
+  }
+  // Selección que es justo el texto de un color: se toman sus marcas.
+  while (ABRE_AL_FINAL.test(texto.slice(0, inicio)) && CIERRA_AL_INICIO.test(texto.slice(fin))) {
+    inicio -= texto.slice(0, inicio).match(ABRE_AL_FINAL)[0].length;
+    fin += texto.slice(fin).match(CIERRA_AL_INICIO)[0].length;
+  }
+  const alInicioDeLinea = inicio === 0 || texto[inicio - 1] === '\n';
+  const lineas = texto.slice(inicio, fin).split('\n');
+  let seleccion = null;
+  const nuevas = lineas.map((linea, n) => {
+    const [, prefijo, resto] = (n > 0 || alInicioDeLinea) ? linea.match(PREFIJO_LINEA) : ['', '', linea];
+    const limpio = resto.replace(MARCAS_COLOR, '');
+    const [, antes, centro, despues] = limpio.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (!centro || !color) {
+      if (lineas.length === 1) seleccion = [prefijo.length + antes.length, prefijo.length + antes.length + centro.length];
+      return prefijo + limpio;
+    }
+    const abre = `{${color}}`;
+    if (lineas.length === 1) seleccion = [prefijo.length + antes.length + abre.length, prefijo.length + antes.length + abre.length + centro.length];
+    return `${prefijo}${antes}${abre}${centro}{/${color}}${despues}`;
+  });
+  const bloque = nuevas.join('\n');
+  const [desde, hasta] = seleccion || [0, bloque.length];
+  return { texto: texto.slice(0, inicio) + bloque + texto.slice(fin), inicio: inicio + desde, fin: inicio + hasta };
 }
 
 /** Inserta un enlace [texto](url) en la selección. */

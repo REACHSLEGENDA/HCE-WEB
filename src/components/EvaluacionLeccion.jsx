@@ -1,8 +1,8 @@
 import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { CheckCircle, XCircle, RotateCcw, ClipboardCheck, Clock, ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
+import { CheckCircle, XCircle, RotateCcw, ClipboardCheck, Clock, ChevronLeft, ChevronRight, ListChecks, CalendarClock, Lightbulb } from 'lucide-react';
 import TextoLeccion from './TextoLeccion';
 import { cargarEvaluacion, cargarMisIntentos, enviarEvaluacion, barajar, ESCALA_BASE } from '../lib/evaluaciones';
-import { ordenarOpciones, indicesVisibles, columnasEmparejar } from '../lib/evaluacionesLogica';
+import { ordenarOpciones, indicesVisibles, columnasEmparejar, estadoFechas, textoFechaHora } from '../lib/evaluacionesLogica';
 import './EvaluacionLeccion.css';
 import { claveBorradorEvaluacion, firmaEvaluacion, leerBorradorEvaluacion, guardarBorradorEvaluacion, borrarBorradorEvaluacion, validarBorradorEvaluacion } from '../lib/borradorEvaluacion';
 
@@ -65,7 +65,10 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
   const aprobado = intentos.some((i) => i.aprobado);
   const enviada = !esExamen && intentos.length > 0;
   const sinIntentos = esExamen && config?.intentos_max && intentos.length >= config.intentos_max && !aprobado;
-  const puedeEmpezar = esAdmin || (!aprobado && !enviada && !sinIntentos);
+  // Fechas de apertura y cierre (evaluaciones-extras.sql). El servidor también
+  // las revisa; aquí solo se avisa. El administrador puede probarlo siempre.
+  const fechas = estadoFechas(config);
+  const puedeEmpezar = esAdmin || (!aprobado && !enviada && !sinIntentos && fechas.estado === 'abierta');
   const mejor = intentos.reduce((m, i) => (i.calificacion != null && Number(i.calificacion) > m ? Number(i.calificacion) : m), -1);
   // "Al terminar el examen, el alumno ve: Calificación" también rige el historial.
   const verCalificacion = config?.mostrar_calificacion !== false;
@@ -223,6 +226,13 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
         } catch (errorRecarga) {
           notificar(`El avance se recuperó, pero no se pudo cargar el resultado: ${errorRecarga.message}`, 'error');
         }
+      } else if (err.estado === 'faltan-respuestas' && (err.faltan || []).some((n) => n > preguntas.length)) {
+        // El examen cambió mientras lo contestaba (se agregó una pregunta).
+        notificar('Este examen se actualizó mientras lo contestabas. Recarga la página para ver la pregunta nueva; tus respuestas quedan guardadas en este navegador.', 'error');
+      } else if (err.estado === 'cerrada' || err.estado === 'por-abrir') {
+        // Fuera de fechas: el servidor manda la fecha exacta.
+        notificar(err.message, 'error');
+        setFase('inicio');
       } else {
         notificar(err.message, 'error');
       }
@@ -270,10 +280,18 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
           )}
         </div>
 
-        {resultado.detalle && (
+        {/* Mensaje del examen al aprobar o al no aprobar (lo configura el administrador). */}
+        {resultado.mensaje && <p className="eval-mensaje-final">{resultado.mensaje}</p>}
+        {resultado.testimonio && (
+          <p className="eval-estado ok"><CheckCircle size={18} /> Tu comentario se publicó en la Comunidad de HCE. ¡Gracias por compartirlo!</p>
+        )}
+
+        {(resultado.detalle || resultado.explicaciones) && (
           <ol className="eval-revision">
-            {preguntas.filter((p) => resultado.detalle[p.id]).map((p) => {
-              const d = resultado.detalle[p.id];
+            {/* Las explicaciones solo llegan cuando el examen deja ver las respuestas correctas. */}
+            {preguntas.filter((p) => resultado.detalle?.[p.id] || resultado.explicaciones?.[p.id]).map((p) => {
+              const d = resultado.detalle?.[p.id] || {};
+              const explicacion = resultado.explicaciones?.[p.id];
               const conMarca = typeof d.correcta === 'boolean';
               // Con marcas, la respuesta correcta se muestra solo en las que falló.
               const verCorrecta = Array.isArray(d.correctas) && (!conMarca || !d.correcta);
@@ -294,6 +312,9 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
                         <small>Respuesta correcta:</small>
                         <ul className="eval-revision-pares">{lineas.map((l, i) => <li key={i}>{l}</li>)}</ul>
                       </>
+                    )}
+                    {explicacion && (
+                      <p className="eval-explicacion"><Lightbulb size={14} aria-hidden="true" /> <span><strong>Explicación:</strong> {explicacion}</span></p>
                     )}
                   </div>
                 </li>
@@ -546,7 +567,15 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
         {esExamen && <li><CheckCircle size={16} /> Se aprueba con {config.min_aprobacion}%</li>}
         {esExamen && <li><RotateCcw size={16} /> {config.intentos_max ? `${config.intentos_max} ${config.intentos_max === 1 ? 'intento' : 'intentos'}` : 'Intentos ilimitados'}</li>}
         {leccion.duracion_min ? <li><Clock size={16} /> Unos {leccion.duracion_min} min</li> : null}
+        {fechas.estado === 'abierta' && fechas.cierra && <li><CalendarClock size={16} /> Cierra el {textoFechaHora(fechas.cierra)}</li>}
       </ul>
+
+      {fechas.estado === 'por-abrir' && (
+        <p className="eval-estado espera"><CalendarClock size={18} /> Se abre el {textoFechaHora(fechas.abre)}.</p>
+      )}
+      {fechas.estado === 'cerrada' && !aprobado && !enviada && (
+        <p className="eval-estado mal"><CalendarClock size={18} /> Cerró el {textoFechaHora(fechas.cierra)}. Ya no se reciben respuestas.</p>
+      )}
 
       {aprobado && (
         <p className="eval-estado ok"><CheckCircle size={18} /> {verCalificacion && mejor >= 0 ? `Aprobaste este examen con ${Math.round(mejor)}%.` : 'Aprobaste este examen.'}</p>

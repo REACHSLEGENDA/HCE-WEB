@@ -1472,13 +1472,13 @@
   min-width: 0; max-width: 560px; margin: 0 24px;
 }
 .aula-cabecera-titulo {
-  overflow: hidden; color: #f8fafc; font-family: 'Sora', sans-serif; font-size: 0.95rem; font-weight: 700;
+  overflow: hidden; color: var(--aula-texto, #0a192f); font-family: 'Sora', sans-serif; font-size: 0.95rem; font-weight: 700;
   text-overflow: ellipsis; white-space: nowrap;
 }
 .aula-cabecera-avance { display: flex; align-items: center; gap: 10px; }
-.aula-cabecera-barra { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+.aula-cabecera-barra { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--aula-borde, #d5dfea); }
 .aula-cabecera-barra span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #00bcd4, #4dd0e1); transition: width 0.5s ease; }
-.aula-cabecera-pct { min-width: 36px; color: #a5f3fc; font-size: 0.8rem; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.aula-cabecera-pct { min-width: 36px; color: var(--aula-acento, #00838f); font-size: 0.8rem; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
 .aula-enfoque-btn.activo { border-color: #00bcd4; background: rgba(0, 188, 212, 0.18); }
 .back-btn:focus-visible { outline: 2px solid #4dd0e1; outline-offset: 2px; }
 
@@ -1658,7 +1658,7 @@ button.temario-seccion[aria-expanded="false"] .temario-seccion-flecha { transfor
 @media (max-width: 768px) {
   .classroom-header { flex-wrap: wrap; row-gap: 8px; }
   .aula-cabecera-curso { order: 3; flex-basis: 100%; max-width: none; margin: 0; gap: 4px; }
-  .aula-cabecera-titulo { font-size: 0.86rem; }
+  .aula-cabecera-titulo { display: -webkit-box; font-size: 0.86rem; line-height: 1.3; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   .aula-nav-lecciones { gap: 8px; }
   .aula-nav-btn { min-height: 58px; padding: 10px; gap: 6px; }
   .aula-nav-texto strong { font-size: 0.84rem; }
@@ -1715,3 +1715,48 @@ button.temario-seccion[aria-expanded="false"] .temario-seccion-flecha { transfor
 .sin-conexion-estado { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; color: #047857; font-size: .85rem; font-weight: 600; }
 .sin-conexion-estado.compacto { margin: 0; font-size: .75rem; }
 .sin-conexion-estado a, .sin-conexion-estado button { border: 0; background: none; padding: 0; color: var(--aula-acento, #00838f); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ==========================================================================
+   Navegación entre lecciones (29 nov): barra compacta arriba con el título de
+   la siguiente y barra grande al final, con "Siguiente" como botón principal.
+   Va al final para ganarle a las reglas anteriores de .aula-nav-*.
+   ========================================================================== */
+.aula-nav-lecciones--abajo { gap: 12px; margin-top: 24px; padding-top: 20px; }
+.aula-nav-lecciones--abajo .aula-nav-btn { min-height: 72px; padding: 14px 18px; border-radius: 16px; }
+.aula-nav-lecciones--abajo .aula-nav-btn--siguiente:not(.aula-nav-btn--bloqueada) {
+  border-color: #00838f; background: #00838f; color: #fff; box-shadow: 0 8px 20px rgba(0, 131, 143, 0.22);
+}
+.aula-nav-lecciones--abajo .aula-nav-btn--siguiente:not(.aula-nav-btn--bloqueada):hover { border-color: #006f79; background: #006f79; }
+.aula-nav-lecciones--abajo .aula-nav-btn--siguiente:not(.aula-nav-btn--bloqueada) small,
+.aula-nav-lecciones--abajo .aula-nav-btn--siguiente:not(.aula-nav-btn--bloqueada) svg { color: #fff; }
+.aula-nav-lecciones--abajo .aula-nav-texto strong { font-size: 0.98rem; }
+
+.aula-nav-lecciones--arriba {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 16px; padding: 0 0 14px; border-top: 0; border-bottom: 1px solid var(--aula-borde, #e2e8f0);
+}
+.aula-nav-lecciones--arriba .aula-nav-btn { flex: 0 0 auto; min-height: 44px; padding: 6px 14px; gap: 6px; border-radius: 999px; }
+.aula-nav-lecciones--arriba .aula-nav-texto { flex-direction: row; align-items: baseline; gap: 6px; }
+.aula-nav-lecciones--arriba .aula-nav-btn--anterior .aula-nav-texto small { color: var(--aula-texto, #0f172a); font-size: 0.86rem; letter-spacing: 0; text-transform: none; }
+.aula-nav-lecciones--arriba .aula-nav-btn--siguiente { flex: 0 1 auto; max-width: min(70%, 520px); }
+.aula-nav-lecciones--arriba .aula-nav-btn--siguiente .aula-nav-texto { min-width: 0; }
+.aula-nav-lecciones--arriba .aula-nav-texto small { flex-shrink: 0; font-size: 0.7rem; }
+.aula-nav-lecciones--arriba .aula-nav-texto strong { min-width: 0; font-size: 0.86rem; }
+.aula-nav-ultima { color: var(--aula-muted, #64748b); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* Sin temario ni cursos relacionados (curso de una sola clase): a todo lo ancho. */
+.classroom-grid.classroom-grid--sola { grid-template-columns: minmax(0, 1fr); }
+.classroom-grid--sola .classroom-info-sidebar { display: none; }
+
+@media (max-width: 600px) {
+  .aula-nav-lecciones--abajo { grid-template-columns: minmax(0, 1fr); }
+  .aula-nav-lecciones--abajo .aula-nav-btn--siguiente, .aula-nav-lecciones--abajo .aula-nav-final { order: -1; }
+  .aula-nav-lecciones--abajo .aula-nav-btn--anterior { min-height: 56px; }
+  .aula-nav-lecciones--abajo .aula-nav-btn--anterior:disabled { display: none; }
+  .aula-nav-lecciones--abajo .aula-nav-final { align-items: stretch; }
+}
+@media (max-width: 480px) {
+  .aula-nav-lecciones--arriba .aula-nav-btn--anterior { width: 44px; padding: 0; justify-content: center; }
+  .aula-nav-lecciones--arriba .aula-nav-btn--anterior .aula-nav-texto { display: none; }
+  .aula-nav-lecciones--arriba .aula-nav-btn--siguiente { flex: 1 1 auto; max-width: calc(100% - 52px); padding: 6px 10px 6px 14px; }
+}

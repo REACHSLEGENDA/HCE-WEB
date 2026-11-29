@@ -36,9 +36,9 @@ const Hero = () => {
             <Link to="/simulador-ecmo-sim" className="btn btn-primary hero-btn-shadow">
               Nuestro Simulador <Gamepad2 />
             </Link>
-            <a href="https://campus.healthcareexp.com/plus/login" target="_blank" rel="noreferrer" className="btn btn-outline">
-              Ver Campus Virtual <Presentation />
-            </a>
+            <Link to="/login" className="btn btn-outline">
+              Entrar al Portal HCE <Presentation />
+            </Link>
           </div>
         </div>
       </div>

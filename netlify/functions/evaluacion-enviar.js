@@ -126,13 +126,30 @@ export function finalizacionDe(fila = {}) {
   };
 }
 
+/** Las preguntas que cuentan en un intento que empezó en `iniciadoEn`. */
+export function preguntasDelIntento(preguntas, iniciadoEn, ahora = Date.now()) {
+  const inicio = iniciadoEn ? new Date(iniciadoEn).getTime() : NaN;
+  if (!Number.isFinite(inicio) || inicio > ahora || ahora - inicio > 24 * 3600 * 1000) return preguntas;
+  const vistas = preguntas.filter((p) => !p.creada_en || new Date(p.creada_en).getTime() <= inicio);
+  return vistas.length ? vistas : preguntas;
+}
+
 /**
  * Lo que se devuelve al alumno según la configuración. Las claves solo salen
  * si "Las respuestas correctas" es Siempre, o Solo si aprueba y aprobó.
  * Nunca mientras le queden intentos: le regalaría el siguiente (como antes).
+ *
+ * Las explicaciones (evaluaciones-extras.sql) siguen la misma regla que las
+ * respuestas correctas, porque casi siempre las revelan. En una encuesta no
+ * hay nada que regalar: se muestran al enviarla.
+ * `explicaciones`: Map o lista de [preguntaId, texto].
  */
-export function resultadoVisible({ config, esExamen, aprobado, calificacion, correctas, calificables, detalle, puedeReintentar = false }) {
-  if (!esExamen) return { mostrarCalificacion: false, calificacion: null, correctas: null, calificables: null, detalle: null };
+export function resultadoVisible({ config, esExamen, aprobado, calificacion, correctas, calificables, detalle, puedeReintentar = false, explicaciones = null }) {
+  const textos = (lista) => {
+    const visibles = Object.fromEntries([...(lista || [])].filter(([, t]) => String(t ?? '').trim()));
+    return Object.keys(visibles).length ? visibles : null;
+  };
+  if (!esExamen) return { mostrarCalificacion: false, calificacion: null, correctas: null, calificables: null, detalle: null, explicaciones: textos(explicaciones) };
   const f = finalizacionDe(config);
   const verCorrectas = !puedeReintentar
     && (f.mostrar_correctas === 'siempre' || (f.mostrar_correctas === 'al_aprobar' && aprobado === true));
@@ -149,7 +166,74 @@ export function resultadoVisible({ config, esExamen, aprobado, calificacion, cor
     correctas: f.mostrar_aciertos ? correctas : null,
     calificables: f.mostrar_aciertos ? calificables : null,
     detalle: visible && Object.keys(visible).length ? visible : null,
+    explicaciones: verCorrectas ? textos(explicaciones) : null,
   };
+}
+
+// ---- Fechas de apertura y cierre (igual que src/lib/evaluacionesLogica.js) ----
+
+// Quien empezó antes del cierre tiene estos minutos para enviar (se le cae el
+// internet, termina la última pregunta…).
+export const GRACIA_CIERRE_MIN = 10;
+
+const instante = (v) => {
+  if (!v) return null;
+  const t = new Date(v).getTime();
+  return Number.isFinite(t) ? t : null;
+};
+
+const fechaMexico = (t) => `${new Date(t).toLocaleString('es-MX', {
+  timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+})} (hora del centro de México)`;
+
+/**
+ * Si se puede enviar ahora. Sin las columnas abre_en / cierra_en (migración
+ * sin correr) o sin fechas, siempre. Después del cierre solo se acepta, por
+ * GRACIA_CIERRE_MIN minutos, a quien empezó antes de cerrar.
+ */
+export function ventanaEvaluacion(config, { ahora = Date.now(), iniciadoEn = null } = {}) {
+  const abre = instante(config?.abre_en);
+  const cierra = instante(config?.cierra_en);
+  if (abre != null && ahora < abre) {
+    return { abierta: false, estado: 'por-abrir', error: `Esta evaluación se abre el ${fechaMexico(abre)}.` };
+  }
+  if (cierra != null && ahora >= cierra) {
+    const inicio = instante(iniciadoEn);
+    const empezoAntes = inicio != null && inicio < cierra && (abre == null || inicio >= abre);
+    if (empezoAntes && ahora < cierra + GRACIA_CIERRE_MIN * 60 * 1000) return { abierta: true, estado: 'gracia' };
+    return { abierta: false, estado: 'cerrada', error: `Esta evaluación cerró el ${fechaMexico(cierra)}. Ya no se reciben respuestas.` };
+  }
+  return { abierta: true, estado: 'abierta' };
+}
+
+// ---- Testimonio desde la encuesta de satisfacción ------------------------------
+
+const MAX_TESTIMONIO = 2000;
+const esSi = (texto) => /^s[ií](?![\p{L}\p{N}])/iu.test(String(texto ?? '').trim());
+
+/**
+ * El testimonio que se publica en la Comunidad, o null. Solo si la encuesta
+ * tiene las dos preguntas del testimonio (evaluacion_preguntas.rol), una
+ * categoría del foro, el alumno escribió un comentario y contestó que sí.
+ * "Sí" se reconoce por el texto, no por el lugar: se pueden reacomodar.
+ * La calificación (estrellas) sale de las preguntas de escala; sin ellas, 5.
+ */
+export function testimonioDe({ preguntas, limpias, config }) {
+  const categoria = String(config?.testimonio_categoria || '').trim();
+  const comentario = preguntas.find((p) => p.rol === 'testimonio_comentario');
+  const permiso = preguntas.find((p) => p.rol === 'testimonio_permiso');
+  if (!categoria || !comentario || !permiso) return null;
+  const texto = String(limpias[comentario.id] ?? '').trim().slice(0, MAX_TESTIMONIO);
+  const elegida = limpias[permiso.id];
+  const acepta = Number.isInteger(elegida) && esSi(permiso.opciones?.[elegida]);
+  if (!texto || !acepta) return null;
+  const escalas = preguntas
+    .filter((p) => p.tipo === 'escala' && Number.isInteger(limpias[p.id]))
+    .map((p) => (limpias[p.id] / (Array.isArray(p.opciones) && p.opciones.length ? p.opciones.length : 5)) * 5);
+  const rating = escalas.length
+    ? Math.min(5, Math.max(1, Math.round(escalas.reduce((a, b) => a + b, 0) / escalas.length)))
+    : 5;
+  return { experience: categoria, content: texto, rating };
 }
 
 export const handler = async (event) => {
@@ -202,9 +286,9 @@ export const handler = async (event) => {
       if (!acceso.vigente) return json(403, { error: acceso.error, estado: acceso.porGrupo ? 'esperando-grupo' : 'acceso-vencido' });
     }
 
-    const [{ data: configFila, error: errConfig }, { data: preguntas, error: errPreguntas }, { data: previos, error: errPrevios }] = await Promise.all([
+    const [{ data: configFila, error: errConfig }, { data: todasLasPreguntas, error: errPreguntas }, { data: previos, error: errPrevios }] = await Promise.all([
       db.from('evaluacion_config').select('*').eq('leccion_id', leccion.id).maybeSingle(),
-      db.from('evaluacion_preguntas').select('id, tipo, texto, opciones, puntos, obligatoria').eq('leccion_id', leccion.id).order('orden').order('id'),
+      db.from('evaluacion_preguntas').select('*').eq('leccion_id', leccion.id).order('orden').order('id'),
       esAdmin
         ? Promise.resolve({ data: [] })
         : db.from('evaluacion_intentos').select('id, aprobado, numero').eq('leccion_id', leccion.id).eq('user_id', user.id),
@@ -212,7 +296,12 @@ export const handler = async (event) => {
     if (errPreguntas) throw new Error(errPreguntas.message);
     if (errConfig) throw new Error(errConfig.message);
     if (errPrevios) throw new Error(errPrevios.message);
-    if (!preguntas?.length) return json(409, { error: 'Esta evaluación todavía no tiene preguntas.' });
+    if (!todasLasPreguntas?.length) return json(409, { error: 'Esta evaluación todavía no tiene preguntas.' });
+    // Preguntas que el administrador agregó DESPUÉS de que el alumno empezó: no
+    // las vio, así que en este intento no se le exigen ni se califican. Antes,
+    // una pregunta nueva dejaba al alumno sin poder enviar ("falta la 32").
+    // Solo con un inicio de las últimas 24 h, y nunca se quitan todas.
+    const preguntas = preguntasDelIntento(todasLasPreguntas, iniciadoEn);
 
     const config = { ...CONFIG_BASE, ...(configFila || {}) };
     const intentosPrevios = previos?.length || 0;
@@ -232,17 +321,23 @@ export const handler = async (event) => {
         if (errReparar) throw new Error(`No se pudo recuperar el avance de tu examen: ${errReparar.message}`);
         return json(409, { error: 'Ya aprobaste este examen.', estado: 'ya-aprobado' });
       }
+      // Fechas de apertura y cierre (evaluaciones-extras.sql). El administrador
+      // que lo prueba no tiene fechas.
+      const ventana = ventanaEvaluacion(config, { iniciadoEn });
+      if (!ventana.abierta) return json(409, { error: ventana.error, estado: ventana.estado });
       if (esExamen && config.intentos_max && intentosPrevios >= config.intentos_max) {
         return json(409, { error: 'Ya usaste todos los intentos de este examen.', estado: 'sin-intentos' });
       }
     }
 
+    // select('*'): `explicacion` (evaluaciones-extras.sql) puede no existir todavía.
     const { data: claves, error: errClaves } = await db
       .from('evaluacion_claves')
-      .select('pregunta_id, correctas')
+      .select('*')
       .in('pregunta_id', preguntas.map((p) => p.id));
     if (errClaves) throw new Error(errClaves.message);
     const clavePorPregunta = new Map((claves || []).map((c) => [c.pregunta_id, (c.correctas || []).map(Number)]));
+    const explicaciones = (claves || []).filter((c) => c.explicacion).map((c) => [c.pregunta_id, String(c.explicacion)]);
 
     // Respuestas limpias y preguntas obligatorias sin contestar.
     const limpias = {};
@@ -270,6 +365,7 @@ export const handler = async (event) => {
     const aprobado = esExamen ? calificacion >= minimo : null;
     // Con el mayor número y no con el conteo: si se borró un intento, no choca.
     const numero = Math.max(intentosPrevios, ...(previos || []).map((p) => Number(p.numero) || 0)) + 1;
+    let testimonioPublicado = false;
 
     if (!esAdmin) {
       const inicio = iniciadoEn ? new Date(iniciadoEn) : null;
@@ -290,6 +386,25 @@ export const handler = async (event) => {
       }]);
       if (errIntento?.code === '23505') return json(409, { error: 'Este intento ya se recibió. Actualiza la evaluación antes de volver a enviarla.', estado: 'intento-recibido' });
       if (errIntento) throw new Error(errIntento.message);
+
+      // Encuesta de satisfacción con permiso para publicar: el comentario va a
+      // la Comunidad (tabla testimonials, como los que se escriben ahí). Va
+      // antes del avance: si este falla, el reintento ya no crea el testimonio.
+      // Si el testimonio falla, la encuesta queda enviada igual.
+      const testimonio = esExamen ? null : testimonioDe({ preguntas, limpias, config });
+      if (testimonio) {
+        try {
+          const { data: repetido } = await db.from('testimonials').select('id')
+            .eq('user_id', user.id).eq('experience', testimonio.experience).eq('content', testimonio.content).limit(1);
+          if (!repetido?.length) {
+            const { error: errTestimonio } = await db.from('testimonials').insert([{ user_id: user.id, ...testimonio }]);
+            if (errTestimonio) throw new Error(errTestimonio.message);
+          }
+          testimonioPublicado = true;
+        } catch (errTestimonio) {
+          console.error('Evaluacion enviar: no se publicó el testimonio:', errTestimonio.message);
+        }
+      }
 
       if (!esExamen || aprobado) {
         const { error: errAvance } = await db.from('leccion_progreso').upsert([{
@@ -319,7 +434,9 @@ export const handler = async (event) => {
     // Lo que ve el alumno lo decide la regla "Al terminar el examen" (el
     // administrador que lo prueba ve lo mismo que vería el alumno).
     const puedeReintentar = esExamen && !aprobado && (restantes == null || restantes > 0);
-    const visible = resultadoVisible({ config, esExamen, aprobado, calificacion, correctas: correctasCuenta, calificables, detalle, puedeReintentar });
+    const visible = resultadoVisible({ config, esExamen, aprobado, calificacion, correctas: correctasCuenta, calificables, detalle, puedeReintentar, explicaciones });
+    // Mensaje al aprobar o al no aprobar (evaluaciones-extras.sql).
+    const mensaje = esExamen ? String((aprobado ? config.mensaje_aprobado : config.mensaje_reprobado) || '').trim() || null : null;
 
     return json(200, {
       ok: true,
@@ -333,6 +450,9 @@ export const handler = async (event) => {
       intento: numero,
       intentosRestantes: restantes,
       detalle: visible.detalle,
+      explicaciones: visible.explicaciones,
+      mensaje,
+      testimonio: testimonioPublicado,
       simulado: esAdmin,
     });
   } catch (err) {

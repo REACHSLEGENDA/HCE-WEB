@@ -1,19 +1,53 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarPlus, ChevronLeft, ChevronRight, Video, Radio } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight, Video, Radio, ClipboardCheck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fechaEnZona, formatearFechaHora, diaEnZona, zonaPreferida, nombreZona } from '../lib/zonaHoraria';
 import { descargarIcs } from '../lib/sesiones';
 import './CalendarioAlumno.css';
 
-// Calendario del alumno: las sesiones en vivo de sus cursos y los webinars, en
-// su zona horaria.
+// Calendario del alumno: las sesiones en vivo de sus cursos, los webinars y la
+// apertura y el cierre de sus exámenes con fecha, en su zona horaria.
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const ICONOS = { sesion: Video, webinar: Radio, examen: ClipboardCheck };
+
+// Exámenes con fecha de apertura o de cierre (evaluacion_config.abre_en /
+// cierra_en, evaluaciones-extras.sql). select('*'): sin la migración no hay
+// columnas y no sale nada. Cada fecha es un evento corto.
+async function eventosDeExamenes(ids, cursos) {
+  const { data: examenes, error } = await supabase.from('curso_lecciones').select('*').eq('tipo', 'examen').in('course_id', ids);
+  if (error || !examenes?.length) return [];
+  const visibles = examenes.filter((l) => l.publicada !== false);
+  if (!visibles.length) return [];
+  const { data: configs, error: errConfig } = await supabase.from('evaluacion_config').select('*').in('leccion_id', visibles.map((l) => l.id));
+  if (errConfig) return [];
+  const eventos = [];
+  for (const c of configs || []) {
+    const l = visibles.find((x) => x.id === c.leccion_id);
+    if (!l) continue;
+    const curso = cursos.find((x) => Number(x.id) === Number(l.course_id))?.title || '';
+    for (const [campo, que] of [['abre_en', 'abre'], ['cierra_en', 'cierra']]) {
+      const inicio = c[campo] ? new Date(c[campo]) : null;
+      if (!inicio || Number.isNaN(inicio.getTime())) continue;
+      eventos.push({
+        id: `e-${l.id}-${que}`,
+        tipo: 'examen',
+        titulo: `${que === 'abre' ? 'Se abre' : 'Cierra'}: ${l.titulo}`,
+        curso,
+        courseId: l.course_id,
+        inicio,
+        duracionMin: 30,
+      });
+    }
+  }
+  return eventos;
+}
 
 async function cargarEventos(cursosInscritos, cursos) {
   const eventos = [];
   const ids = [...cursosInscritos];
   if (ids.length) {
+    try { eventos.push(...await eventosDeExamenes(ids, cursos)); } catch { /* el calendario sigue con lo demás */ }
     const { data: lecciones } = await supabase.from('curso_lecciones').select('id, course_id, titulo').eq('tipo', 'sesion').in('course_id', ids);
     if (lecciones?.length) {
       const { data: horarios } = await supabase.from('sesiones_clase').select('leccion_id, inicia_en, duracion_min').in('leccion_id', lecciones.map((l) => l.id));
@@ -152,13 +186,16 @@ export default function CalendarioAlumno({ cursosInscritos, cursos, onAbrirEvent
         <p className="cal-vacio">{diaElegido ? 'No hay eventos este día.' : 'No tienes eventos próximos.'}</p>
       ) : (
         <ul className="cal-lista">
-          {listado.map((e) => (
+          {listado.map((e) => {
+            const Icono = ICONOS[e.tipo] || Radio;
+            return (
             <li key={e.id} className={e.tipo}>
-              <span className="cal-lista-icono">{e.tipo === 'sesion' ? <Video size={16} /> : <Radio size={16} />}</span>
-              <button type="button" className="cal-lista-texto" onClick={() => onAbrirEvento?.(e)}>
+              <span className="cal-lista-icono"><Icono size={16} /></span>
+              {/* Un examen abre su curso en el aula, igual que una sesión. */}
+              <button type="button" className="cal-lista-texto" onClick={() => onAbrirEvento?.(e.tipo === 'examen' ? { ...e, tipo: 'sesion' } : e)}>
                 <strong>{e.titulo}</strong>
-                <span>{formatearFechaHora(e.inicio, { zona, conZona: false })} · {e.duracionMin} min</span>
-                <small>{e.tipo === 'sesion' ? `Sesión en vivo · ${e.curso}` : 'Webinar'}</small>
+                <span>{formatearFechaHora(e.inicio, { zona, conZona: false })}{e.tipo === 'examen' ? '' : ` · ${e.duracionMin} min`}</span>
+                <small>{e.tipo === 'sesion' ? `Sesión en vivo · ${e.curso}` : e.tipo === 'examen' ? `Examen · ${e.curso}` : 'Webinar'}</small>
               </button>
               <button
                 type="button"
@@ -170,7 +207,8 @@ export default function CalendarioAlumno({ cursosInscritos, cursos, onAbrirEvent
                 <CalendarPlus size={16} />
               </button>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>

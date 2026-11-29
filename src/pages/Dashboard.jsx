@@ -816,7 +816,7 @@ const Dashboard = () => {
       badge: 'INSCRIPCIONES ABIERTAS',
       badgeClass: 'badge-danger',
       icon: Award,
-      startDate: 'Inicio: 28 de Octubre, 2026'
+      startDate: 'Inicio: 8 de noviembre de 2027'
     },
     {
       id: 4,
@@ -902,6 +902,7 @@ const Dashboard = () => {
           duracion: c.duracion,
           modalidad: c.modalidad,
           requisitos: c.requisitos,
+          dirigido_a: c.dirigido_a || '',
           image: c.image_url,
           link: c.link || '',
           youtube_video_id: c.youtube_video_id,
@@ -1202,6 +1203,9 @@ const Dashboard = () => {
           {course.enrolled && course.progress > 0 && !course.completed && (
             <div className="curso-estado-avance" aria-hidden="true"><span style={{ width: `${course.progress}%` }} /></div>
           )}
+          {!course.enrolled && course.dirigido_a && (
+            <span className="curso-dirigido">Dirigido a: {course.dirigido_a}</span>
+          )}
           {!course.enrolled && course.porGrupo && (
             <span className="curso-generacion">Por generación: al inscribirte apartas tu lugar y el curso se abre en la fecha de inicio de tu grupo.</span>
           )}
@@ -1432,7 +1436,7 @@ const Dashboard = () => {
                     <LogrosAlumno userId={user?.id} />
                     {/* Programas de alta especialidad: invitación al final del inicio */}
                     <div className="sub-section-block">
-                      <h2>Programas de alta especialidad</h2>
+                      <h2>Programas especializados</h2>
                       <div className="dash-exp-grid" style={{ marginTop: '20px' }}>
                         {premiumCoursesOnly.map(course => {
                           const isComingSoon = course.badge?.toUpperCase() === 'PRÓXIMAMENTE';
@@ -1572,7 +1576,7 @@ const Dashboard = () => {
           {/* VIEW: CATÁLOGO: buscador, filtros y tarjetas con su estado */}
           {activeTab === 'explore' && (
             <div className="explore-view">
-              <TituloSeccion etiqueta="Descubrir" titulo="Catálogo" descripcion="Cursos gratuitos, cursos en línea y programas de alta especialidad de HCE." />
+              <TituloSeccion etiqueta="Descubrir" titulo="Catálogo" descripcion="Cursos gratuitos, cursos virtuales y programas especializados de HCE." />
 
               <div className="catalogo-herramientas">
                 <label className="catalogo-buscar" htmlFor="buscar-catalogo">
@@ -1632,7 +1636,7 @@ const Dashboard = () => {
               {/* Cursos de pago del portal: solo aparece la sección si hay alguno */}
               {cursosDePago.length > 0 && (
                 <div className="catalog-courses-section-wrapper catalogo-seccion">
-                  <h3 className="catalog-subtitle">Cursos en línea</h3>
+                  <h3 className="catalog-subtitle">Cursos Virtuales</h3>
                   <p className="catalogo-seccion-nota">Pagas una vez y el curso queda en tu portal, con su certificado al aprobar.</p>
                   <div className="dash-exp-grid">
                     {cursosDePago.map(renderTarjetaCurso)}
@@ -1643,7 +1647,7 @@ const Dashboard = () => {
               {/* Programas de alta especialidad */}
               {programasBuscados.length > 0 && (
                 <div className="catalog-courses-section-wrapper catalogo-seccion">
-                  <h3 className="catalog-subtitle">Programas de alta especialidad</h3>
+                  <h3 className="catalog-subtitle">Programas especializados</h3>
                   <div className="dash-exp-grid">
                   {programasBuscados.map(course => {
                     const Icon = typeof course.icon === 'function' ? course.icon : BookOpen;

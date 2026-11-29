@@ -47,8 +47,8 @@ export async function cargarContenidos(ids) {
 /** Las columnas `fuentes` / `repaso` todavía no existen (falta correr leccion-repaso-fuentes.sql). */
 export const faltaRepaso = (error) => ['42703', 'PGRST204'].includes(error?.code) && /repaso|fuentes/.test(error?.message || '');
 
-/** Lecciones que llevan fuentes y preguntas de repaso al final. */
-export const TIPOS_CON_REPASO = ['texto', 'web'];
+/** Lecciones que llevan fuentes y preguntas de repaso al final (los PDF son artículos). */
+export const TIPOS_CON_REPASO = ['texto', 'web', 'pdf'];
 
 /** Preguntas de repaso válidas: con texto, al menos dos opciones y una correcta. */
 export const repasoValido = (lista) => (Array.isArray(lista) ? lista : [])
@@ -203,6 +203,20 @@ export function leccionesBloqueadas(lecciones, progreso, ordenAvance, porcentaje
 export async function enlaceTemporal(bucket, ruta) {
   if (!ruta) return null;
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(ruta, 60 * 60);
+  if (error) throw error;
+  return data?.signedUrl || null;
+}
+
+/** Nombre de archivo seguro para descargar ("Artículo: ECMO/VA" -> "Artículo ECMO VA.pdf"). */
+export const nombreDescarga = (titulo, extension = 'pdf') => {
+  const base = String(titulo || 'documento').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'documento';
+  return new RegExp(`\\.${extension}$`, 'i').test(base) ? base : `${base}.${extension}`;
+};
+
+// Igual que enlaceTemporal, pero el navegador lo descarga en vez de abrirlo.
+export async function enlaceTemporalDescarga(bucket, ruta, nombre) {
+  if (!ruta) return null;
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(ruta, 60 * 60, { download: nombre || true });
   if (error) throw error;
   return data?.signedUrl || null;
 }

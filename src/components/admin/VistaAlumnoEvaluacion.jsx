@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ESCALA_BASE } from '../../lib/evaluaciones';
+import { textoFechaHora } from '../../lib/evaluacionesLogica';
 
 // Vista previa de un examen o encuesta tal como lo contesta el alumno.
 // Se puede contestar para probarlo; nada se guarda.
@@ -34,6 +35,8 @@ export default function VistaAlumnoEvaluacion({ esExamen, config, preguntas }) {
           <li>Mínimo para aprobar: <strong>{config?.min_aprobacion ?? 80}%</strong></li>
           <li>Intentos: <strong>{config?.intentos_max ? config.intentos_max : 'sin límite'}</strong></li>
           <li>{preguntas.length} {preguntas.length === 1 ? 'pregunta' : 'preguntas'}</li>
+          {config?.abre_en && <li>Se abre el <strong>{textoFechaHora(config.abre_en)}</strong></li>}
+          {config?.cierra_en && <li>Cierra el <strong>{textoFechaHora(config.cierra_en)}</strong></li>}
         </ul>
       )}
       <div className="eval-previa-progreso" aria-live="polite">

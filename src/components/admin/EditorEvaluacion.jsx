@@ -1,19 +1,24 @@
 import React, { useCallback, useEffect, useImperativeHandle, useState } from 'react';
-import { ArrowLeft, Check, Copy, Edit, Plus, Trash2, X, Loader2, Eye, PencilLine, CheckCircle2, FileSpreadsheet } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, Edit, Plus, Trash2, X, Loader2, Eye, PencilLine, CheckCircle2, FileSpreadsheet, Library } from 'lucide-react';
 import {
   TIPOS_PREGUNTA,
   ESCALA_BASE,
   FALTA_MEJORAS,
+  FALTA_EXTRAS,
   cargarEvaluacionAdmin,
   guardarConfigEvaluacion,
   guardarPregunta,
   borrarPregunta,
   reordenarPreguntas,
 } from '../../lib/evaluaciones';
-import { MIN_PARES, MAX_PARES, TIPOS_CON_CLAVE, validarPares } from '../../lib/evaluacionesLogica';
+import {
+  MIN_PARES, MAX_PARES, TIPOS_CON_CLAVE, validarPares, moverOpcion, aFechaLocal, deFechaLocal,
+  CATEGORIAS_TESTIMONIO, PREGUNTAS_TESTIMONIO, ROLES_TESTIMONIO,
+} from '../../lib/evaluacionesLogica';
 import PanelLateral from './PanelLateral';
 import VistaAlumnoEvaluacion from './VistaAlumnoEvaluacion';
 import ImportarPreguntas from './ImportarPreguntas';
+import CopiarEvaluacion from './CopiarEvaluacion';
 import { ListaOrdenable, ElementoOrdenable, AsaArrastre } from './Ordenable';
 import './AdminLms.css';
 import './EditorEvaluacion.css';
@@ -44,13 +49,17 @@ const preguntaVacia = (tipo) => ({
   ...(tipo === 'emparejar' ? { pares: [parVacio(), parVacio()] } : {}),
   puntos: 1,
   obligatoria: true,
+  explicacion: '',
 });
+
+const ETIQUETA_ROL = { testimonio_comentario: 'Testimonio: comentario', testimonio_permiso: 'Testimonio: permiso' };
 
 // Copia para editar sin tocar la lista cargada.
 const copiaPregunta = (p) => ({
   ...p,
   opciones: Array.isArray(p.opciones) ? [...p.opciones] : [],
   correctas: [...(p.correctas || [])],
+  explicacion: p.explicacion || '',
   ...(p.tipo === 'emparejar' ? { pares: (p.pares || []).map((x) => ({ ...x })) } : {}),
 });
 
@@ -96,6 +105,8 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
   const [vista, setVista] = useState(leerVista);
   const [errorCarga, setErrorCarga] = useState('');
   const [importando, setImportando] = useState(false);
+  const [copiando, setCopiando] = useState(false);
+  const [ocupadoTestimonio, setOcupadoTestimonio] = useState(false);
   const [reintento, setReintento] = useState(0);
   const cambiosConfig = !!datos && JSON.stringify(config) !== JSON.stringify(datos.config);
   const cambiosPregunta = !!editando && JSON.stringify(editando) !== JSON.stringify(preguntaOriginal);
@@ -133,8 +144,9 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
   // Duplicar: la copia se abre como pregunta nueva (sin id), lista para
   // cambiar lo necesario y guardarla. Se compara contra una vacía para que
   // "Guardar" quede activo aunque no se cambie nada.
+  // La copia de una pregunta del testimonio es una pregunta común (sin rol).
   const duplicarPregunta = (p) => {
-    const copia = { ...copiaPregunta(p), id: null };
+    const copia = { ...copiaPregunta(p), id: null, rol: null };
     return abrirPregunta(copia, preguntaVacia(p.tipo));
   };
 
@@ -165,6 +177,9 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
       if (r?.sinMejoras) {
         // Se guardó solo lo de antes: se recarga para mostrar lo que quedó.
         notificar(`Se guardaron el mínimo, los intentos y el orden de las preguntas. Para "Respuestas en orden aleatorio" y lo que ve el alumno al terminar: ${FALTA_MEJORAS}`, 'error');
+        await cargar(false);
+      } else if (r?.sinExtras) {
+        notificar(`Se guardaron las reglas, menos los mensajes, las fechas y la categoría del testimonio. ${FALTA_EXTRAS}`, 'error');
         await cargar(false);
       } else {
         setDatos((actual) => ({ ...actual, config: { ...config }, mejoras: true }));
@@ -228,6 +243,9 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
         ...(tipo === 'emparejar' ? { pares: (item.pares || []).map((par) => ({ izquierda: String(par?.izquierda ?? ''), derecha: String(par?.derecha ?? '') })) } : {}),
         puntos: Math.max(1, Number(item?.puntos) || 1),
         obligatoria: item?.obligatoria !== false,
+        explicacion: String(item?.explicacion ?? '').trim(),
+        // Solo al copiar de otra encuesta: las preguntas del testimonio.
+        rol: !esExamen && ROLES_TESTIMONIO.includes(item?.rol) ? item.rol : null,
       };
     });
     if (!preparadas.length) throw fallar('No hay preguntas para agregar.');
@@ -335,6 +353,81 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
     });
   };
 
+  // Subir o bajar una opción: la respuesta correcta sigue con su opción.
+  // El foco sigue a la opción movida (si llegó a un extremo, al otro botón).
+  const moverOpcionEditando = (desde, hasta) => {
+    const movida = moverOpcion(editando.opciones, editando.correctas, desde, hasta);
+    setEditando({ ...editando, ...movida });
+    const dir = hasta < desde ? 'subir' : 'bajar';
+    requestAnimationFrame(() => {
+      const boton = document.getElementById(`opcion-${hasta}-${dir}`);
+      (boton && !boton.disabled ? boton : document.getElementById(`opcion-${hasta}-${dir === 'subir' ? 'bajar' : 'subir'}`))?.focus();
+    });
+  };
+
+  // "Copiar desde otra evaluación": agrega sus preguntas (con respuestas
+  // correctas y explicaciones) al final y toma sus reglas, menos las fechas,
+  // que son de cada curso. Las preguntas del testimonio no se repiten.
+  const copiarDesde = async (origen) => {
+    const fuente = await cargarEvaluacionAdmin(origen.id);
+    if (!fuente?.preguntas?.length) throw new Error('Esa evaluación ya no tiene preguntas.');
+    const yaTiene = new Set(datos.preguntas.map((p) => p.rol).filter(Boolean));
+    // Emparejar llega con sus pares; agregarPreguntas vuelve a revolver la derecha.
+    const lista = fuente.preguntas.filter((p) => !p.rol || !yaTiene.has(p.rol));
+    const { agregadas } = await agregarPreguntas(lista);
+    const nuevas = {
+      ...fuente.config,
+      leccion_id: leccion.id,
+      abre_en: datos.config.abre_en ?? null,
+      cierra_en: datos.config.cierra_en ?? null,
+    };
+    const r = await guardarConfigEvaluacion(leccion.id, nuevas);
+    await cargar(false);
+    notificar(`Se copiaron ${agregadas === 1 ? '1 pregunta' : `${agregadas} preguntas`} y las reglas de "${origen.titulo}".${r?.sinExtras ? ` Los mensajes y la categoría del testimonio no: ${FALTA_EXTRAS}` : ''}`, r?.sinExtras ? 'error' : 'success');
+  };
+
+  // Testimonio: dos preguntas al final de la encuesta, marcadas con su rol, y
+  // la categoría del foro guardada en las reglas.
+  const preguntasTestimonio = datos ? datos.preguntas.filter((p) => ROLES_TESTIMONIO.includes(p.rol)) : [];
+  const alternarTestimonio = async (activar) => {
+    if (ocupadoTestimonio || guardando) return;
+    if (activar) {
+      if (!config.testimonio_categoria) { notificar('Elige primero la categoría del foro donde se publicará.', 'error'); return; }
+      setOcupadoTestimonio(true);
+      try {
+        // Solo la categoría: lo demás de las reglas se queda como esté guardado.
+        const r = await guardarConfigEvaluacion(leccion.id, { ...datos.config, testimonio_categoria: config.testimonio_categoria });
+        if (r?.sinExtras) throw new Error(FALTA_EXTRAS);
+        let orden = datos.preguntas.reduce((m, x) => Math.max(m, x.orden ?? 0), 0);
+        const faltan = PREGUNTAS_TESTIMONIO.filter((p) => !preguntasTestimonio.some((x) => x.rol === p.rol));
+        for (const p of faltan) {
+          orden += 1;
+          await guardarPregunta(leccion.id, { ...p, orden });
+        }
+        setDatos((actual) => ({ ...actual, config: { ...actual.config, testimonio_categoria: config.testimonio_categoria } }));
+        await cargar(true);
+        notificar('Se agregaron al final las preguntas del testimonio.', 'success');
+      } catch (err) {
+        notificar(`No se pudo activar el testimonio: ${err.message}`, 'error');
+        await cargar(true);
+      } finally {
+        setOcupadoTestimonio(false);
+      }
+      return;
+    }
+    if (!(await confirmar('¿Quitar las dos preguntas del testimonio? Los comentarios que ya se publicaron siguen en la Comunidad.', 'Quitar testimonio'))) return;
+    setOcupadoTestimonio(true);
+    try {
+      for (const p of preguntasTestimonio) await borrarPregunta(p.id);
+      notificar('Se quitaron las preguntas del testimonio.', 'success');
+    } catch (err) {
+      notificar(`No se pudieron quitar: ${err.message}`, 'error');
+    } finally {
+      await cargar(true);
+      setOcupadoTestimonio(false);
+    }
+  };
+
   const cambiarPar = (indice, lado, texto) => setEditando({
     ...editando,
     pares: editando.pares.map((par, i) => (i === indice ? { ...par, [lado]: texto } : par)),
@@ -431,8 +524,73 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
                     </label>
                   ))}
                 </div>
-                <small className="lms-ayuda">Mientras le queden intentos nunca se le muestran: así no se le regala el siguiente intento.</small>
+                <small className="lms-ayuda">Mientras le queden intentos nunca se le muestran: así no se le regala el siguiente intento. Lo mismo pasa con las explicaciones de cada pregunta.</small>
               </div>
+            </fieldset>
+          )}
+
+          {esExamen && (
+            <fieldset className="eval-reglas-grupo eval-reglas-grupo--ancho">
+              <legend>Mensaje en la pantalla de resultado</legend>
+              <div className="eval-reglas-mensajes">
+                <label className="eval-reglas-campo eval-reglas-campo--ancho">
+                  <span>Si aprueba</span>
+                  <textarea rows="2" maxLength={2000} value={config.mensaje_aprobado || ''} onChange={(e) => setConfig({ ...config, mensaje_aprobado: e.target.value })} placeholder="Ej. ¡Felicidades! Ya puedes continuar con el módulo 2." />
+                </label>
+                <label className="eval-reglas-campo eval-reglas-campo--ancho">
+                  <span>Si no aprueba</span>
+                  <textarea rows="2" maxLength={2000} value={config.mensaje_reprobado || ''} onChange={(e) => setConfig({ ...config, mensaje_reprobado: e.target.value })} placeholder="Ej. Las respuestas no estarán visibles hasta la finalización del curso." />
+                </label>
+              </div>
+              <small className="lms-ayuda">Opcional. Déjalo vacío para no mostrar mensaje.</small>
+            </fieldset>
+          )}
+
+          {esExamen && (
+            <fieldset className="eval-reglas-grupo eval-reglas-grupo--ancho">
+              <legend>Fechas</legend>
+              <div className="eval-reglas-mensajes">
+                {[['abre_en', 'Se abre el'], ['cierra_en', 'Cierra el']].map(([campo, etiqueta]) => (
+                  <div key={campo} className="eval-reglas-campo eval-reglas-campo--ancho">
+                    <label htmlFor={`eval-${campo}-${leccion.id}`}>{etiqueta}</label>
+                    <span className="eval-reglas-fecha">
+                      <input
+                        id={`eval-${campo}-${leccion.id}`}
+                        type="datetime-local"
+                        value={aFechaLocal(config[campo])}
+                        onChange={(e) => setConfig({ ...config, [campo]: deFechaLocal(e.target.value) })}
+                      />
+                      {config[campo] && (
+                        <button type="button" className="icon-action-btn delete" title="Quitar fecha" aria-label={`Quitar la fecha: ${etiqueta.toLowerCase()}`} onClick={() => setConfig({ ...config, [campo]: null })}><X size={14} /></button>
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <small className="lms-ayuda">Opcional, en tu hora local. Antes de abrir el alumno ve &quot;Se abre el …&quot; y después del cierre &quot;Cerró el …&quot;; fuera de fechas no se reciben respuestas. Aparecen en el calendario del alumno.</small>
+            </fieldset>
+          )}
+
+          {!esExamen && (
+            <fieldset className="eval-reglas-grupo eval-reglas-grupo--ancho">
+              <legend>Testimonio</legend>
+              <label className="lms-check lms-check--tarjeta">
+                <input type="checkbox" checked={preguntasTestimonio.length > 0} disabled={ocupadoTestimonio || guardando} onChange={(e) => alternarTestimonio(e.target.checked)} />
+                <span>
+                  Pedir permiso para publicar como testimonio
+                  <small>Agrega al final &quot;Tu comentario sobre el curso&quot; y &quot;¿Nos permites publicarlo en la Comunidad de HCE?&quot;. Si escribe un comentario y contesta que sí, se publica en el foro de la Comunidad que elijas.</small>
+                </span>
+              </label>
+              <label className="eval-reglas-campo eval-reglas-campo--ancho">
+                <span>Categoría del foro</span>
+                <select value={config.testimonio_categoria || ''} onChange={(e) => setConfig({ ...config, testimonio_categoria: e.target.value || null })}>
+                  <option value="">Elige la categoría…</option>
+                  {CATEGORIAS_TESTIMONIO.map((c) => <option key={c.id} value={c.id}>{c.etiqueta}</option>)}
+                </select>
+              </label>
+              {preguntasTestimonio.length > 0 && !config.testimonio_categoria && (
+                <small className="lms-alerta">Sin categoría no se publica ningún comentario.</small>
+              )}
             </fieldset>
           )}
         </div>
@@ -441,6 +599,12 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
           <p className="eval-reglas-aviso" role="note">
             &quot;Respuestas en orden aleatorio&quot;{esExamen ? ', lo que ve el alumno al terminar y las preguntas de emparejar' : ''} necesitan
             la migración <code>evaluaciones-mejoras.sql</code> en Supabase. Mientras tanto se guardan solo las demás reglas.
+          </p>
+        )}
+        {datos.mejoras !== false && datos.extras === false && (
+          <p className="eval-reglas-aviso" role="note">
+            {esExamen ? 'Los mensajes, las fechas y las explicaciones de cada pregunta' : 'El testimonio y las explicaciones de cada pregunta'} necesitan
+            la migración <code>evaluaciones-extras.sql</code> en Supabase.
           </p>
         )}
 
@@ -502,6 +666,8 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
                                 <span className="lms-pastilla">{TIPOS_PREGUNTA[p.tipo] || p.tipo}</span>
                                 {conPuntos && <span className="lms-pastilla">{p.puntos} {Number(p.puntos) === 1 ? 'punto' : 'puntos'}</span>}
                                 {!p.obligatoria && <span className="lms-pastilla lms-pastilla--opcional">Opcional</span>}
+                                {p.explicacion && <span className="lms-pastilla">Con explicación</span>}
+                                {ETIQUETA_ROL[p.rol] && <span className="lms-pastilla">{ETIQUETA_ROL[p.rol]}</span>}
                               </small>
                             </button>
                             <span className="lms-acciones">
@@ -571,12 +737,26 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
             <button type="button" className="btn-crm-action outlined" disabled={guardando} onClick={() => setImportando(true)}>
               <FileSpreadsheet size={14} /> Importar desde Excel
             </button>
+            {/* Biblioteca: trae preguntas, respuestas y reglas de otro curso o webinar. */}
+            <button type="button" className="btn-crm-action outlined" disabled={guardando} onClick={() => setCopiando(true)}>
+              <Library size={14} /> Copiar desde otra evaluación…
+            </button>
           </div>
         </div>
       )}
 
       {importando && (
         <ImportarPreguntas esExamen={esExamen} onImportar={agregarPreguntas} onCerrar={() => setImportando(false)} />
+      )}
+
+      {copiando && (
+        <CopiarEvaluacion
+          leccion={leccion}
+          hayPreguntas={datos.preguntas.length > 0}
+          confirmar={confirmar}
+          onCopiar={copiarDesde}
+          onCerrar={() => setCopiando(false)}
+        />
       )}
 
       {editando && (
@@ -711,6 +891,13 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
                           placeholder={`Opción ${j + 1}`}
                         />
                         {marcable && correcta && <span className="eval-correcta-etiqueta">Correcta</span>}
+                        {/* Subir y bajar: con teclado, ratón o dedo. La correcta se mueve con su opción. */}
+                        {editando.tipo !== 'escala' && (
+                          <span className="eval-mover-opcion">
+                            <button type="button" id={`opcion-${j}-subir`} className="icon-action-btn" title="Subir opción" aria-label={`Subir opción ${j + 1}`} disabled={j === 0} onClick={() => moverOpcionEditando(j, j - 1)}><ArrowUp size={14} /></button>
+                            <button type="button" id={`opcion-${j}-bajar`} className="icon-action-btn" title="Bajar opción" aria-label={`Bajar opción ${j + 1}`} disabled={j === editando.opciones.length - 1} onClick={() => moverOpcionEditando(j, j + 1)}><ArrowDown size={14} /></button>
+                          </span>
+                        )}
                         {editando.tipo !== 'escala' && editando.opciones.length > 2 && (
                           <button type="button" className="icon-action-btn delete" title="Quitar opción" aria-label={`Quitar opción ${j + 1}`} onClick={() => quitarOpcion(j)}><X size={14} /></button>
                         )}
@@ -725,6 +912,9 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
                 </div>
                 {esExamen && ['opcion', 'multiple'].includes(editando.tipo) && !editando.correctas.length && (
                   <small className="lms-alerta">Falta marcar la respuesta correcta.</small>
+                )}
+                {editando.id && editando.tipo !== 'escala' && (
+                  <small className="lms-ayuda">Si alguien ya contestó esta pregunta, reacomodar o quitar opciones cambia cómo se ven sus respuestas anteriores en el análisis.</small>
                 )}
               </div>
             )}
@@ -744,6 +934,24 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
             {esExamen && editando.tipo === 'abierta' && (
               <small className="lms-ayuda">Las respuestas abiertas no se califican solas: quedan guardadas para que las leas en el análisis.</small>
             )}
+
+            <div className="crm-input-group">
+              <label htmlFor="pregunta-explicacion">Explicación <span className="lms-opcional">(opcional)</span></label>
+              <textarea
+                id="pregunta-explicacion"
+                rows="2"
+                maxLength={3000}
+                className="lms-textarea"
+                value={editando.explicacion || ''}
+                onChange={(e) => setEditando({ ...editando, explicacion: e.target.value })}
+                placeholder="Por qué esa es la respuesta correcta."
+              />
+              <small className="lms-ayuda">
+                {esExamen
+                  ? 'El alumno la ve junto con las respuestas correctas, según "Las respuestas correctas" de las reglas. Nunca mientras le queden intentos.'
+                  : 'El alumno la ve después de enviar la encuesta.'}
+              </small>
+            </div>
           </div>
         </PanelLateral>
       )}

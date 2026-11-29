@@ -13,7 +13,7 @@ import { PROMO_MES_PATRIO, promoMesPatrioActiva } from '../lib/promoMesPatrio';
 import ConfirmacionInscripcion from '../components/ConfirmacionInscripcion';
 import './Inscripciones.css';
 
-const USD_RATE = 17.5;
+const USD_RATE = 18;
 
 // Códigos de descuento vigentes. Solo los muestra: el cobro lo decide el
 // servidor (netlify/functions/_promos.js), que tiene la misma tabla y fechas.

@@ -10,6 +10,9 @@ import {
   abrirAdjunto,
   enviarMensaje,
 } from '../lib/mensajes';
+import TextoLeccion from './TextoLeccion';
+import EditorTextoFormato from './admin/EditorTextoFormato';
+import { conSaltosDeLinea, sinFormato } from '../lib/mensajeFormato';
 import './Mensajes.css';
 
 // Bandeja de mensajes del portal. La misma para alumno y administrador; el
@@ -31,6 +34,9 @@ function Redactar({ userId, esAdmin, perfiles, grupos, cursos, respondeA, notifi
   const [busqueda, setBusqueda] = useState('');
   const [archivo, setArchivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  // Envío programado (solo el equipo): fecha y hora locales del navegador.
+  const [programar, setProgramar] = useState(false);
+  const [cuando, setCuando] = useState('');
 
   const personas = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -44,6 +50,11 @@ function Redactar({ userId, esAdmin, perfiles, grupos, cursos, respondeA, notifi
     if (!form.cuerpo.trim()) { notificar('Escribe el mensaje.', 'error'); return; }
     if (!respondeA && !form.asunto.trim()) { notificar('Pon el asunto.', 'error'); return; }
     if (archivo && archivo.size > LIMITE_MB * 1024 * 1024) { notificar(`El archivo pasa de ${LIMITE_MB} MB.`, 'error'); return; }
+    const programarPara = programar && !respondeA ? new Date(cuando) : null;
+    if (programarPara && (Number.isNaN(programarPara.getTime()) || programarPara.getTime() < Date.now() + 60 * 1000)) {
+      notificar('Elige una fecha y hora en el futuro para el envío.', 'error');
+      return;
+    }
     setEnviando(true);
     try {
       const adjunto = archivo ? await subirAdjunto(userId, archivo) : null;
@@ -52,8 +63,13 @@ function Redactar({ userId, esAdmin, perfiles, grupos, cursos, respondeA, notifi
         respondeA: respondeA?.id || null,
         adjuntoPath: adjunto?.path || null,
         adjuntoNombre: adjunto?.nombre || null,
+        programarPara: programarPara ? programarPara.toISOString() : null,
       });
-      notificar(r.destinatarios > 1 ? `Mensaje enviado a ${r.destinatarios} personas.` : 'Mensaje enviado.', 'success');
+      if (r.programado) {
+        notificar(`Mensaje programado para el ${programarPara.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' })}.`, 'success');
+      } else {
+        notificar(r.destinatarios > 1 ? `Mensaje enviado a ${r.destinatarios} personas (también por correo).` : 'Mensaje enviado.', 'success');
+      }
       onEnviado?.();
     } catch (err) {
       notificar(err.message, 'error');
@@ -114,16 +130,31 @@ function Redactar({ userId, esAdmin, perfiles, grupos, cursos, respondeA, notifi
       )}
       <div className="msj-campo">
         <label htmlFor="msj-cuerpo">{respondeA ? 'Tu respuesta' : 'Mensaje'}</label>
-        <textarea id="msj-cuerpo" rows={respondeA ? 4 : 8} value={form.cuerpo} onChange={(e) => setForm({ ...form, cuerpo: e.target.value })} placeholder="Escribe tu mensaje aquí…" />
+        {esAdmin ? (
+          // El administrador escribe con formato (negritas, viñetas, colores, enlaces).
+          <EditorTextoFormato id="msj-cuerpo" rows={respondeA ? 5 : 9} value={form.cuerpo} onChange={(cuerpo) => setForm((f) => ({ ...f, cuerpo }))} placeholder="Escribe tu mensaje aquí…" />
+        ) : (
+          <textarea id="msj-cuerpo" rows={respondeA ? 4 : 8} value={form.cuerpo} onChange={(e) => setForm({ ...form, cuerpo: e.target.value })} placeholder="Escribe tu mensaje aquí…" />
+        )}
       </div>
       <div className="msj-pie">
+        {esAdmin && !respondeA && (
+          <div className="msj-programar">
+            <label className="msj-programar-check">
+              <input type="checkbox" checked={programar} onChange={(e) => setProgramar(e.target.checked)} /> Programar envío
+            </label>
+            {programar && (
+              <input type="datetime-local" aria-label="Fecha y hora del envío" value={cuando} onChange={(e) => setCuando(e.target.value)} />
+            )}
+          </div>
+        )}
         <label className="msj-adjuntar">
           <Paperclip size={15} /> <span>{archivo ? archivo.name : `Adjuntar archivo (máx. ${LIMITE_MB} MB)`}</span>
           <input type="file" onChange={(e) => setArchivo(e.target.files?.[0] || null)} />
         </label>
         <div className="msj-botones">
           {onCancelar && <button type="button" className="msj-boton" onClick={onCancelar} disabled={enviando}>Cancelar</button>}
-          <button type="submit" className="msj-boton principal" disabled={enviando}><Send size={15} /> {enviando ? 'Enviando…' : 'Enviar'}</button>
+          <button type="submit" className="msj-boton principal" disabled={enviando}><Send size={15} /> {enviando ? 'Enviando…' : programar && !respondeA ? 'Programar' : 'Enviar'}</button>
         </div>
       </div>
     </form>
@@ -225,7 +256,7 @@ export default function Mensajes({ userId, esAdmin = false, perfiles = [], grupo
                 {m.remitente_id === userId && m.destino_nombre && <small>para {m.destino_nombre}</small>}
                 <time>{fecha(m.creado_en)}</time>
               </header>
-              <p>{m.cuerpo}</p>
+              <div className="msj-cuerpo"><TextoLeccion texto={conSaltosDeLinea(m.cuerpo)} /></div>
               {m.adjunto_path && (
                 <button type="button" className="msj-adjunto" onClick={() => abrirAdjunto(m).catch((err) => notificar(err.message, 'error'))}>
                   <Paperclip size={14} /> {m.adjunto_nombre || 'Archivo adjunto'}
@@ -297,7 +328,7 @@ export default function Mensajes({ userId, esAdmin = false, perfiles = [], grupo
               <button type="button" className={`msj-fila${vista === 'recibidos' && !m.leido ? ' no-leido' : ''}`} onClick={() => abrir(m)}>
                 <span className="msj-de">{vista === 'recibidos' ? m.remitente_nombre || 'Usuario' : `Para: ${m.destino_nombre || ''}`}</span>
                 <span className="msj-asunto">{m.asunto}{m.adjunto_path ? <Paperclip size={12} /> : null}</span>
-                <span className="msj-extracto">{m.cuerpo.slice(0, 120)}</span>
+                <span className="msj-extracto">{sinFormato(m.cuerpo).slice(0, 120)}</span>
                 <time className="msj-fecha">{new Date(m.creado_en).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</time>
               </button>
             </li>

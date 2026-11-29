@@ -3,7 +3,7 @@ import { precioConPromo, habilitaMeses, porcentajePromo, promoAutomatica } from 
 import { LISTS, isConfigured, upsertContact, addToList } from './_brevo.js';
 import { crearSesionConPagosDiferidos } from './_pagos.js';
 
-const USD_RATE = 17.5; // Debe coincidir con USD_RATE de la página de inscripción: es lo que ve el alumno.
+const USD_RATE = 18; // Debe coincidir con USD_RATE de la página de inscripción: es lo que ve el alumno.
 
 // Precio Buen Fin (13 nov 2026, sin fecha de fin): el curso se cobra $4,000 MXN
 // o USD 200 (20% sobre $5,000 MXN / USD 250). Debe coincidir con la página

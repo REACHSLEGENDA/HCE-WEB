@@ -3,6 +3,7 @@ import { admin, isConfigured as supabaseListo } from './_supabase.js';
 import { notificar } from './_notificaciones.js';
 import { CORREO_ACADEMIA, correosExtra } from './_admins.js';
 import { inscribirEnDivision } from './_divisiones.js';
+import { inscribir } from './_inscripciones.js';
 
 // Alta en el Portal Académico. Se llama desde AuthContext.signUp, justo después
 // de que Supabase crea la cuenta. Entrar a la lista dispara en Brevo el correo
@@ -54,6 +55,23 @@ async function avisarAdministradores(email) {
       <p style="margin-top:18px"><a href="https://healthcareexp.com/admin">Ver en el panel</a> (Alumnos). No hace falta activarla.</p>
     `,
   });
+}
+
+// Cursos a los que el equipo pre-inscribió este correo antes de que tuviera
+// cuenta (supabase/admin-preinscripciones.sql). Sin la tabla no hace nada.
+async function aplicarPreinscripciones(perfil) {
+  const db = admin();
+  const email = String(perfil.email || '').trim().toLowerCase();
+  if (!email) return;
+  const { data, error } = await db.from('preinscripciones').select('id, course_id').eq('email', email).is('usado_en', null);
+  if (error) {
+    if (!['42P01', 'PGRST205'].includes(error.code)) throw new Error(error.message);
+    return;
+  }
+  for (const pre of data || []) {
+    await inscribir(db, { userId: perfil.id, courseId: pre.course_id, origen: 'admin', avisar: true });
+    await db.from('preinscripciones').update({ usado_en: new Date().toISOString(), user_id: perfil.id }).eq('id', pre.id);
+  }
 }
 
 // Registro por el enlace (o la dirección) de una división: queda dentro de
@@ -109,6 +127,13 @@ export const handler = async (event) => {
       } catch (err) {
         console.error('Registro por división:', err.message);
       }
+    }
+    // Pre-inscripciones: si el equipo ya había pegado este correo en algún
+    // curso, queda inscrito y le llega el aviso de curso asignado.
+    try {
+      await aplicarPreinscripciones(perfil);
+    } catch (err) {
+      console.error('Pre-inscripciones al registrarse:', err.message);
     }
     const partes = String(perfil.nombre_completo || '').trim().split(/\s+/);
     await upsertContact(email, buildAttributes({

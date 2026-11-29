@@ -15,7 +15,7 @@
 
 import { PROGRAMA, programaDePago } from './ventas';
 
-export const USD_RATE = 17.5;
+export const USD_RATE = 18;
 const EXTRA_MXN = 3500;
 
 // Precio regular del curso por programa y perfil (MXN). `usd` cuando el curso

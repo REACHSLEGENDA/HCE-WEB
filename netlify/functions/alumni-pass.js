@@ -274,7 +274,7 @@ async function pagar(db, cuerpo) {
       product_data: { name: 'Alumni Pass · Step 1 Refresher — ' + ETIQUETA[modalidad], description: 'Diploma Internacional de París en ECMO · 28 y 29 de octubre de 2026 · Exclusivo para exalumnos.' },
       unit_amount: importeEn(PRECIOS_MXN[modalidad], moneda) * 100 }, quantity: 1,
   }];
-  if (grabaciones) lineas.push({ price_data: { currency: moneda, product_data: { name: 'Grabaciones de las ponencias (1 mes en el campus virtual)' }, unit_amount: importeEn(GRABACIONES_MXN, moneda) * 100 }, quantity: 1 });
+  if (grabaciones) lineas.push({ price_data: { currency: moneda, product_data: { name: 'Grabaciones de las ponencias (1 mes en el Portal HCE)' }, unit_amount: importeEn(GRABACIONES_MXN, moneda) * 100 }, quantity: 1 });
   const session = await stripe.checkout.sessions.create({
     payment_method_types: ['card'], line_items: lineas, mode: 'payment', customer_email: r.email, locale: 'es-419',
     expires_at: Math.floor(new Date(reserva.checkout_creado_en).getTime() / 1000) + 34 * 60,

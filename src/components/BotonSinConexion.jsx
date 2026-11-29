@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, CloudDownload } from 'lucide-react';
 import { borrarMaterial, guardarMaterial, tieneMaterial } from '../lib/sinConexion';
 
-export default function BotonSinConexion({ id, cursoId, curso, leccionId, titulo, tipo, obtenerUrl, texto = '', nombre = '', notificar, compacto = false }) {
+export default function BotonSinConexion({ id, cursoId, curso, leccionId, titulo, tipo, obtenerUrl, texto = '', nombre = '', notificar, compacto = false, onCambio }) {
   const [estado, setEstado] = useState('revisando'); // revisando | libre | guardando | guardado
   useEffect(() => {
     let vigente = true;
@@ -22,6 +22,7 @@ export default function BotonSinConexion({ id, cursoId, curso, leccionId, titulo
       // Deja lista la página sin conexión para cuando no haya internet.
       import('../pages/SinConexion').catch(() => {});
       setEstado('guardado');
+      onCambio?.();
       notificar?.('Guardado en este dispositivo. Ábrelo sin internet desde «Materiales sin conexión».', 'success');
     } catch (err) {
       setEstado('libre');
@@ -32,6 +33,7 @@ export default function BotonSinConexion({ id, cursoId, curso, leccionId, titulo
   const quitar = async () => {
     await borrarMaterial(id).catch(() => {});
     setEstado('libre');
+    onCambio?.();
   };
 
   if (estado === 'guardado') {

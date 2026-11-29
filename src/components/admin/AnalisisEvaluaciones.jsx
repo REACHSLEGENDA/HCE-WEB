@@ -115,6 +115,9 @@ export default function AnalisisEvaluaciones({ tituloCurso, lecciones, intentos,
   const [abiertas, setAbiertas] = useState({});
   const [exportando, setExportando] = useState(false);
   const [error, setError] = useState(null);
+  // "Restablecer intentos": los que ya se borraron en el servidor dejan de
+  // contarse aquí sin recargar todas las métricas ("leccionId:userId").
+  const [restablecidos, setRestablecidos] = useState(() => new Set());
 
   const leccion = evaluaciones.find((l) => l.id === elegidaId) || evaluaciones[0] || null;
   const esExamen = leccion?.tipo === 'examen';
@@ -128,7 +131,10 @@ export default function AnalisisEvaluaciones({ tituloCurso, lecciones, intentos,
     return () => { vigente = false; };
   }, [leccion]);
 
-  const deLeccion = useMemo(() => (leccion ? intentos.filter((i) => i.leccion_id === leccion.id) : []), [intentos, leccion]);
+  const deLeccion = useMemo(
+    () => (leccion ? intentos.filter((i) => i.leccion_id === leccion.id && !restablecidos.has(`${leccion.id}:${i.user_id}`)) : []),
+    [intentos, leccion, restablecidos]
+  );
   const analizados = useMemo(() => intentosAnalizados(deLeccion, modo), [deLeccion, modo]);
   const analisis = useMemo(
     () => (preguntas ? analizarPreguntas({ preguntas, intentos: analizados, perfiles }) : []),
@@ -228,7 +234,14 @@ export default function AnalisisEvaluaciones({ tituloCurso, lecciones, intentos,
       )}
 
       {preguntas && deLeccion.length > 0 && (
-        <IntentosAlumno intentos={deLeccion} preguntas={preguntas} perfiles={perfiles} esExamen={esExamen} />
+        <IntentosAlumno
+          intentos={deLeccion}
+          preguntas={preguntas}
+          perfiles={perfiles}
+          esExamen={esExamen}
+          leccionId={leccion.id}
+          onRestablecido={(userId) => setRestablecidos((s) => new Set([...s, `${leccion.id}:${userId}`]))}
+        />
       )}
     </div>
   );

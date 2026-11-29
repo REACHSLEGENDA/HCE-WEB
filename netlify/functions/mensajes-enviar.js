@@ -1,56 +1,19 @@
 // Envío de mensajes internos (ver supabase/mensajes.sql).
 //
 // El administrador puede escribir a una persona, a un grupo, a los inscritos de
-// un curso, a todos los alumnos o a los administradores. Un alumno solo puede
-// escribir a los administradores o responder un mensaje en el que participa.
-// Aquí se resuelve la lista de destinatarios y se guarda todo con la llave de
-// servidor, porque el navegador no puede escribir estas tablas.
+// un curso, a todos los alumnos o a los administradores, y también programar el
+// envío para una fecha y hora (supabase/comunicacion-recordatorios.sql; lo manda
+// notificaciones-programadas). Un alumno solo puede escribir a los
+// administradores o responder un mensaje en el que participa.
+// La entrega (destinatarios, correo y avisos) vive en _mensajes.js.
 
 import { admin, usuarioDesdeToken, cuentaHabilitada, json, isConfigured as supabaseListo } from './_supabase.js';
-import { notificar } from './_notificaciones.js';
+import { entregarMensaje } from './_mensajes.js';
 
 const MAX_ASUNTO = 200;
 const MAX_CUERPO = 20000;
-// Más de esto en un solo envío es un error de dedo, no un mensaje.
-const MAX_DESTINATARIOS = 5000;
-
-async function idsPaginados(consulta, columna) {
-  const ids = [];
-  for (let desde = 0; ; desde += 1000) {
-    const { data, error } = await consulta().range(desde, desde + 999);
-    if (error) throw new Error(error.message);
-    ids.push(...(data || []).map((fila) => fila[columna]));
-    if (ids.length > MAX_DESTINATARIOS || !data || data.length < 1000) break;
-  }
-  return ids;
-}
-
-async function idsDe(db, tipo, id) {
-  if (tipo === 'usuario') return [id];
-  if (tipo === 'admins') {
-    return idsPaginados(() => db.from('profiles').select('id').eq('rol', 'admin').neq('activo', false).order('id'), 'id');
-  }
-  if (tipo === 'todos') {
-    return idsPaginados(() => db.from('profiles').select('id').neq('rol', 'admin')
-      .eq('activo', true).eq('aprobado', true).order('id'), 'id');
-  }
-  if (tipo === 'grupo') {
-    return idsPaginados(() => db.from('grupo_miembros').select('user_id').eq('grupo_id', Number(id)).order('user_id'), 'user_id');
-  }
-  if (tipo === 'curso') {
-    return idsPaginados(() => db.from('inscripciones').select('user_id').eq('course_id', Number(id)).order('id'), 'user_id');
-  }
-  return [];
-}
-
-async function nombreDestino(db, tipo, id) {
-  if (tipo === 'todos') return 'Todos los alumnos';
-  if (tipo === 'admins') return 'Administradores';
-  if (tipo === 'grupo') return `Grupo: ${(await db.from('grupos').select('nombre').eq('id', Number(id)).maybeSingle()).data?.nombre || id}`;
-  if (tipo === 'curso') return `Curso: ${(await db.from('courses').select('title').eq('id', Number(id)).maybeSingle()).data?.title || id}`;
-  const { data } = await db.from('profiles').select('nombre_completo, email').eq('id', id).maybeSingle();
-  return data?.nombre_completo || data?.email || 'Usuario';
-}
+// Un envío programado puede ir hasta un año adelante.
+const MAX_PROGRAMAR_DIAS = 366;
 
 export const handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
@@ -108,51 +71,44 @@ export const handler = async (event) => {
       if (['usuario', 'grupo', 'curso'].includes(destinoTipo) && !destinoId) return json(400, { error: 'Elige a quién va el mensaje.' });
     }
 
-    const destinatarios = [...new Set(await idsDe(db, destinoTipo, destinoId))].filter((id) => id && id !== user.id);
-    if (!destinatarios.length) return json(400, { error: 'Ese envío no tiene destinatarios.' });
-    if (destinatarios.length > MAX_DESTINATARIOS) return json(400, { error: 'Demasiados destinatarios para un solo envío.' });
-
-    const { data: mensaje, error } = await db.from('mensajes').insert([{
-      remitente_id: user.id,
-      remitente_nombre: esAdmin ? `${perfil?.nombre_completo || 'Administrador'} (HCE)` : (perfil?.nombre_completo || perfil?.email || 'Alumno'),
-      asunto: asuntoFinal,
-      cuerpo: texto,
-      adjunto_path: adjuntoPath,
-      adjunto_nombre: adjuntoNombre,
-      destino_tipo: destinoTipo,
-      destino_id: destinoId,
-      destino_nombre: await nombreDestino(db, destinoTipo, destinoId),
-      hilo_id: hiloId,
-    }]).select('id').single();
-    if (error) throw new Error(error.message);
-
-    try {
-      for (let i = 0; i < destinatarios.length; i += 500) {
-        const { error: errDest } = await db.from('mensaje_destinatarios')
-          .insert(destinatarios.slice(i, i + 500).map((id) => ({ mensaje_id: mensaje.id, user_id: id })));
-        if (errDest) throw new Error(errDest.message);
+    // Envío programado (solo el equipo y solo mensajes nuevos).
+    if (esAdmin && !cuerpo.respondeA && cuerpo.programarPara) {
+      const cuando = new Date(cuerpo.programarPara);
+      if (Number.isNaN(cuando.getTime())) return json(400, { error: 'La fecha del envío no es válida.' });
+      if (cuando.getTime() < Date.now() + 60 * 1000) return json(400, { error: 'Elige una fecha y hora en el futuro.' });
+      if (cuando.getTime() > Date.now() + MAX_PROGRAMAR_DIAS * 24 * 60 * 60 * 1000) return json(400, { error: 'Solo se puede programar hasta un año adelante.' });
+      const { data: programado, error } = await db.from('mensajes_programados').insert([{
+        creado_por: user.id,
+        destino_tipo: destinoTipo,
+        destino_id: destinoId,
+        asunto: asuntoFinal,
+        cuerpo: texto,
+        adjunto_path: adjuntoPath,
+        adjunto_nombre: adjuntoNombre,
+        enviar_en: cuando.toISOString(),
+      }]).select('id').single();
+      if (error) {
+        if (['42P01', 'PGRST205'].includes(error.code)) return json(400, { error: 'Para programar mensajes falta correr en Supabase comunicacion-recordatorios.sql.' });
+        throw new Error(error.message);
       }
-    } catch (err) {
-      // Sin destinatarios completos no se conserva un envío a medias.
-      const { error: errLimpiar } = await db.from('mensajes').delete().eq('id', mensaje.id);
-      if (errLimpiar) console.error('No se pudo deshacer el mensaje incompleto:', errLimpiar.message);
-      throw err;
+      return json(200, { ok: true, programado: programado.id, enviarEn: cuando.toISOString() });
     }
 
-    // Aviso por correo (si está configurada la notificación "mensaje nuevo").
-    // Solo en envíos chicos: uno por uno, a cientos de personas, pasaría el
-    // tiempo máximo de la función. Los avisos masivos van por Brevo.
-    const AVISO_MAXIMO = 25;
-    for (const id of destinatarios.length <= AVISO_MAXIMO ? destinatarios : []) {
-      await notificar(db, 'mensaje_nuevo', {
-        userId: id,
-        clave: `mensaje:${mensaje.id}`,
-        variables: { remitente: perfil?.nombre_completo || perfil?.email || 'Alguien', asunto: asuntoFinal },
-      });
-    }
-
-    return json(200, { ok: true, id: mensaje.id, destinatarios: destinatarios.length });
+    const resultado = await entregarMensaje(db, {
+      remitenteId: user.id,
+      remitenteNombre: perfil?.nombre_completo || perfil?.email || 'Alumno',
+      esAdmin,
+      destinoTipo,
+      destinoId,
+      asunto: asuntoFinal,
+      texto,
+      adjuntoPath,
+      adjuntoNombre,
+      hiloId,
+    });
+    return json(200, { ok: true, ...resultado });
   } catch (err) {
+    if (err.status === 400) return json(400, { error: err.message });
     console.error('Mensajes enviar:', err.message);
     return json(500, { error: err.message });
   }

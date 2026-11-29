@@ -1,10 +1,12 @@
 import { useRef, useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { Link } from 'react-router-dom';
 import { Layout, Globe, Cpu, Zap, ArrowUpRight, Smartphone } from 'lucide-react';
 import './Campus.css';
 
 /* ---------------------------------------------------------------------------
- * Sección "Evoluciona tu formación".
+ * Sección "Evoluciona tu formación": presenta el Portal HCE (antes "Campus
+ * virtual" en TalentLMS) con capturas del portal propio.
  *
  * El movimiento se apoya en tres capas, todas sobre `transform` y `opacity`
  * para que el navegador las resuelva en la GPU y la sección no provoque
@@ -29,8 +31,8 @@ const CARACTERISTICAS = [
 // El mockup principal lleva barra de navegador; los otros dos van sueltos
 // detrás, que es lo que da la sensación de pila.
 const MOCKUPS = [
-  { src: '/assets/componentes/campus-dashboard.webp', alt: 'Panel principal del campus virtual HCE', clase: 'cmp-shot-main', barra: true },
-  { src: '/assets/componentes/campus-cursos.webp',    alt: 'Catálogo de cursos del campus HCE',      clase: 'cmp-shot-front' },
+  { src: '/assets/componentes/portal-login.webp',         alt: 'Página de entrada del Portal HCE',        clase: 'cmp-shot-main', barra: true },
+  { src: '/assets/componentes/portal-aula-celular.webp',  alt: 'Aula de un curso del Portal HCE en el celular', clase: 'cmp-shot-front' },
 ];
 
 const movimientoReducido = () =>
@@ -112,7 +114,7 @@ const Campus = () => {
 
         <div className="cmp-copy">
           <div className="section-badge badge-oscuro cmp-anim" style={{ '--orden': 0 }}>
-            <Cpu size={14} /> Campus virtual HCE
+            <Cpu size={14} /> Portal HCE
           </div>
 
           <h2 className="cmp-title cmp-anim" style={{ '--orden': 1 }}>
@@ -120,9 +122,9 @@ const Campus = () => {
           </h2>
 
           <p className="cmp-lead cmp-anim" style={{ '--orden': 2 }}>
-            Únete al ecosistema digital líder en Latinoamérica y potencia tu carrera profesional
-            con nuestra plataforma inteligente que combina sesiones en vivo y contenido científico
-            a tu ritmo, siempre guiado por expertos.
+            En el Portal HCE tienes en un solo lugar tus cursos, las sesiones en vivo, los exámenes
+            y tus certificados. Avanza a tu ritmo desde la computadora o instálalo como app en tu
+            celular, siempre guiado por expertos.
           </p>
 
           <ul className="cmp-features">
@@ -137,16 +139,14 @@ const Campus = () => {
             })}
           </ul>
 
-          <a
-            href="https://campus.healthcareexp.com/plus/login"
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            to="/login"
             className="cmp-cta cmp-anim"
             style={{ '--orden': 7 }}
           >
-            <span>Entrar al Campus</span>
+            <span>Entrar al Portal HCE</span>
             <ArrowUpRight size={18} />
-          </a>
+          </Link>
         </div>
 
         <div
@@ -165,7 +165,7 @@ const Campus = () => {
                     <span className="cmp-dot" />
                     <span className="cmp-dot" />
                     <span className="cmp-dot" />
-                    <span className="cmp-window-url">campus.healthcareexp.com</span>
+                    <span className="cmp-window-url">healthcareexp.com/login</span>
                   </div>
                 )}
                 <img src={src} alt={alt} loading="lazy" decoding="async" />

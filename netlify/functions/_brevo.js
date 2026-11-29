@@ -158,3 +158,35 @@ export async function enviarCorreo({ de, para, asunto, html, claveIdempotencia }
     },
   });
 }
+
+// El mismo correo a muchas personas, cada una en su propio mensaje (nadie ve a
+// los demás). Brevo acepta hasta 2,000 destinatarios por llamada con
+// messageVersions; se mandan tandas de 1,000. `nombre` es el nombre visible
+// del remitente (p. ej. "Academia HCE"). Si `de` no es un remitente
+// verificado en Brevo, se reintenta con el remitente por defecto de la cuenta.
+export async function enviarCorreoLote({ de, nombre = 'Portal HCE', para, asunto, html }) {
+  const correos = [...new Set((para || []).map((c) => String(c || '').trim().toLowerCase()).filter(Boolean))];
+  let remitente = de || await remitentePorDefecto();
+  if (!remitente) throw new Error('La cuenta de Brevo no tiene un remitente verificado.');
+  let enviados = 0;
+  for (let i = 0; i < correos.length; i += 1000) {
+    const tanda = correos.slice(i, i + 1000);
+    const cuerpo = (desde) => ({
+      sender: { email: desde, name: nombre },
+      subject: asunto,
+      htmlContent: html,
+      messageVersions: tanda.map((email) => ({ to: [{ email }] })),
+    });
+    try {
+      await brevoFetch('/smtp/email', { body: cuerpo(remitente) });
+    } catch (err) {
+      const otro = await remitentePorDefecto();
+      if (err.status !== 400 || !otro || otro === remitente) throw err;
+      console.error(`Remitente ${remitente} rechazado por Brevo; se usa ${otro}:`, err.message);
+      remitente = otro;
+      await brevoFetch('/smtp/email', { body: cuerpo(remitente) });
+    }
+    enviados += tanda.length;
+  }
+  return { enviados };
+}

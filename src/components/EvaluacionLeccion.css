@@ -206,3 +206,17 @@
 
 /* Recordatorio en la pantalla de envío: solo cuenta al dar clic en Enviar. */
 .eval-aviso-envio { margin: -4px 0 12px; color: var(--text-muted, #64748b); font-size: 0.88rem; }
+
+/* Fechas, mensaje final y explicaciones (evaluaciones-extras.sql). */
+.eval-estado.espera { background: var(--aula-aviso-fondo, #fff8e1); color: var(--aula-aviso, #8a5a00); }
+.eval-estado svg { flex-shrink: 0; }
+.eval-mensaje-final {
+  margin: 0; padding: 12px 14px; border-left: 3px solid var(--aula-acento, #00838f); border-radius: 8px;
+  background: var(--aula-suave, #f8fafc); color: var(--aula-texto, #0f172a); font-size: 0.92rem; line-height: 1.5;
+  white-space: pre-line; overflow-wrap: anywhere;
+}
+.eval-revision .eval-explicacion {
+  display: flex; align-items: flex-start; gap: 6px; margin-top: 6px;
+  color: var(--aula-texto, #0f172a); font-size: 0.85rem; line-height: 1.45; white-space: pre-line;
+}
+.eval-explicacion svg { flex-shrink: 0; margin-top: 2px; color: var(--aula-acento, #00838f); }

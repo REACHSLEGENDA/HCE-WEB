@@ -25,7 +25,7 @@ function NurseCap({ size = 24, className = "" }) {
   );
 }
 
-const USD_RATE = 17.5;
+const USD_RATE = 18;
 
 // Precio del curso: sale de src/data/nursing.js (precio Buen Fin desde el
 // 13 nov 2026). El cobro lo decide create-nursing-checkout.js, que tiene su

@@ -42,7 +42,8 @@ export function llenarPlantilla(texto, variables) {
  * flujos de Brevo): encabezado oscuro con el logo, cuerpo blanco, botón
  * redondo y pie con el contacto.
  */
-export function plantillaHce(contenido, { boton, enlace } = {}) {
+// `despues`: HTML opcional que va debajo del botón principal (p. ej. un segundo botón).
+export function plantillaHce(contenido, { boton, enlace, despues = '' } = {}) {
   const botonHtml = boton && enlace ? `
       <table style="margin:8px auto 4px;" cellspacing="0" cellpadding="0" align="center"><tr>
         <td style="background:#0f172a;border-radius:100px;text-align:center;">
@@ -68,7 +69,7 @@ export function plantillaHce(contenido, { boton, enlace } = {}) {
       <img src="${PORTAL}/assets/componentes/firma-hce.png" alt="Healthcare Training Experience" style="height:65px;width:auto;display:inline-block;border:0;">
     </td></tr>
     <tr><td style="background:#ffffff;padding:40px 40px 36px;text-align:left;color:#334155;font-size:15px;" class="body-cell">
-      ${contenido}${botonHtml}
+      ${contenido}${botonHtml}${despues}
     </td></tr>
     <tr><td style="background:#0f172a;padding:28px 40px;text-align:center;" class="footer-cell">
       <p style="margin:0 0 6px;"><span style="color:rgba(255,255,255,0.5);font-size:13px;">Healthcare Training Experience · </span><a href="mailto:academia@healthcareexp.com" style="color:rgba(255,255,255,0.5);font-size:13px;text-decoration:none;">academia@healthcareexp.com</a></p>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Upload, Trash2, ExternalLink, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Search, Upload, Trash2, ExternalLink, Loader2, AlertTriangle, RefreshCw, Pencil, Check, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
   cargarBiblioteca,
@@ -17,6 +17,20 @@ import './AdminLms.css';
 const LIMITE_MB = 50;
 const fecha = (iso) => new Date(iso).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+// Renombrar: se cambia solo el nombre visible (columna `nombre`); el archivo
+// sigue en la misma ruta del storage. La extensión se conserva aparte porque
+// de ella salen el formato que se muestra y el nombre de la descarga.
+const EXTENSION = /\.([a-z0-9]{1,5})$/i;
+const separarNombre = (nombre) => {
+  const m = String(nombre || '').match(EXTENSION);
+  return m && m.index > 0 ? { base: nombre.slice(0, m.index), ext: m[0] } : { base: String(nombre || ''), ext: '' };
+};
+const unirNombre = (base, ext) => {
+  const limpio = base.replace(/\s+/g, ' ').trim();
+  if (!limpio) return '';
+  return ext && !limpio.toLowerCase().endsWith(ext.toLowerCase()) ? `${limpio}${ext}` : limpio;
+};
+
 export default function BibliotecaCurso({ courseId, notificar, confirmar }) {
   const [archivos, setArchivos] = useState(null);
   const [lecciones, setLecciones] = useState([]);
@@ -28,6 +42,9 @@ export default function BibliotecaCurso({ courseId, notificar, confirmar }) {
   const [fallidos, setFallidos] = useState([]);
   const [errorCarga, setErrorCarga] = useState('');
   const entradaRef = useRef(null);
+  // Archivo que se está renombrando: { id, base, ext }.
+  const [renombrando, setRenombrando] = useState(null);
+  const [guardandoNombre, setGuardandoNombre] = useState(false);
   const refrescarLecciones = useCallback(async () => {
     const { data, error } = await supabase.from('curso_lecciones').select('id, orden, titulo, tipo').eq('course_id', courseId).neq('tipo', 'seccion').order('orden').order('id');
     if (error) { notificar(`No se pudieron actualizar las clases: ${error.message}`, 'error'); return; }
@@ -135,6 +152,22 @@ export default function BibliotecaCurso({ courseId, notificar, confirmar }) {
       notificar(`No se pudo guardar: ${error.message}`, 'error');
       await cargar();
     }
+  };
+
+  const empezarRenombrar = (archivo) => setRenombrando({ id: archivo.id, ...separarNombre(archivo.nombre) });
+  const cancelarRenombrar = () => { if (!guardandoNombre) setRenombrando(null); };
+  const guardarNombre = async (archivo) => {
+    if (!renombrando || guardandoNombre) return;
+    const nombre = unirNombre(renombrando.base, renombrando.ext);
+    if (!nombre) { notificar('Escribe el nombre del archivo.', 'error'); return; }
+    if (nombre === archivo.nombre) { setRenombrando(null); return; }
+    setGuardandoNombre(true);
+    const { error } = await supabase.from('curso_archivos').update({ nombre }).eq('id', archivo.id);
+    setGuardandoNombre(false);
+    if (error) { notificar(`No se pudo cambiar el nombre: ${error.message}`, 'error'); return; }
+    setArchivos((l) => l.map((a) => (a.id === archivo.id ? { ...a, nombre } : a)));
+    setRenombrando(null);
+    notificar(`Ahora se llama "${nombre}".`, 'success');
   };
 
   const eliminar = async (archivo) => {
@@ -264,9 +297,42 @@ export default function BibliotecaCurso({ courseId, notificar, confirmar }) {
               {visibles.map((a) => (
                 <tr key={a.id}>
                   <td className="biblioteca-nombre">
-                    <button type="button" className="biblioteca-enlace" onClick={() => abrir(a)} title="Abrir">
-                      {a.nombre} <ExternalLink size={12} />
-                    </button>
+                    {renombrando?.id === a.id ? (
+                      <form
+                        className="biblioteca-renombrar"
+                        style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 220 }}
+                        onSubmit={(e) => { e.preventDefault(); void guardarNombre(a); }}
+                        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancelarRenombrar(); } }}
+                      >
+                        <input
+                          type="text"
+                          autoFocus
+                          value={renombrando.base}
+                          maxLength={180}
+                          disabled={guardandoNombre}
+                          aria-label={`Nuevo nombre de ${a.nombre}`}
+                          onChange={(e) => setRenombrando((r) => ({ ...r, base: e.target.value }))}
+                          onFocus={(e) => e.target.select()}
+                          style={{ flex: 1, minWidth: 0, padding: '5px 8px', border: '1px solid var(--border-color)', borderRadius: 6, background: 'var(--bg-main)', color: 'var(--text-dark)', font: 'inherit' }}
+                        />
+                        {renombrando.ext && <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{renombrando.ext}</span>}
+                        <button type="submit" className="icon-action-btn edit" title="Guardar nombre" aria-label="Guardar nombre" disabled={guardandoNombre}>
+                          {guardandoNombre ? <Loader2 size={15} className="lms-girando" /> : <Check size={15} />}
+                        </button>
+                        <button type="button" className="icon-action-btn" title="Cancelar" aria-label="Cancelar" disabled={guardandoNombre} onClick={cancelarRenombrar}>
+                          <X size={15} />
+                        </button>
+                      </form>
+                    ) : (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%' }}>
+                        <button type="button" className="biblioteca-enlace" onClick={() => abrir(a)} title="Abrir">
+                          {a.nombre} <ExternalLink size={12} />
+                        </button>
+                        <button type="button" className="icon-action-btn edit" title="Cambiar el nombre" aria-label={`Cambiar el nombre de ${a.nombre}`} onClick={() => empezarRenombrar(a)}>
+                          <Pencil size={14} />
+                        </button>
+                      </span>
+                    )}
                   </td>
                   <td>
                     <select value={a.leccion_id ? String(a.leccion_id) : ''} onFocus={refrescarLecciones} onChange={(e) => actualizar(a, { leccion_id: e.target.value ? Number(e.target.value) : null })} aria-label={`Clase de ${a.nombre}`}>

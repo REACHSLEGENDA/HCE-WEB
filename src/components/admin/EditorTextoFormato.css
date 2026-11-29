@@ -44,6 +44,8 @@
   width: max-content; max-width: 260px; padding: 8px; border: 1px solid var(--border-color); border-radius: 10px;
   background: var(--bg-main); box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
 }
-.etf-botones .etf-paleta button.etf-muestra { width: 34px; height: 34px; border: 1px solid var(--border-color); background: var(--bg-gray); font-weight: 800; font-size: 1rem; }
+/* Cada muestra se pinta de su color (--tl-color viene de TextoLeccion.css); antes
+   ".etf-botones button" las dejaba todas del color del texto y no se distinguían. */
+.etf-botones .etf-paleta button.etf-muestra { width: 34px; height: 34px; border: 1px solid var(--border-color); background: var(--bg-gray); color: var(--tl-color, var(--text-dark)); font-weight: 800; font-size: 1rem; }
 .etf-botones .etf-paleta button.etf-quitar-color { width: auto; padding: 0 10px; font-size: .78rem; font-weight: 600; color: var(--text-muted); }
 @media (max-width: 480px) { .etf-paleta { left: auto; right: 0; } }

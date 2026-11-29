@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Circle, ChevronDown, ChevronRight, RefreshCw, Rocket } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { esTablaFaltante } from '../../lib/cursos';
+import { describirRequisitos } from '../../lib/reglas';
 
 const esMiniaturaYoutube = (url) => /img\.youtube\.com|ytimg\.com/i.test(String(url || ''));
 const lleno = (v) => !!String(v ?? '').trim();
@@ -17,13 +18,19 @@ const tieneContenido = (leccion, contenidos, conPreguntas, conSesion) => {
 
 async function cargarEstado(courseId) {
   const id = Number(courseId);
-  const resultado = { lecciones: null, conContenido: 0, verificado: true, regla: 'examen_final', modoAcceso: 'inmediato', grupos: null };
+  const resultado = {
+    lecciones: null, conContenido: 0, verificado: true, regla: 'examen_final', modoAcceso: 'inmediato', grupos: null,
+    // Para "Cómo se termina": las lecciones (con tipo y título) y las reglas completas.
+    listaLecciones: [], examenesLeccion: 0, reglas: null,
+  };
 
-  const { data: lecciones, error } = await supabase.from('curso_lecciones').select('id, tipo').eq('course_id', id);
+  const { data: lecciones, error } = await supabase.from('curso_lecciones').select('*').eq('course_id', id);
   if (error && !esTablaFaltante(error)) throw error;
   if (!error) {
     const reales = (lecciones || []).filter((l) => l.tipo !== 'seccion');
     resultado.lecciones = reales.length;
+    resultado.listaLecciones = reales;
+    resultado.examenesLeccion = reales.filter((l) => l.tipo === 'examen' && l.publicada !== false).length;
     const ids = reales.map((l) => l.id);
     if (ids.length) {
       const [cont, preg, ses] = await Promise.all([
@@ -45,6 +52,7 @@ async function cargarEstado(courseId) {
   const { data: reglas, error: errorReglas } = await supabase.from('curso_reglas').select('*').eq('course_id', id).maybeSingle();
   if (errorReglas && !esTablaFaltante(errorReglas)) throw errorReglas;
   if (!errorReglas && reglas) {
+    resultado.reglas = reglas;
     resultado.regla = reglas.regla_finalizacion || 'examen_final';
     resultado.modoAcceso = reglas.modo_acceso === 'grupo' ? 'grupo' : 'inmediato';
   }
@@ -88,6 +96,23 @@ export default function ChecklistPublicar({ courseId, form, activo, sucio, recar
   const regla = datos?.regla || 'examen_final';
   const conContenido = (datos?.conContenido || 0) + (lleno(form.youtube_video_id) ? 1 : 0);
   const preguntas = (form.questions || []).length;
+  const reglasCurso = datos?.reglas || null;
+  const entrega = reglasCurso?.entrega_certificado !== false;
+  const examenesLeccion = datos?.examenesLeccion || 0;
+  const requisitos = describirRequisitos(reglasCurso, { lecciones: datos?.listaLecciones || [], preguntas });
+
+  // Cómo se termina: el examen final heredado solo se exige si la regla lo
+  // pide y no hay exámenes como lección que lo sustituyan.
+  const textoFin = (() => {
+    if (regla === 'porcentaje') return `al ${reglasCurso?.porcentaje_finalizacion ?? 100}% de las lecciones`;
+    if (regla === 'examen_final' && preguntas > 0) return `examen final (${preguntas} ${preguntas === 1 ? 'pregunta' : 'preguntas'})`;
+    if (examenesLeccion > 0) return `lecciones y ${examenesLeccion === 1 ? 'examen de lección' : 'exámenes de lección'}`;
+    return 'lecciones obligatorias';
+  })();
+  const detalleCertificado = entrega
+    ? (requisitos.length ? `Certificado: ${requisitos.join('; ')}.` : 'Certificado sin requisitos: cualquier inscrito lo obtiene.')
+    : 'Este curso no entrega certificado.';
+  const faltaExamen = regla === 'examen_final' && preguntas === 0 && examenesLeccion === 0;
 
   const faltaInfo = [];
   if (!lleno(form.description)) faltaInfo.push('descripción');
@@ -123,33 +148,40 @@ export default function ChecklistPublicar({ courseId, form, activo, sucio, recar
       ir: () => onIr('lecciones'),
       esencial: true,
     },
-    regla === 'examen_final'
+    faltaExamen
       ? {
         id: 'fin',
-        texto: 'Cómo se termina: examen final con preguntas',
-        ok: preguntas > 0,
-        detalle: preguntas > 0
-          ? `${preguntas} ${preguntas === 1 ? 'pregunta' : 'preguntas'}.`
-          : 'La regla del curso pide aprobar un examen final y no tiene preguntas. Agrégalas o cambia la regla de finalización en Reglas.',
-        ir: () => onIr('examen'),
+        texto: 'Cómo se termina: falta el examen',
+        ok: false,
+        detalle: 'La regla pide aprobar un examen final y el curso no tiene. Agrega un examen como lección (recomendado) o cambia la regla de finalización en Reglas.',
+        ir: () => onIr('lecciones'),
         esencial: true,
       }
       : {
         id: 'fin',
-        texto: 'Cómo se termina: regla por lecciones',
-        ok: conContenido > 0,
-        detalle: regla === 'porcentaje' ? 'Se termina al completar cierto porcentaje de lecciones.' : 'Se termina al completar las lecciones obligatorias.',
-        ir: () => onIr('reglas'),
+        texto: `Cómo se termina: ${textoFin}`,
+        ok: conContenido > 0 || preguntas > 0,
+        detalle: conContenido > 0 || preguntas > 0 ? detalleCertificado : 'Agrega lecciones para que el curso pueda terminarse.',
+        ir: () => onIr(regla === 'examen_final' && preguntas > 0 ? 'examen' : 'reglas'),
         esencial: true,
       },
-    {
-      id: 'certificado',
-      texto: 'Plantilla de certificado',
-      ok: lleno(form.certificado_template_url),
-      detalle: lleno(form.certificado_template_url) ? null : 'Recomendado: sin plantilla no se genera el certificado del curso.',
-      ir: () => onIr('certificado'),
-      esencial: false,
-    },
+    entrega
+      ? {
+        id: 'certificado',
+        texto: 'Plantilla de certificado',
+        ok: lleno(form.certificado_template_url),
+        detalle: lleno(form.certificado_template_url) ? null : 'Recomendado: sin plantilla no se genera el certificado del curso.',
+        ir: () => onIr('certificado'),
+        esencial: false,
+      }
+      : {
+        id: 'certificado',
+        texto: 'Certificado: este curso no lo entrega',
+        ok: true,
+        detalle: 'No hace falta plantilla. Se cambia en Reglas → Certificado.',
+        ir: () => onIr('reglas'),
+        esencial: false,
+      },
     datos?.modoAcceso === 'grupo' && {
       id: 'grupo',
       texto: 'Al menos un grupo con este curso',

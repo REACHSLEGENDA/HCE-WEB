@@ -31,7 +31,7 @@ export async function textoAcceso(userId, courseId) {
 }
 
 // Debe coincidir con el tipo de cambio que anuncian las páginas de inscripción.
-export const USD_RATE = 17.5;
+export const USD_RATE = 18;
 
 // Marca que distingue un cobro de curso del portal de los demás cobros que
 // pasan por la misma cuenta de Stripe (París, Nursing, simulador).

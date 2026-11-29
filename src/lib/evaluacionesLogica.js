@@ -132,4 +132,106 @@ export function finalizacionDe(fila = {}) {
 /** Si la fila ya tiene las columnas de evaluaciones-mejoras.sql (null si no hay fila). */
 export const tieneMejoras = (fila) => (fila ? 'mostrar_marcas' in fila : null);
 
+/** Si la fila ya tiene las columnas de evaluaciones-extras.sql (null si no hay fila). */
+export const tieneExtras = (fila) => (fila ? 'mensaje_aprobado' in fila : null);
+
 export const esColumnaFaltante = (error) => ['42703', 'PGRST204'].includes(error?.code);
+
+// ---- Reacomodar las opciones de respuesta ----------------------------------------
+
+/** Copia de `lista` con el elemento de `desde` movido a `hasta`. */
+export function moverEnLista(lista, desde, hasta) {
+  const copia = [...lista];
+  if (desde < 0 || desde >= copia.length || hasta < 0 || hasta >= copia.length || desde === hasta) return copia;
+  const [movido] = copia.splice(desde, 1);
+  copia.splice(hasta, 0, movido);
+  return copia;
+}
+
+/**
+ * Mueve una opción de lugar y recorre los índices de las respuestas correctas
+ * para que sigan apuntando a la MISMA opción (no al mismo lugar).
+ */
+export function moverOpcion(opciones, correctas, desde, hasta) {
+  const n = Array.isArray(opciones) ? opciones.length : 0;
+  const posiciones = moverEnLista([...Array(n).keys()], desde, hasta);
+  // posiciones[nuevo] = índice anterior; se invierte para traducir la clave.
+  const nuevoDe = new Map(posiciones.map((anterior, nuevo) => [anterior, nuevo]));
+  return {
+    opciones: posiciones.map((anterior) => opciones[anterior]),
+    correctas: (correctas || []).map((c) => (nuevoDe.has(c) ? nuevoDe.get(c) : c)),
+  };
+}
+
+/** Lo mismo para una pregunta de repaso, que guarda una sola `correcta`. */
+export function moverOpcionRepaso(pregunta, desde, hasta) {
+  const { opciones, correctas } = moverOpcion(pregunta.opciones || [], [Number(pregunta.correcta) || 0], desde, hasta);
+  return { ...pregunta, opciones, correcta: correctas[0] };
+}
+
+// ---- Fechas de apertura y cierre (igual que evaluacion-enviar.js) -----------------
+
+// Quien empezó antes del cierre tiene estos minutos para enviar (se le cae el
+// internet, termina la última pregunta…).
+export const GRACIA_CIERRE_MIN = 10;
+
+const instante = (v) => {
+  if (!v) return null;
+  const t = new Date(v).getTime();
+  return Number.isFinite(t) ? t : null;
+};
+
+/**
+ * 'por-abrir' antes de abre_en, 'cerrada' después de cierra_en, 'abierta' en
+ * medio o sin fechas. Sin las columnas (migración sin correr) siempre está abierta.
+ */
+export function estadoFechas(config, ahora = Date.now()) {
+  const abre = instante(config?.abre_en);
+  const cierra = instante(config?.cierra_en);
+  const estado = abre != null && ahora < abre ? 'por-abrir' : cierra != null && ahora >= cierra ? 'cerrada' : 'abierta';
+  return { estado, abre: abre != null ? new Date(abre) : null, cierra: cierra != null ? new Date(cierra) : null };
+}
+
+/** "1 de diciembre de 2026, 08:00" en la zona del navegador. */
+export const textoFechaHora = (fecha) => new Date(fecha).toLocaleString('es-MX', {
+  day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+
+/** ISO -> valor de <input type="datetime-local"> en la hora local. */
+export function aFechaLocal(iso) {
+  const t = instante(iso);
+  if (t == null) return '';
+  const d = new Date(t);
+  const dos = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}T${dos(d.getHours())}:${dos(d.getMinutes())}`;
+}
+
+/** Valor de <input type="datetime-local"> (hora local) -> ISO, o null. */
+export function deFechaLocal(valor) {
+  if (!valor) return null;
+  const t = new Date(valor).getTime();
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+}
+
+// ---- Testimonios desde la encuesta de satisfacción --------------------------------
+
+// Copia de los ids de FORUM_CATEGORIES (src/pages/Comunidad.jsx) que se
+// muestran en el foro. Si allá se agrega o archiva una, actualizar aquí.
+export const CATEGORIAS_TESTIMONIO = [
+  { id: 'Paris Diploma ECMO', etiqueta: 'Paris International Diploma in ECMO' },
+  { id: 'ECMO Nursing Care', etiqueta: 'ECMO Nursing Care' },
+  { id: 'ECMO SIM', etiqueta: 'Simulador ECMO SIM' },
+  { id: 'Experiencia Docente', etiqueta: 'Docentes, Conferencias y Entrenamiento In Situ' },
+  { id: 'Webinars portal', etiqueta: 'Webinars portal' },
+];
+
+export const ROLES_TESTIMONIO = ['testimonio_comentario', 'testimonio_permiso'];
+
+/** Las dos preguntas que se agregan al final de la encuesta. */
+export const PREGUNTAS_TESTIMONIO = [
+  { rol: 'testimonio_comentario', tipo: 'abierta', texto: 'Tu comentario sobre el curso', opciones: [], correctas: [], puntos: 1, obligatoria: false, explicacion: '' },
+  { rol: 'testimonio_permiso', tipo: 'opcion', texto: '¿Nos permites publicarlo en la Comunidad de HCE?', opciones: ['Sí', 'No'], correctas: [], puntos: 1, obligatoria: false, explicacion: '' },
+];
+
+/** Si el texto de una opción es un "sí" (con o sin acento). */
+export const esSi = (texto) => /^s[ií](?![\p{L}\p{N}])/iu.test(String(texto ?? '').trim());

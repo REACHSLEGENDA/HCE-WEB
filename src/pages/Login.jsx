@@ -26,6 +26,10 @@ import './Login.css';
 // Ladas: la lista vive en lib/paises.js (también da el nombre con que se guarda el país).
 const COUNTRIES = PAISES.map((p) => ({ code: p.lada, iso: p.iso.toLowerCase(), label: p.iso }));
 
+// Especialidad: solo letras (con acentos) y espacios. Evita que se escriba un
+// correo, números o símbolos en ese campo.
+const ESPECIALIDAD_VALIDA = /^[\p{L}\s]+$/u;
+
 function PhoneSelect({ value, onChange }) {
   return <select className="phone-select" aria-label="Código de país del teléfono" value={value} onChange={(ev) => onChange(ev.target.value)}>
     {COUNTRIES.map(c => <option key={c.iso} value={c.code}>{c.label} ({c.code})</option>)}
@@ -164,6 +168,12 @@ const Login = () => {
     e.preventDefault();
     if (envioRef.current || isFormSubmitting) return;
     clearMessages();
+
+    if (!ESPECIALIDAD_VALIDA.test(especialidad.trim())) {
+      setErrorMsg('En Especialidad escribe solo letras y espacios (sin correos, números ni símbolos). Si no tienes, escribe "no aplica".');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
     if (password !== confirmPassword) {
       setErrorMsg('Las contraseñas no coinciden. Por favor verifícalas.');
@@ -476,6 +486,8 @@ const Login = () => {
                     placeholder="Escribe tu especialidad o 'no aplica'"
                     id="login-especialidad" name="especialidad" value={especialidad}
                     onChange={(e) => setEspecialidad(e.target.value)}
+                    pattern="[\p{L}\s]+"
+                    title="Solo letras y espacios"
                     required
                   />
                 </div>

@@ -28,7 +28,7 @@ import './Inscripciones.css';
  * cobra otra.
  * ------------------------------------------------------------------------ */
 
-const USD_RATE = 17.5;
+const USD_RATE = 18;
 
 // Esta vía no acepta códigos de descuento.
 const ACEPTA_CODIGOS = false;

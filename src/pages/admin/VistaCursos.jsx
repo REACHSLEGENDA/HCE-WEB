@@ -1,4 +1,8 @@
 // Vista de administración: courses. Estado y operaciones permanecen en AdminDashboard.
+import CertificadoDelCurso from '../../components/admin/CertificadoDelCurso';
+import ExamenFinalHeredado from '../../components/admin/ExamenFinalHeredado';
+import { fijarVistaAlumno } from '../../lib/vista';
+
 export default function VistaCursos({ contexto }) {
   const {
     BarraGuardarCurso,
@@ -42,6 +46,7 @@ export default function VistaCursos({ contexto }) {
     fetchCourses,
     filtroAccesoCursos,
     filtroEstadoCursos,
+    filtroTipoCursos,
     formatoPrecio,
     guardarCurso,
     handleCertificateTemplateChange,
@@ -67,6 +72,7 @@ export default function VistaCursos({ contexto }) {
     setBusquedaCursos,
     setFiltroAccesoCursos,
     setFiltroEstadoCursos,
+    setFiltroTipoCursos,
     setMetricasDeCurso,
     setNaturalDimensions,
     setRecargaChecklist,
@@ -193,6 +199,19 @@ export default function VistaCursos({ contexto }) {
                             </div>
 
                             <div className="crm-input-group">
+                              <label htmlFor="curso-dirigido">Dirigido a</label>
+                              <input
+                                id="curso-dirigido"
+                                type="text"
+                                maxLength={200}
+                                value={courseForm.dirigido_a || ''}
+                                onChange={(e) => actualizarCurso({ dirigido_a: e.target.value })}
+                                placeholder="Ej. Enfermería de terapia intensiva, médicos residentes"
+                              />
+                              <small>Se muestra en la tarjeta del catálogo.</small>
+                            </div>
+
+                            <div className="crm-input-group">
                               <label htmlFor="curso-portada">Portada del curso</label>
                               <div className="ec-portada">
                                 <div className="ec-portada-vista" aria-hidden="true">
@@ -267,8 +286,8 @@ export default function VistaCursos({ contexto }) {
                                 {avisoCampoCurso('precio') || (
                                   <small>
                                     {Number(courseForm.precio_mxn) > 0
-                                      ? `${formatoPrecio(Number(courseForm.precio_mxn))}. Desde el extranjero se cobra en dólares a 17.5 por dólar (≈ US$${(Number(courseForm.precio_mxn) / 17.5).toFixed(2)}).`
-                                      : 'Quien paga desde el extranjero lo ve en dólares a 17.5 por dólar.'}
+                                      ? `${formatoPrecio(Number(courseForm.precio_mxn))}. Desde el extranjero se cobra en dólares a 18 por dólar (≈ US$${(Number(courseForm.precio_mxn) / 18).toFixed(2)}).`
+                                      : 'Quien paga desde el extranjero lo ve en dólares a 18 por dólar.'}
                                   </small>
                                 )}
                               </div>
@@ -296,8 +315,14 @@ export default function VistaCursos({ contexto }) {
                           <div className="ec-seccion">
                             <div className="ec-seccion-cabeza">
                               <h3>Certificado</h3>
-                              <p>La plantilla sobre la que se escribe el nombre del alumno al terminar el curso.</p>
+                              <p>Si el curso entrega certificado, qué pide y la plantilla sobre la que se escribe el nombre del alumno.</p>
                             </div>
+                            <CertificadoDelCurso
+                              courseId={idCursoEditado}
+                              preguntas={(courseForm.questions || []).length}
+                              recarga={recargaChecklist}
+                              onIrReglas={idCursoEditado ? () => cambiarPestanaCurso('reglas') : undefined}
+                            >
                             <div className="form-group-row">
                               <div className="crm-input-group">
                                 <label htmlFor="curso-plantilla-archivo">Subir plantilla (JPG/PNG)</label>
@@ -377,6 +402,7 @@ export default function VistaCursos({ contexto }) {
                                 </div>
                               </div>
                             </div>
+                            </CertificadoDelCurso>
                           </div>
                         )}
 
@@ -384,9 +410,26 @@ export default function VistaCursos({ contexto }) {
                           <div className="ec-seccion">
                             <div className="ec-seccion-cabeza">
                               <h3>Examen final</h3>
-                              <p>Si la regla de finalización del curso es “examen final”, el alumno debe aprobar estas preguntas para terminar y recibir su certificado.</p>
+                              <p>Opcional. Si el curso tiene preguntas aquí y la regla de finalización es “examen final”, el alumno debe aprobarlas para terminar y recibir su certificado.</p>
                             </div>
 
+                            <ExamenFinalHeredado
+                              courseId={idCursoEditado}
+                              preguntas={courseForm.questions || []}
+                              minimo={courseForm.minAprobacion}
+                              sucio={cursoSucio}
+                              confirmar={showConfirm}
+                              notificar={showToast}
+                              onIrLecciones={idCursoEditado ? () => cambiarPestanaCurso('lecciones') : undefined}
+                              onConvertido={() => {
+                                fetchCourses();
+                                // Reabre el curso sin las preguntas heredadas, en Lecciones.
+                                if (cursoEditadoGuardado) handleOpenCourseEdit({ ...cursoEditadoGuardado, questions: [] });
+                                else { actualizarCurso({ questions: [] }); cambiarPestanaCurso('lecciones'); }
+                              }}
+                            />
+
+                            {(courseForm.questions || []).length > 0 && (
                             <div className="crm-input-group ec-minimo">
                               <label htmlFor="curso-min-aprobacion">Calificación mínima para aprobar (%)</label>
                               <input
@@ -399,13 +442,9 @@ export default function VistaCursos({ contexto }) {
                               />
                               {avisoCampoCurso('min-aprobacion')}
                             </div>
+                            )}
 
-                            {(courseForm.questions || []).length === 0 ? (
-                              <div className="ec-vacio">
-                                <p><strong>Este curso todavía no tiene preguntas.</strong></p>
-                                <p>Agrega al menos una si el curso se termina con examen final.</p>
-                              </div>
-                            ) : (
+                            {(courseForm.questions || []).length === 0 ? null : (
                               <ol className="ec-preguntas">
                                 {courseForm.questions.map((q, qIndex) => (
                                   <li key={qIndex} className="ec-pregunta">
@@ -422,8 +461,8 @@ export default function VistaCursos({ contexto }) {
                                     </div>
                                     <div className="crm-input-group">
                                       <label htmlFor={`curso-pregunta-${qIndex}-texto`}>Texto de la pregunta *</label>
-                                      <input
-                                        type="text"
+                                      <textarea
+                                        rows={Math.min(8, Math.max(2, Math.ceil(String(q.question_text || '').length / 60)))}
                                         {...propsCampoCurso(`pregunta-${qIndex}-texto`)}
                                         value={q.question_text || ''}
                                         onChange={(e) => {
@@ -493,7 +532,7 @@ export default function VistaCursos({ contexto }) {
                                   setTimeout(() => document.getElementById(`curso-pregunta-${indice}-texto`)?.focus(), 60);
                                 }}
                               >
-                                <Plus size={15} /> Agregar pregunta
+                                <Plus size={15} /> {(courseForm.questions || []).length ? 'Agregar pregunta' : 'Agregar pregunta al examen final heredado'}
                               </button>
                             </div>
                           </div>
@@ -567,10 +606,21 @@ export default function VistaCursos({ contexto }) {
                 <>
                   <div className="section-title-row">
                     <h2>Cursos</h2>
-                    <button className="btn-crm-action solid" onClick={handleOpenCourseCreate}>
-                      <Plus size={16} />
-                      <span>Crear curso</span>
-                    </button>
+                    <div className="cl-acciones-titulo">
+                      {/* El catálogo tal como lo ve un alumno (vista de alumno del portal). */}
+                      <button
+                        type="button"
+                        className="btn-crm-action outlined"
+                        onClick={() => { fijarVistaAlumno(true); window.location.assign('/dashboard?tab=explore'); }}
+                      >
+                        <BookOpen size={16} />
+                        <span>Ver catálogo como alumno</span>
+                      </button>
+                      <button className="btn-crm-action solid" onClick={handleOpenCourseCreate}>
+                        <Plus size={16} />
+                        <span>Crear curso</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="cl-barra">
@@ -585,6 +635,17 @@ export default function VistaCursos({ contexto }) {
                       />
                     </div>
                     <div className="cl-filtros">
+                      <div className="cl-segmento" role="group" aria-label="Cursos o webinars">
+                        {[
+                          ['todos', 'Todo'],
+                          ['cursos', `Cursos (${conteoCursos.cursos})`],
+                          ['webinars', `Webinars (${conteoCursos.webinars})`],
+                        ].map(([valor, texto]) => (
+                          <button key={valor} type="button" className={filtroTipoCursos === valor ? 'activo' : ''} aria-pressed={filtroTipoCursos === valor} onClick={() => setFiltroTipoCursos(valor)}>
+                            {texto}
+                          </button>
+                        ))}
+                      </div>
                       <div className="cl-segmento" role="group" aria-label="Filtrar por estado">
                         {[
                           ['todos', `Todos (${courses.length})`],

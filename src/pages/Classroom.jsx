@@ -35,6 +35,8 @@ import {
   leccionesConContenido,
   leccionesBloqueadas,
   TIPOS_DEL_SERVIDOR,
+  enlaceTemporalDescarga,
+  nombreDescarga,
 } from '../lib/lecciones';
 import EvaluacionLeccion from '../components/EvaluacionLeccion';
 import SesionEnVivo from '../components/SesionEnVivo';
@@ -46,6 +48,16 @@ import TextoLeccion, { FuentesLeccion } from '../components/TextoLeccion';
 import RepasoLeccion from '../components/RepasoLeccion';
 import NotasLeccion from '../components/NotasLeccion';
 import BotonSinConexion from '../components/BotonSinConexion';
+import { listarMateriales, leccionesGuardadas } from '../lib/sinConexion';
+import { TIPOS_AUTOCOMPLETAR, segundosParaCompletar, accionAlAvanzar, llevaNotasYDudas } from '../lib/aulaAvance';
+import InfoCursoAula from '../components/aula/InfoCursoAula';
+import GuardarCursoSinConexion from '../components/aula/GuardarCursoSinConexion';
+import NavegacionLecciones from '../components/aula/NavegacionLecciones';
+import AutoCompletarLeccion from '../components/aula/AutoCompletarLeccion';
+import AvisoMarcarLeccion from '../components/aula/AvisoMarcarLeccion';
+import VisorPdf from '../components/aula/VisorPdf';
+import VisorArchivoAula from '../components/aula/VisorArchivoAula';
+import { seVeEnAula } from '../lib/visorAula';
 import { emitirCertificado, generarImagenCertificado, descargarArchivo } from '../lib/certificados';
 import {
   ArrowLeft,
@@ -80,7 +92,8 @@ import {
   ListOrdered,
   Maximize2,
   Minimize2,
-  PartyPopper
+  PartyPopper,
+  CloudCheck
 } from 'lucide-react';
 import { useNotification } from '../context/NotificationContext';
 import './Classroom.css';
@@ -190,6 +203,14 @@ const Classroom = () => {
   const [biblioteca, setBiblioteca] = useState([]);
   const [bibliotecaAbierta, setBibliotecaAbierta] = useState(false);
   const [busquedaBiblioteca, setBusquedaBiblioteca] = useState('');
+  // Archivo de la biblioteca abierto en el visor del aula (PDF o imagen).
+  const [archivoVisto, setArchivoVisto] = useState(null);
+  const cerrarArchivoVisto = useCallback(() => setArchivoVisto(null), []);
+  // Lecciones con su lectura o PDF guardados en este dispositivo (marca en el temario).
+  const [materialesSinConexion, setMaterialesSinConexion] = useState([]);
+  const refrescarSinConexion = useCallback(() => {
+    listarMateriales().then(setMaterialesSinConexion).catch(() => setMaterialesSinConexion([]));
+  }, []);
 
   // Un administrador puede ver el aula como alumno: sin botones de admin y con
   // los candados puestos. Su avance nunca se guarda en ninguna de las dos vistas.
@@ -292,6 +313,8 @@ const Classroom = () => {
       showToast(`No se pudo abrir el archivo: ${err.message}`, 'error');
     }
   };
+  // Los PDF y las imágenes se ven dentro del aula; lo demás se abre como antes.
+  const verArchivo = (archivo) => (seVeEnAula(archivo) ? setArchivoVisto(archivo) : abrirArchivo(archivo));
   const leccionActual = lecciones.find((l) => l.id === leccionActualId) || null;
   const archivosDeLeccion = leccionActual && !leccionActual.implicita
     ? biblioteca.filter((a) => a.leccion_id === leccionActual.id)
@@ -315,6 +338,12 @@ const Classroom = () => {
     : 0;
   const cursoCumplido = sinExamenFinal && lecciones.length > 0
     && cursoTerminado(reglasCurso, { leccionesCompletas: examenDisponible, porcentajeLecciones: porcentajeLecciones });
+
+  // Sin internet: qué lecciones ya están guardadas en este dispositivo.
+  const guardadasSinConexion = leccionesGuardadas(materialesSinConexion, course?.id, lecciones);
+  useEffect(() => {
+    if (course?.id) refrescarSinConexion();
+  }, [course?.id, refrescarSinConexion]);
 
   const progresoLecRef = useRef({});
   useEffect(() => { progresoLecRef.current = progresoLec; }, [progresoLec]);
@@ -469,8 +498,10 @@ const Classroom = () => {
     setTemarioAbierto(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const irALeccion = (leccionId) => {
-    if (bloqueadas.has(leccionId)) {
+  // `desbloqueada`: la lección se acaba de abrir al marcar la actual (el
+  // conjunto `bloqueadas` de este render todavía no lo sabe).
+  const irALeccion = (leccionId, { desbloqueada = false } = {}) => {
+    if (!desbloqueada && bloqueadas.has(leccionId)) {
       showToast('Esta lección se abre al terminar la anterior.', 'info');
       return;
     }
@@ -505,6 +536,10 @@ const Classroom = () => {
     await marcarProgreso(leccion, 100, true);
   };
 
+  // "Siguiente" (botones y flecha →): si la lección actual no está marcada,
+  // pregunta antes de pasar (ver accionAlAvanzar). Se asigna más abajo.
+  const avanzarRef = useRef(null);
+
   // Atajos: ← y → cambian de lección cuando no se está escribiendo ni
   // contestando una evaluación (ahí las flechas mueven entre opciones).
   useEffect(() => {
@@ -518,6 +553,10 @@ const Classroom = () => {
       const destino = e.key === 'ArrowRight' ? siguienteLeccion : anteriorLeccion;
       if (!destino) return;
       e.preventDefault();
+      if (e.key === 'ArrowRight' && avanzarRef.current) {
+        avanzarRef.current();
+        return;
+      }
       if (e.key === 'ArrowRight' && siguienteBloqueada) {
         showToast(avisoSiguienteBloqueada, 'info');
         return;
@@ -592,6 +631,50 @@ const Classroom = () => {
     const t = setTimeout(() => setAvisoAula(null), avisoAula.tipo === 'curso' ? 20000 : 9000);
     return () => clearTimeout(t);
   }, [avisoAula]);
+
+  // ---- Avance sin "Marcar como completada" ----------------------------------
+  // La lección abierta la puede marcar el propio alumno (lectura, PDF, web o
+  // un video que no mide su avance). El administrador nunca: su avance no cuenta.
+  const marcableActual = !!leccionActual && !esAdminReal && !bloqueadaActual && !showExam && (
+    (!leccionActual.implicita && !videoMedible && leccionActual.tipo !== 'tarea' && !TIPOS_DEL_SERVIDOR.includes(leccionActual.tipo))
+    || videoSinMedir
+  );
+  // Lectura, PDF y web se marcan solas tras un rato con la pestaña visible.
+  const segundosAuto = segundosParaCompletar(leccionActual);
+  const contenidoAutoListo = leccionActual?.tipo === 'pdf'
+    ? !!materialUrl
+    : !!paginaActual || !!String(leccionActual?.contenido?.texto || '').trim();
+  const autoCompletarActivo = !!segundosAuto && marcableActual && !leccionHecha && contenidoAutoListo
+    && TIPOS_AUTOCOMPLETAR.includes(leccionActual?.tipo);
+
+  // Aviso "¿Ya terminaste esta lección?" al pasar a la siguiente sin marcarla.
+  const [avisoMarcar, setAvisoMarcar] = useState(null); // { soloMarcar, destinoId }
+  const avanzar = () => {
+    if (!siguienteLeccion) return;
+    let seAbreAlMarcar = false;
+    if (siguienteBloqueada && marcableActual) {
+      const conActual = { ...progresoLec, [leccionActual.id]: { porcentaje: 100, completada: true } };
+      seAbreAlMarcar = !leccionesBloqueadas(lecciones, conActual, reglasCurso.orden_avance, watchPercent).has(siguienteLeccion.id);
+    }
+    const accion = accionAlAvanzar({ hecha: leccionHecha, marcable: marcableActual, siguienteBloqueada, seAbreAlMarcar });
+    if (accion === 'ir') irALeccion(siguienteLeccion.id);
+    else if (accion === 'bloqueada') showToast(avisoSiguienteBloqueada, 'info');
+    else setAvisoMarcar({ soloMarcar: accion === 'marcar', destinoId: siguienteLeccion.id });
+  };
+  useEffect(() => { avanzarRef.current = avanzar; });
+  const marcarYSeguir = () => {
+    const aviso = avisoMarcar;
+    setAvisoMarcar(null);
+    if (!aviso || !leccionActual) return;
+    // Sin esperar al guardado: el avance local cambia ya y se pasa a la siguiente.
+    void completarLeccion(leccionActual);
+    irALeccion(aviso.destinoId, { desbloqueada: true });
+  };
+  const seguirSinMarcar = () => {
+    const aviso = avisoMarcar;
+    setAvisoMarcar(null);
+    if (aviso) irALeccion(aviso.destinoId);
+  };
 
   const handleEntregarTarea = async (e) => {
     e.preventDefault();
@@ -1760,6 +1843,11 @@ const Classroom = () => {
               {l.duracion_min ? ` · ${l.duracion_min} min` : ''}
               {l.obligatoria === false ? ' · opcional' : ''}
               {porcentaje ? ` · ${porcentaje}%` : ''}
+              {guardadasSinConexion.has(l.id) && (
+                <> · <span className="temario-sin-conexion" title="Disponible sin internet en este dispositivo">
+                  <CloudCheck size={13} aria-hidden="true" /> Disponible sin internet
+                </span></>
+              )}
             </span>
             {porcentaje > 0 && <span className="temario-mini-barra" aria-hidden="true"><span style={{ width: `${porcentaje}%` }} /></span>}
           </span>
@@ -2037,11 +2125,17 @@ const Classroom = () => {
                   <ul>
                     {g.archivos.map((a) => (
                       <li key={a.id}>
-                        <button type="button" className="leccion-archivo" onClick={() => abrirArchivo(a)}>
+                        {/* PDF e imágenes se ven aquí mismo, como una lección. */}
+                        <button type="button" className="leccion-archivo" onClick={() => verArchivo(a)} title={seVeEnAula(a) ? 'Ver aquí' : 'Abrir'}>
                           <span className="leccion-archivo-formato">{formatoArchivo(a)}</span>
                           <span className="leccion-archivo-nombre">{a.nombre}</span>
                           <span className="leccion-archivo-tamano">{formatoTamano(a.tamano)}</span>
                         </button>
+                        {seVeEnAula(a) && (
+                          <button type="button" className="leccion-archivo-descargar" onClick={() => setArchivoVisto(a)} title="Ver aquí" aria-label={`Ver ${a.nombre}`}>
+                            <Eye size={15} />
+                          </button>
+                        )}
                         <button type="button" className="leccion-archivo-descargar" onClick={() => abrirArchivo(a, true)} title="Descargar" aria-label={`Descargar ${a.nombre}`}>
                           <Download size={15} />
                         </button>
@@ -2055,9 +2149,33 @@ const Classroom = () => {
         </div>
       )}
 
+      {archivoVisto && <VisorArchivoAula archivo={archivoVisto} onCerrar={cerrarArchivoVisto} />}
+
+      {avisoMarcar && (
+        <AvisoMarcarLeccion
+          soloMarcar={avisoMarcar.soloMarcar}
+          onMarcar={marcarYSeguir}
+          onSeguir={seguirSinMarcar}
+          onCerrar={() => setAvisoMarcar(null)}
+        />
+      )}
+
       {/* Main Content Area */}
       <main className={`classroom-container${modoEnfoque && conNavegacion ? ' aula-enfoque' : ''}`}>
-        <div className="classroom-grid">
+        {/* Nombre e información del curso arriba, sobre el contenido. */}
+        <InfoCursoAula curso={course}>
+          <GuardarCursoSinConexion
+            cursoId={course.id}
+            curso={course.title}
+            lecciones={lecciones}
+            guardadas={guardadasSinConexion}
+            obtenerUrl={(l) => enlaceTemporal('curso-materiales', l.contenido?.archivo_path)}
+            notificar={showToast}
+            onCambio={refrescarSinConexion}
+          />
+        </InfoCursoAula>
+        {/* Sin temario ni cursos relacionados, la lección ocupa todo el ancho. */}
+        <div className={`classroom-grid${lecciones.length <= 1 && !recommendedCourses.length ? ' classroom-grid--sola' : ''}`}>
           
           {/* Main Column: Player / Exam / Congratulations */}
           <div className="classroom-player-section">
@@ -2065,6 +2183,18 @@ const Classroom = () => {
             {!showExam ? (
               // La lección actual: video, PDF, lectura o tarea
               <div className="classroom-video-card">
+                {/* Anterior / Siguiente arriba, compacto y con el título de la siguiente. */}
+                {conNavegacion && leccionActual && (
+                  <NavegacionLecciones
+                    variante="arriba"
+                    anterior={anteriorLeccion}
+                    siguiente={siguienteLeccion}
+                    siguienteBloqueada={siguienteBloqueada}
+                    avisoBloqueada={avisoSiguienteBloqueada}
+                    onAnterior={() => anteriorLeccion && irALeccion(anteriorLeccion.id)}
+                    onSiguiente={avanzar}
+                  />
+                )}
                 {lecciones.length > 1 && leccionActual && (
                   <div className="leccion-cabecera">
                     <span className="leccion-numero">
@@ -2141,21 +2271,22 @@ const Classroom = () => {
                 {leccionActual?.tipo === 'pdf' && (
                   <div className="leccion-material">
                     {materialUrl ? (
-                      <>
-                        <iframe src={materialUrl} title={leccionActual.titulo} className="leccion-pdf" />
-                        <div className="leccion-enlaces">
-                          <a href={materialUrl} target="_blank" rel="noopener noreferrer" className="leccion-enlace">
-                            <ExternalLink size={14} /> Abrir el documento en otra pestaña
-                          </a>
-                          <BotonSinConexion
-                            id={`${course.id}:${leccionActual.id}:pdf`}
-                            cursoId={course.id} curso={course.title} leccionId={leccionActual.id}
-                            titulo={leccionActual.titulo} tipo="pdf" nombre={`${leccionActual.titulo}.pdf`}
-                            obtenerUrl={() => enlaceTemporal('curso-materiales', rutaMaterial)}
-                            notificar={showToast}
-                          />
-                        </div>
-                      </>
+                      // Visor ajustado al ancho, con "Descargar PDF" siempre a la vista.
+                      <VisorPdf
+                        url={materialUrl}
+                        titulo={leccionActual.titulo}
+                        obtenerDescarga={() => enlaceTemporalDescarga('curso-materiales', rutaMaterial, nombreDescarga(leccionActual.titulo))}
+                      >
+                        <BotonSinConexion
+                          key={`pdf-${leccionActual.id}-${guardadasSinConexion.has(leccionActual.id)}`}
+                          id={`${course.id}:${leccionActual.id}:pdf`}
+                          cursoId={course.id} curso={course.title} leccionId={leccionActual.id}
+                          titulo={leccionActual.titulo} tipo="pdf" nombre={`${leccionActual.titulo}.pdf`}
+                          obtenerUrl={() => enlaceTemporal('curso-materiales', rutaMaterial)}
+                          notificar={showToast}
+                          onCambio={refrescarSinConexion}
+                        />
+                      </VisorPdf>
                     ) : materialError ? (
                       <div className="video-player-error" role="alert">
                         <AlertCircle size={36} />
@@ -2170,6 +2301,9 @@ const Classroom = () => {
                         {leccionActual.contenido?.archivo_path ? 'Abriendo el documento…' : 'Esta lección todavía no tiene documento.'}
                       </div>
                     )}
+                    {/* Artículos: referencia y preguntas de repaso, igual que en la lectura. */}
+                    <FuentesLeccion fuentes={leccionActual.contenido?.fuentes} />
+                    <RepasoLeccion key={leccionActual.id} preguntas={leccionActual.contenido?.repaso} />
                   </div>
                 )}
 
@@ -2207,10 +2341,12 @@ const Classroom = () => {
                     <FuentesLeccion fuentes={leccionActual.contenido?.fuentes} />
                     {leccionActual.contenido?.texto && (
                       <BotonSinConexion
+                        key={`texto-${leccionActual.id}-${guardadasSinConexion.has(leccionActual.id)}`}
                         id={`${course.id}:${leccionActual.id}:texto`}
                         cursoId={course.id} curso={course.title} leccionId={leccionActual.id}
                         titulo={leccionActual.titulo} tipo="texto" texto={leccionActual.contenido.texto}
                         notificar={showToast}
+                        onCambio={refrescarSinConexion}
                       />
                     )}
                     <RepasoLeccion key={leccionActual.id} preguntas={leccionActual.contenido?.repaso} />
@@ -2304,7 +2440,7 @@ const Classroom = () => {
                     <ul>
                       {archivosDeLeccion.map((a) => (
                         <li key={a.id}>
-                          <button type="button" className="leccion-archivo" onClick={() => abrirArchivo(a)}>
+                          <button type="button" className="leccion-archivo" onClick={() => verArchivo(a)} title={seVeEnAula(a) ? 'Ver aquí' : 'Abrir'}>
                             <span className="leccion-archivo-formato">{formatoArchivo(a)}</span>
                             <span className="leccion-archivo-nombre">{a.nombre}</span>
                             <span className="leccion-archivo-tamano">{formatoTamano(a.tamano)}</span>
@@ -2326,7 +2462,8 @@ const Classroom = () => {
                   </div>
                 )}
 
-                {!esAdminReal && (
+                {/* Notas solo en lecciones de contenido (no en exámenes ni encuestas). */}
+                {!esAdminReal && llevaNotasYDudas(leccionActual) && (
                   <NotasLeccion
                     key={leccionActual.id}
                     userId={user?.id}
@@ -2361,6 +2498,13 @@ const Classroom = () => {
                       <span className="progress-label">
                         {progresoLec[leccionActual.id]?.completada ? '✓ Lección completada' : 'Lección pendiente'}
                       </span>
+                    )}
+                    {autoCompletarActivo && (
+                      <AutoCompletarLeccion
+                        key={leccionActual.id}
+                        segundos={segundosAuto}
+                        onCompletar={() => completarLeccion(leccionActual)}
+                      />
                     )}
                     {lecciones.length > 1 && (
                       <span className="progress-label leccion-avance-curso">· Curso: {avanceCurso}%</span>
@@ -2400,53 +2544,18 @@ const Classroom = () => {
                   </div>
                 </div>
 
+                {/* Anterior / Siguiente al final: grande y claro. */}
                 {conNavegacion && (
-                  <nav className="aula-nav-lecciones" aria-label="Cambiar de lección">
-                    <button
-                      type="button"
-                      className="aula-nav-btn"
-                      disabled={!anteriorLeccion}
-                      onClick={() => anteriorLeccion && irALeccion(anteriorLeccion.id)}
-                    >
-                      <ChevronLeft size={20} aria-hidden="true" />
-                      <span className="aula-nav-texto">
-                        <small>Anterior</small>
-                        <strong>{anteriorLeccion ? anteriorLeccion.titulo : 'Es la primera lección'}</strong>
-                      </span>
-                    </button>
-                    {siguienteLeccion && siguienteBloqueada ? (
-                      <button
-                        type="button"
-                        className="aula-nav-btn aula-nav-btn--siguiente aula-nav-btn--bloqueada"
-                        aria-disabled="true"
-                        title={avisoSiguienteBloqueada}
-                        onClick={() => showToast(avisoSiguienteBloqueada, 'info')}
-                      >
-                        <span className="aula-nav-texto">
-                          <small>Siguiente lección · bloqueada</small>
-                          <strong>{siguienteLeccion.titulo}</strong>
-                        </span>
-                        <Lock size={18} aria-hidden="true" />
-                      </button>
-                    ) : siguienteLeccion ? (
-                      <button
-                        type="button"
-                        className="aula-nav-btn aula-nav-btn--siguiente"
-                        onClick={() => irALeccion(siguienteLeccion.id)}
-                      >
-                        <span className="aula-nav-texto">
-                          <small>Siguiente lección</small>
-                          <strong>{siguienteLeccion.titulo}</strong>
-                        </span>
-                        <ChevronRight size={20} aria-hidden="true" />
-                      </button>
-                    ) : (
-                      <div className="aula-nav-final">
-                        <small>Última lección</small>
-                        {renderAccionFinal()}
-                      </div>
-                    )}
-                  </nav>
+                  <NavegacionLecciones
+                    variante="abajo"
+                    anterior={anteriorLeccion}
+                    siguiente={siguienteLeccion}
+                    siguienteBloqueada={siguienteBloqueada}
+                    avisoBloqueada={avisoSiguienteBloqueada}
+                    onAnterior={() => anteriorLeccion && irALeccion(anteriorLeccion.id)}
+                    onSiguiente={avanzar}
+                    accionFinal={renderAccionFinal()}
+                  />
                 )}
                 {conNavegacion && (
                   <p className="aula-atajos">Atajo: usa las flechas <kbd>←</kbd> <kbd>→</kbd> del teclado para cambiar de lección.</p>
@@ -2604,7 +2713,9 @@ const Classroom = () => {
               </div>
             )}
 
-            {/* Classroom Doubts and Feedback Section */}
+            {/* Classroom Doubts and Feedback Section: solo en lecciones de
+                contenido (no en exámenes, encuestas ni el examen final). */}
+            {!showExam && llevaNotasYDudas(leccionActual) && (
             <div className="classroom-doubts-card">
               <div className="doubts-header">
                 <MessageSquare size={20} className="doubts-icon" style={{ color: '#00bcd4' }} />
@@ -2819,34 +2930,14 @@ const Classroom = () => {
                 </div>
               )}
             </div>
+            )}
 
           </div>
 
-          {/* Right Column: Detailed course information */}
+          {/* Right Column: temario y cursos relacionados. La información del
+              curso va arriba, en la franja de InfoCursoAula. */}
           <div className="classroom-info-sidebar">
             {renderTemario('temario--escritorio')}
-
-            <div className="classroom-card">
-              <h1>{course.title}</h1>
-              <div className="classroom-description">{course.description}</div>
-              
-              <div className="classroom-meta-list">
-                <div className="classroom-meta-item">
-                  <span className="meta-label">Duración</span>
-                  <span className="meta-value"><Clock size={14} style={{ marginRight: '6px', verticalAlign: 'middle' }} /> {course.duracion}</span>
-                </div>
-                <div className="classroom-meta-item">
-                  <span className="meta-label">Modalidad</span>
-                  <span className="meta-value">{course.modalidad}</span>
-                </div>
-                {course.requisitos && (
-                  <div className="classroom-meta-item">
-                    <span className="meta-label">Requisitos</span>
-                    <span className="meta-value">{course.requisitos}</span>
-                  </div>
-                )}
-              </div>
-            </div>
 
             {/* Sidebar recommendations */}
             {recommendedCourses.length > 0 && (

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Download, RefreshCw, ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { esTablaFaltante, formatoPrecio } from '../../lib/cursos';
+import { esTablaFaltante, formatoPrecio, llamarCuenta } from '../../lib/cursos';
 import { LLAVES_SIN_ID } from '../../lib/traerTodo';
 import {
   resumenPorCurso,
@@ -168,7 +168,7 @@ const tablaDeVisitas = (dias) => ({
   filas: dias.map((d) => [fechaCorta(d.fecha), d.visitas, d.alumnos]),
 });
 
-export default function MetricasCursos({ cursos, perfiles, abrirCurso, notificar, confirmar }) {
+export default function MetricasCursos({ cursos, perfiles: perfilesBase, abrirCurso, notificar, confirmar }) {
   const [periodo, setPeriodo] = useState('30');
   // Lo acumulado (inscripciones, avance, exámenes, certificados…) se trae una
   // vez; al cambiar de periodo solo se vuelven a pedir las visitas.
@@ -190,6 +190,30 @@ export default function MetricasCursos({ cursos, perfiles, abrirCurso, notificar
   const [alumnoReporte, setAlumnoReporte] = useState(null);
 
   const desde = useMemo(() => inicioDelPeriodo(periodo), [periodo]);
+
+  // Cuentas con actividad que no vienen en la lista de perfiles del panel
+  // (antes salían como "Alumno sin perfil"): se piden al servidor, que las lee
+  // con permisos completos. Si la cuenta ya no existe, dice "Cuenta eliminada".
+  const [perfilesExtra, setPerfilesExtra] = useState([]);
+  const perfiles = useMemo(
+    () => (perfilesExtra.length ? [...perfilesBase, ...perfilesExtra] : perfilesBase),
+    [perfilesBase, perfilesExtra]
+  );
+  useEffect(() => {
+    if (!datos || !perfilesBase.length) return undefined;
+    const conocidos = new Set(perfilesBase.map((p) => p.id));
+    const filas = [...(datos.inscripciones || []), ...(datos.actividad || []), ...(datos.sesiones || []), ...(datos.progreso || [])];
+    const faltan = [...new Set(filas.map((f) => f.user_id))].filter((id) => id && !conocidos.has(id));
+    if (!faltan.length) return undefined;
+    let vigente = true;
+    llamarCuenta('cuentas-por-id', { userIds: faltan })
+      .then((r) => {
+        if (!vigente) return;
+        setPerfilesExtra(Object.entries(r.cuentas || {}).map(([id, c]) => ({ id, nombre_completo: c.nombre, email: c.email })));
+      })
+      .catch(() => {});
+    return () => { vigente = false; };
+  }, [datos, perfilesBase]);
 
   // Desde la lista de cursos se puede saltar directo a las métricas de uno.
   const [cursoVisto, setCursoVisto] = useState(abrirCurso);
@@ -213,18 +237,19 @@ export default function MetricasCursos({ cursos, perfiles, abrirCurso, notificar
         // antiguos sin leccion_progreso. Solo descargamos las dos llaves.
         traerTodo('curso_sesiones', 'user_id, course_id'),
       ]);
-      const [lecciones, progreso, grupos, miembros, entregas, intentosEval, divisiones, certificados] = await Promise.all([
+      const [lecciones, progreso, grupos, miembros, gruposCursos, entregas, intentosEval, divisiones, certificados] = await Promise.all([
         traerOpcional('curso_lecciones', 'id, course_id, orden, titulo, tipo, obligatoria'),
         traerOpcional('leccion_progreso', 'user_id, leccion_id, course_id, porcentaje, completada'),
         traerOpcional('grupos', 'id, nombre'),
         traerOpcional('grupo_miembros', 'grupo_id, user_id'),
+        traerOpcional('grupo_cursos', 'grupo_id, course_id'),
         traerOpcional('tarea_entregas', 'id, user_id, leccion_id, course_id, estado, creada_en'),
         traerOpcional('evaluacion_intentos', 'id, leccion_id, course_id, user_id, numero, respuestas, calificacion, aprobado, enviado_en, duracion_seg'),
         traerOpcional('divisiones', 'id, nombre'),
         // Los certificados se cuentan de su tabla, no de los eventos.
         traerOpcional('certificates', 'id, user_id, course_id, created_at'),
       ]);
-      setAcumulado({ inscripciones, lecciones, progreso, grupos, miembros, entregas, examenes, intentosEval, divisiones, certificados, actividad });
+      setAcumulado({ inscripciones, lecciones, progreso, grupos, miembros, gruposCursos, entregas, examenes, intentosEval, divisiones, certificados, actividad });
     } catch (err) {
       if (esTablaFaltante(err)) setEstado('sin-migracion');
       else setEstado(err.message || 'No se pudieron cargar las métricas.');
@@ -281,12 +306,19 @@ export default function MetricasCursos({ cursos, perfiles, abrirCurso, notificar
       examenes: soloMiembros(datos.examenes || []),
       intentosEval: soloMiembros(datos.intentosEval || []),
       certificados: soloMiembros(datos.certificados || []),
+      // Un grupo con cursos asignados muestra solo esos (el grupo de Bolivia ya
+      // no ve VV Summit aunque sus alumnos estén inscritos ahí).
+      cursosDelGrupo: tipoFiltro === 'g'
+        ? (datos.gruposCursos || []).filter((g) => String(g.grupo_id) === idFiltro).map((g) => Number(g.course_id))
+        : [],
     };
   }, [datos, grupoFiltro, perfiles]);
 
   const resumen = useMemo(() => {
     if (!datosVista) return [];
-    return resumenPorCurso({ cursos, ...datosVista, desde })
+    const soloDelGrupo = datosVista.cursosDelGrupo?.length ? new Set(datosVista.cursosDelGrupo) : null;
+    const cursosVista = soloDelGrupo ? cursos.filter((c) => soloDelGrupo.has(Number(c.id))) : cursos;
+    return resumenPorCurso({ cursos: cursosVista, ...datosVista, desde })
       .sort((a, b) => b.visitas - a.visitas || b.inscritos - a.inscritos);
   }, [datosVista, cursos, desde]);
 

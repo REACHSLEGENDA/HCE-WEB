@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Users, Heart, Activity, Award, Gamepad2, PlayCircle, Hospital, Home as HomeIcon, Image, Camera, LogIn, User, LogOut, ExternalLink, MessageSquare, Building2, BookOpen, HelpCircle } from 'lucide-react';
+import { X, Users, Heart, Activity, Award, Gamepad2, PlayCircle, Hospital, Home as HomeIcon, Image, Camera, LogIn, User, LogOut, MessageSquare, Building2, BookOpen, HelpCircle } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
@@ -69,16 +69,6 @@ const Navbar = () => {
         </div>
 
         <div className="header-user-action">
-          <a
-            href="https://campus.healthcareexp.com/plus/login"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-campus-link"
-          >
-            Campus Virtual
-            <ExternalLink size={13} />
-          </a>
-
           {user ? (
             <Link to="/dashboard" className="btn-portal">
               <User size={16} />
@@ -120,15 +110,6 @@ const Navbar = () => {
                    <LogIn size={20} /> Portal HCE
                  </Link>
                )}
-               <a
-                 href="https://campus.healthcareexp.com/plus/login"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 className="nav-home-item"
-                 onClick={() => toggleNav(false)}
-               >
-                 <PlayCircle size={20} /> Campus Virtual <ExternalLink size={13} style={{ marginLeft: '4px' }} />
-               </a>
                {user && (
                  <a href="#" onClick={(e) => { e.preventDefault(); logout(); toggleNav(false); }} className="nav-home-item" style={{ color: '#ff7675' }}>
                    <LogOut size={20} /> Cerrar Sesión

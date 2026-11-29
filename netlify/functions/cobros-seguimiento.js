@@ -146,6 +146,16 @@ function correoRecibo(s) {
   };
 }
 
+// WhatsApp de HCE: enlace directo, para que abran el chat con un toque.
+const WHATSAPP = 'https://wa.me/525659271906';
+const enlaceWhatsApp = `<a href="${WHATSAPP}" style="color:#16a34a;font-weight:700;text-decoration:underline;">WhatsApp +52 56 5927 1906</a>`;
+const botonWhatsApp = `
+      <table style="margin:12px auto 4px;" cellspacing="0" cellpadding="0" align="center"><tr>
+        <td style="background:#16a34a;border-radius:100px;text-align:center;">
+          <a href="${WHATSAPP}" style="display:inline-block;padding:12px 36px;font-size:15px;font-weight:700;color:#ffffff;border-radius:100px;text-decoration:none;">Escríbenos por WhatsApp</a>
+        </td>
+      </tr></table>`;
+
 function correoCarrito(s, { fallido }) {
   const programa = nombrePrograma(s);
   const pagina = `${SITIO}${PROGRAMAS[programaDe(s)].pagina}`;
@@ -154,12 +164,13 @@ function correoCarrito(s, { fallido }) {
   const cuerpo = fallido
     ? p(`Intentaste inscribirte a <strong>${esc(programa)}</strong>, pero tu banco no autorizó el cargo, así que <strong>no se te cobró nada</strong>.`)
       + p('Suele resolverse así: intenta con otra tarjeta, avisa a tu banco que es una compra en línea, o paga en la otra moneda (pesos o dólares).')
+      + p(`Si necesitas ayuda, escríbenos por ${enlaceWhatsApp}.`)
     : p(`Vimos que empezaste tu inscripción a <strong>${esc(programa)}</strong> y no se completó. Tu lugar todavía está disponible.`)
-      + p('Si tuviste algún problema con el pago o tienes dudas, respóndenos por WhatsApp al +52 56 5927 1906 y te ayudamos.');
+      + p(`Si tuviste algún problema con el pago o tienes dudas, escríbenos por ${enlaceWhatsApp} y te ayudamos.`);
   const cierre = p('<span style="color:#94a3b8;font-size:13px;">Si ya no te interesa, ignora este mensaje: no te volveremos a escribir sobre esta inscripción.</span>');
   return {
     asunto: fallido ? `Tu pago para ${programa} no se completó` : `Tu lugar en ${programa} sigue disponible`,
-    html: plantillaHce(saludo + cuerpo + cierre, { boton: fallido ? 'Intentar de nuevo' : 'Terminar mi inscripción', enlace: pagina }),
+    html: plantillaHce(saludo + cuerpo + cierre, { boton: fallido ? 'Intentar de nuevo' : 'Terminar mi inscripción', enlace: pagina, despues: botonWhatsApp }),
   };
 }
 

@@ -1,0 +1,44 @@
+/* Requisitos del certificado (Reglas -> Certificado) y su resumen en la
+   pestaña Certificado. Se ve bien desde 375 px. */
+
+.rc { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rc-bloque { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--border-color); }
+.rc-bloque h6 { margin: 0; color: var(--text-dark); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.rc .rc-ayuda, .rc .rc-vacio { margin: 0; }
+.rc-lista { max-height: 260px; padding: 4px 2px; }
+.rc-leccion { align-items: flex-start; min-width: 0; }
+.rc-leccion input { margin-top: 3px; flex-shrink: 0; }
+.rc-leccion-texto { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rc-leccion-titulo { overflow-wrap: anywhere; }
+.rc-leccion-texto small { color: var(--text-muted); font-size: 0.74rem; }
+.rc-fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.rc-fila--video { align-items: center; }
+.rc-fila--video .lms-check { margin: 0; }
+.rc-numero { width: 90px; }
+.rc-sufijo { color: var(--text-dark); font-size: 0.86rem; }
+.rc-oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rc-resumen { padding: 12px 14px; border-radius: 10px; background: var(--bg-gray); color: var(--text-dark); font-size: 0.86rem; overflow-wrap: anywhere; }
+.rc-resumen ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
+.rc-resumen p { margin: 6px 0 0; color: var(--text-muted); }
+
+/* Pestaña Certificado: estado y requisitos (solo lectura). */
+.cc-estado { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-gray); color: var(--text-dark); font-size: 0.86rem; }
+.cc-estado.no { border-left: 3px solid var(--accent-orange); }
+.cc-estado-texto { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cc-estado-texto ul { margin: 2px 0 0; padding-left: 20px; }
+.cc-estado-texto small { color: var(--text-muted); }
+.cc-estado .btn-crm-action { flex-shrink: 0; }
+
+/* Examen final heredado: aviso y conversión a lección. */
+.ef-aviso { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--primary-cyan); border-radius: 10px; background: rgba(0, 188, 212, 0.06); color: var(--text-dark); font-size: 0.88rem; }
+.ef-aviso p { margin: 0; }
+.ef-aviso-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ef-pregunta-texto { width: 100%; min-height: 64px; resize: vertical; font: inherit; line-height: 1.4; }
+
+@media (max-width: 560px) {
+  .rc-fila .reglas-campo:not(.rc-numero) { width: 100%; }
+  .cc-estado .btn-crm-action, .ef-aviso-acciones .btn-crm-action { width: 100%; min-height: 44px; justify-content: center; }
+}
+.cc-plantilla { padding: 10px 14px; border: 1px dashed var(--border-color); border-radius: 10px; }
+.cc-plantilla > summary { cursor: pointer; color: var(--text-muted); font-size: 0.86rem; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.cc-plantilla[open] > summary { margin-bottom: 12px; }

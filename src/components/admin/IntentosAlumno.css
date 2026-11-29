@@ -1,0 +1,9 @@
+/* Intentos por alumno (IntentosAlumno.jsx): elegir alumno y restablecer. */
+.m-intentos-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.m-intentos-barra .m-select { flex: 1 1 240px; }
+.m-intentos-barra .m-boton { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.m-intentos-barra .m-boton:disabled { opacity: 0.6; cursor: wait; }
+.m-ok { margin: 0; color: #15803d; font-weight: 600; }
+@media (max-width: 480px) {
+  .m-intentos-barra .m-boton { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+}

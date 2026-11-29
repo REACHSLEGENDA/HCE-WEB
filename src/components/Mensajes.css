@@ -68,6 +68,9 @@
 .msj-hilo header small { color: var(--msj-tenue); font-size: 0.78rem; }
 .msj-hilo time { margin-left: auto; color: var(--msj-tenue); font-size: 0.78rem; }
 .msj-hilo p { margin: 0; font-size: 0.92rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msj-cuerpo { font-size: 0.92rem; line-height: 1.55; overflow-wrap: anywhere; }
+.msj-cuerpo .texto-leccion p { margin: 0 0 8px; }
+.msj-cuerpo .texto-leccion > :last-child { margin-bottom: 0; }
 .msj-adjunto {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 10px;
   border: 1px solid var(--msj-borde); border-radius: 8px; background: var(--msj-suave); color: var(--msj-acento); font: inherit; font-size: 0.84rem; cursor: pointer;
@@ -100,6 +103,9 @@
 }
 .msj-elegido button { display: inline-flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .msj-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.msj-programar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; font-size: 0.88rem; }
+.msj-programar-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.msj-programar input[type="datetime-local"] { padding: 6px 10px; border: 1px solid var(--msj-borde); border-radius: 8px; background: var(--msj-fondo); color: inherit; font: inherit; max-width: 100%; }
 .msj-adjuntar {
   display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
   padding: 8px 12px; border: 1px dashed var(--msj-borde); border-radius: 8px; color: var(--msj-tenue); font-size: 0.84rem; cursor: pointer;

@@ -2793,6 +2793,9 @@
   color: #0e7490;
 }
 .crm-layout[data-theme="dark"] .curso-generacion { color: #67e8f9; }
+/* "Dirigido a" del curso en la tarjeta del catálogo. */
+.curso-dirigido { display: block; margin: -4px 0 8px; font-size: 0.8rem; line-height: 1.35; color: #475569; }
+.crm-layout[data-theme="dark"] .curso-dirigido { color: #cbd5e1; }
 
 /* ==========================================================================
    Navegación agrupada, barra inferior en celular, catálogo con filtros y

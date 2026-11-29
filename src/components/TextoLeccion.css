@@ -1,15 +1,25 @@
 /* Colores de letra del texto con formato ({rojo}…{/rojo}). Tonos con
    contraste AA sobre fondo claro; en el modo oscuro del aula y del panel se
-   aclaran para seguir legibles. */
-.tl-color { font-weight: 600; }
-.tl-color--rojo { color: #c81e1e; }
-.tl-color--azul { color: #1d4ed8; }
-.tl-color--verde { color: #15803d; }
-.tl-color--naranja { color: #b45309; }
-.tl-color--morado { color: #7e22ce; }
+   aclaran para seguir legibles.
 
-:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--rojo { color: #fca5a5; }
-:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--azul { color: #93c5fd; }
-:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--verde { color: #86efac; }
-:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--naranja { color: #fdba74; }
-:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--morado { color: #d8b4fe; }
+   Cada color deja su tono en --tl-color (la paleta del editor lo usa para
+   pintar sus muestras). Los selectores llevan .texto-leccion / .fuentes-leccion
+   y la clase doble para ganarle a reglas de los contenedores que fijan el
+   color de cualquier span o strong (por ejemplo ".crm-input-group span" o
+   ".lms-archivo span" en el panel). */
+.tl-color { font-weight: 600; }
+.tl-color--rojo { --tl-color: #c81e1e; }
+.tl-color--azul { --tl-color: #2563eb; }
+.tl-color--verde { --tl-color: #15803d; }
+.tl-color--naranja { --tl-color: #c2410c; }
+.tl-color--morado { --tl-color: #7e22ce; }
+
+:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--rojo { --tl-color: #fca5a5; }
+:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--azul { --tl-color: #93c5fd; }
+:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--verde { --tl-color: #86efac; }
+:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--naranja { --tl-color: #fdba74; }
+:is(.classroom-layout, .admin-layout, .crm-layout)[data-theme="dark"] .tl-color--morado { --tl-color: #d8b4fe; }
+
+/* El texto de color y lo que lleve dentro (negritas, cursiva) toman el tono. */
+:is(.texto-leccion, .fuentes-leccion) .tl-color.tl-color,
+:is(.texto-leccion, .fuentes-leccion) .tl-color.tl-color :is(strong, em, span:not(.tl-color)) { color: var(--tl-color); }

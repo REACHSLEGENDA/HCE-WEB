@@ -180,10 +180,10 @@ await check('aprobación persiste y devuelve fallo de correo sin éxito falso', 
   const r=await e.endpoint(evento({accion:'aprobar',id:1}));assert.equal(r.statusCode,200);assert.equal(body(r).correoEnviado,false);assert.equal(s.filas[0].revision,'aprobado');
   s.fallarCorreo=false;const reintento=body(await e.endpoint(evento({accion:'aprobar',id:1})));assert.equal(reintento.correoEnviado,true);assert.ok(s.filas[0].correo_enlace_en);
 });
-await check('total USD con grabaciones es 475 y reintentos reutilizan Checkout', async () => {
+await check('total USD con grabaciones es 462 (1 USD = 18 MXN) y reintentos reutilizan Checkout', async () => {
   const s=base(),e=await entorno(s);
   const primero=await e.endpoint(evento(opciones(s)));const segundo=await e.endpoint(evento(opciones(s)));
-  assert.equal(body(primero).url,body(segundo).url);assert.equal(Object.keys(s.sesiones).length,1);assert.equal(Object.values(s.sesiones)[0].amount_total,47500);
+  assert.equal(body(primero).url,body(segundo).url);assert.equal(Object.keys(s.sesiones).length,1);assert.equal(Object.values(s.sesiones)[0].amount_total,46200);
 });
 await check('dos peticiones simultáneas comparten la clave del mismo cobro', async () => {
   const s=base(),e=await entorno(s);await Promise.all([e.endpoint(evento(opciones(s))),e.endpoint(evento(opciones(s)))]);assert.equal(Object.keys(s.sesiones).length,1);
@@ -192,7 +192,7 @@ await check('cambiar opciones cierra el cobro anterior y guarda lo realmente pag
   const s=base(),e=await entorno(s);await e.endpoint(evento(opciones(s)));
   const r=await e.endpoint(evento({...opciones(s),grabaciones:false}));assert.equal(r.statusCode,200);assert.equal(s.sesiones.cs_qa_1.status,'expired');
   s.sesiones.cs_qa_2.payment_status='paid';s.sesiones.cs_qa_2.status='complete';
-  await e.confirmar(e.db,clon(s.sesiones.cs_qa_2));assert.equal(s.filas[0].modalidad,'presencial');assert.equal(s.filas[0].importe,400);assert.equal(s.filas[0].grabaciones,false);
+  await e.confirmar(e.db,clon(s.sesiones.cs_qa_2));assert.equal(s.filas[0].modalidad,'presencial');assert.equal(s.filas[0].importe,389);assert.equal(s.filas[0].grabaciones,false);
 });
 await check('inscripciones de París cerradas: no se puede pedir ni pagar el Alumni Pass', async () => {
   const s=base(),e=await entorno(s,{abiertas:false});

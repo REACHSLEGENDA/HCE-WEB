@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, DoorOpen, Eye, CalendarClock, Award, Loader2, ListOrdered } from 'lucide-react';
-import { cargarReglasCurso, guardarReglasCurso, REGLAS_FINALIZACION, MODOS_ACCESO, ORDENES_AVANCE, textoOrdenAvance } from '../../lib/reglas';
+import { ChevronDown, DoorOpen, Eye, CalendarClock, Award, Loader2, ListOrdered, BadgeCheck } from 'lucide-react';
+import { cargarReglasCurso, guardarReglasCurso, REGLAS_FINALIZACION, MODOS_ACCESO, ORDENES_AVANCE, textoOrdenAvance, CERT_BASE, describirRequisitos } from '../../lib/reglas';
 import { traerTodo } from '../../lib/traerTodo';
+import { supabase } from '../../lib/supabase';
+import RequisitosCertificado from './RequisitosCertificado';
 import './AdminLms.css';
 
 // Reglas de un curso: catálogo, cupo, solicitud, días de acceso, prerrequisitos
@@ -15,7 +17,42 @@ const CAMPOS = {
   disponibilidad: ['oculto_catalogo', 'cupo', 'requiere_solicitud'],
   limites: ['dias_acceso', 'conservar_acceso', 'prerrequisitos'],
   finalizacion: ['regla_finalizacion', 'porcentaje_finalizacion'],
+  certificado: Object.keys(CERT_BASE),
 };
+
+// Porcentaje entero 1-100 o vacío.
+const errorPorcentajeOpcional = (v, mensaje) => (v === '' || v == null || (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 100) ? '' : mensaje);
+
+/** Lecciones del curso (con borradores) y preguntas del examen final heredado. */
+async function cargarDatosCertificado(courseId) {
+  const id = Number(courseId);
+  const [lecciones, preguntas] = await Promise.all([
+    supabase.from('curso_lecciones').select('*').eq('course_id', id).order('orden').order('id'),
+    supabase.from('questions').select('id', { count: 'exact', head: true }).eq('course_id', id),
+  ]);
+  return {
+    lecciones: lecciones.error ? [] : (lecciones.data || []),
+    preguntas: preguntas.error ? null : (preguntas.count || 0),
+  };
+}
+
+/**
+ * Quita de las listas los ids que ya no son lecciones del curso (borradas o
+ * copiadas de otro curso). Una lista de lecciones que se queda vacía así
+ * vuelve a "las de la regla de finalización" para no dejar de pedir nada.
+ */
+function limpiarListasCertificado(reglas, lecciones) {
+  if (!lecciones) return reglas;
+  const existen = new Set(lecciones.map((l) => Number(l.id)));
+  const limpiar = (lista) => (Array.isArray(lista) ? lista.map(Number).filter((x) => existen.has(x)) : lista);
+  const certLecciones = limpiar(reglas.cert_lecciones);
+  return {
+    ...reglas,
+    cert_lecciones: Array.isArray(reglas.cert_lecciones) && reglas.cert_lecciones.length && !certLecciones.length ? null : certLecciones,
+    cert_encuestas: limpiar(reglas.cert_encuestas) || [],
+    cert_examenes: limpiar(reglas.cert_examenes) || [],
+  };
+}
 
 const TERMINA = {
   examen_final: 'Termina con examen final',
@@ -62,7 +99,19 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
   const [errorCarga, setErrorCarga] = useState('');
   const [reintento, setReintento] = useState(0);
   const [abiertas, setAbiertas] = useState(() => new Set());
+  const [datosCert, setDatosCert] = useState({ lecciones: null, preguntas: null });
   const cambios = original != null && JSON.stringify(reglas) !== JSON.stringify(original);
+  const certAbierta = abiertas.has('certificado');
+
+  // Lecciones para elegir requisitos: al abrir y cada vez que se abre la
+  // tarjeta (pudieron cambiar en la pestaña Lecciones).
+  useEffect(() => {
+    let vigente = true;
+    cargarDatosCertificado(courseId)
+      .then((d) => { if (vigente) setDatosCert(d); })
+      .catch(() => { if (vigente) setDatosCert({ lecciones: [], preguntas: null }); });
+    return () => { vigente = false; };
+  }, [courseId, certAbierta]);
 
   useEffect(() => {
     onCambios?.(cambios);
@@ -78,7 +127,13 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
         if (!vigente) return;
         if (r === null) setFaltaMigracion(true);
         else {
-          const cargadas = { ...r, cupo: r.cupo ?? '', dias_acceso: r.dias_acceso ?? '' };
+          const cargadas = {
+            ...r,
+            cupo: r.cupo ?? '',
+            dias_acceso: r.dias_acceso ?? '',
+            cert_promedio_min: r.cert_promedio_min ?? '',
+            cert_video_min: r.cert_video_min ?? '',
+          };
           setReglas(cargadas);
           setOriginal(cargadas);
         }
@@ -126,9 +181,11 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
           if (!ok) return;
         }
       }
-      await guardarReglasCurso(courseId, reglas);
+      const aGuardar = limpiarListasCertificado(reglas, datosCert.lecciones);
+      await guardarReglasCurso(courseId, aGuardar);
       onGuardado?.();
-      setOriginal({ ...reglas });
+      setReglas(aGuardar);
+      setOriginal({ ...aGuardar });
       notificar('Reglas del curso guardadas.', 'success');
     } catch (err) {
       notificar(`No se pudieron guardar: ${err.message}`, 'error');
@@ -183,6 +240,12 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
       numPrerrequisitos ? textoPrerrequisitos : 'Sin prerrequisitos',
     ].join(' · '),
     finalizacion: terminaEn,
+    certificado: reglas.entrega_certificado === false
+      ? 'No entrega certificado'
+      : (() => {
+        const n = describirRequisitos(reglas, { lecciones: datosCert.lecciones || [], preguntas: datosCert.preguntas || 0 }).length;
+        return `Entrega certificado · ${n} ${n === 1 ? 'requisito' : 'requisitos'}`;
+      })(),
   };
   const pastillas = [
     reglas.oculto_catalogo ? 'Oculto del catálogo' : 'Visible en catálogo',
@@ -193,6 +256,7 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
     conDias ? `${reglas.dias_acceso} días de acceso` : null,
     numPrerrequisitos ? textoPrerrequisitos : null,
     terminaEn,
+    reglas.entrega_certificado === false ? 'Sin certificado' : null,
   ].filter(Boolean);
 
   const errorCupo = errorEntero(reglas.cupo);
@@ -201,12 +265,18 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
   const errorPorcentaje = reglas.regla_finalizacion === 'porcentaje' && !(Number.isInteger(pct) && pct >= 1 && pct <= 100)
     ? 'Pon un número entero entre 1 y 100.'
     : '';
-  const hayErrores = !!(errorCupo || errorDias || errorPorcentaje);
+  const conCertificado = reglas.entrega_certificado !== false;
+  const erroresCert = {
+    promedio: conCertificado ? errorPorcentajeOpcional(reglas.cert_promedio_min, 'La calificación mínima debe ser un entero entre 1 y 100, o déjala vacía.') : '',
+    video: conCertificado ? errorPorcentajeOpcional(reglas.cert_video_min, 'El porcentaje del video debe ser un entero entre 1 y 100.') : '',
+  };
+  const hayErrores = !!(errorCupo || errorDias || errorPorcentaje || erroresCert.promedio || erroresCert.video);
   const abrirErrores = () => setAbiertas((prev) => {
     const s = new Set(prev);
     if (errorCupo) s.add('disponibilidad');
     if (errorDias) s.add('limites');
     if (errorPorcentaje) s.add('finalizacion');
+    if (erroresCert.promedio || erroresCert.video) s.add('certificado');
     return s;
   });
   const todasAbiertas = Object.keys(CAMPOS).every((id) => abiertas.has(id));
@@ -324,7 +394,7 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
       <TarjetaRegla
         id="finalizacion" icono={Award} titulo="Finalización" resumen={resumenes.finalizacion}
         abierta={abiertas.has('finalizacion')} modificada={modificada('finalizacion')} onAlternar={() => alternar('finalizacion')}
-        explicacion="Cuándo se da por terminado el curso y se emite el certificado."
+        explicacion="Cuándo se da por terminado el curso. Lo que pide el certificado se ajusta en la tarjeta Certificado."
       >
         <label className="crm-input-group reglas-campo reglas-campo--ancho">
           <span>El curso se da por terminado (y se emite el certificado)</span>
@@ -344,6 +414,24 @@ export default function ReglasCurso({ courseId, cursos, tipoCurso, notificar, co
         {reglas.regla_finalizacion !== 'examen_final' && (
           <small className="lms-ayuda">Los exámenes que pongas como lecciones obligatorias también cuentan: hay que aprobarlos para completar la lección.</small>
         )}
+        {reglas.regla_finalizacion === 'examen_final' && datosCert.preguntas === 0 && (
+          <small className="lms-ayuda">Este curso no tiene preguntas en la pestaña Examen final: se termina al completar las lecciones obligatorias. Si el examen es una lección, puedes elegir “Al completar todas las lecciones obligatorias”.</small>
+        )}
+      </TarjetaRegla>
+
+      <TarjetaRegla
+        id="certificado" icono={BadgeCheck} titulo="Certificado" resumen={resumenes.certificado}
+        abierta={abiertas.has('certificado')} modificada={modificada('certificado')} onAlternar={() => alternar('certificado')}
+        explicacion="Si el curso entrega certificado y qué tiene que cumplir el alumno para descargarlo."
+      >
+        <RequisitosCertificado
+          courseId={courseId}
+          reglas={reglas}
+          onCambio={(cambio) => setReglas((r) => ({ ...r, ...cambio }))}
+          lecciones={datosCert.lecciones}
+          preguntas={datosCert.preguntas}
+          errores={erroresCert}
+        />
       </TarjetaRegla>
 
       <div className="reglas-acciones">

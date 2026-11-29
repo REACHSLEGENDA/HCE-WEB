@@ -169,10 +169,24 @@ export const handler = async (event) => {
         const avisar = encontrados.length <= AVISO_INMEDIATO_MAX;
         await enLotes(encontrados, (correo) =>
           inscribir(db, { userId: porCorreo.get(correo), courseId: curso.id, origen: 'admin', avisar }), avisar ? 3 : 10);
+        // Los que aún no tienen cuenta quedan pre-inscritos: al registrarse con
+        // ese correo entran solos al curso (supabase/admin-preinscripciones.sql,
+        // portal-register.js). Sin la tabla, solo se reportan como antes.
+        const sinCuenta = buscados.filter((c) => !porCorreo.has(c));
+        let preinscritos = false;
+        if (sinCuenta.length) {
+          const { error: errPre } = await db.from('preinscripciones').upsert(
+            sinCuenta.map((email) => ({ email, course_id: curso.id, creado_por: administrador.id })),
+            { onConflict: 'email,course_id', ignoreDuplicates: true },
+          );
+          if (errPre && !esEsquemaFaltante(errPre)) console.error('Pre-inscripciones:', errPre.message);
+          preinscritos = !errPre;
+        }
         return json(200, {
           ok: true,
           inscritos: encontrados.length,
-          sinCuenta: buscados.filter((c) => !porCorreo.has(c)),
+          sinCuenta,
+          preinscritos,
           avisoInmediato: avisar,
           // Un borrador no lo ven los alumnos aunque estén inscritos.
           borrador: curso.activo === false,

@@ -11,7 +11,8 @@
 //   rechazar  { userId }   la solicitud queda cerrada; no puede entrar
 //   bloquear  { userId }   suspende una cuenta activa
 //   activar   { userId }   quita la suspensión
-//   correos-sin-confirmar {}  ids de cuentas que no han confirmado su correo
+//   correos-sin-confirmar {}  ids de cuentas que no han confirmado su correo y
+//             la fecha del último inicio de sesión de cada cuenta
 //   division-sincronizar { divisionId }  inscribe a todos sus alumnos en sus
 //             cursos (si la división tiene inscripción automática)
 //   division  { userIds, divisionId }  mete (o saca, con divisionId null) a
@@ -95,19 +96,45 @@ export const handler = async (event) => {
       return json(200, { ok: true, inscritos });
     }
 
+    if (accion === 'cuentas-por-id') {
+      // Nombre y correo de cuentas que el panel no encontró en su lista de
+      // perfiles (Métricas mostraba "Alumno sin perfil"). Con service role:
+      // primero profiles; si no hay fila, auth.users; si tampoco, ya no existe.
+      const ids = [...new Set((Array.isArray(userIds) ? userIds : []).map(String))].filter(Boolean).slice(0, 300);
+      const db = admin();
+      const cuentas = {};
+      for (let i = 0; i < ids.length; i += 100) {
+        const { data, error } = await db.from('profiles').select('id, nombre_completo, email').in('id', ids.slice(i, i + 100));
+        if (error) throw new Error(error.message);
+        (data || []).forEach((p) => { cuentas[p.id] = { nombre: p.nombre_completo || p.email || '', email: p.email || '' }; });
+      }
+      for (const id of ids.filter((x) => !cuentas[x])) {
+        const { data } = await db.auth.admin.getUserById(id).catch(() => ({ data: null }));
+        const u = data?.user;
+        cuentas[id] = u
+          ? { nombre: u.user_metadata?.nombre_completo || u.email || '', email: u.email || '' }
+          : { nombre: 'Cuenta eliminada', email: '', eliminada: true };
+      }
+      return json(200, { ok: true, cuentas });
+    }
+
     if (accion === 'correos-sin-confirmar') {
       // Cuentas que aún no abren el enlace de confirmación (auth.users.email_confirmed_at).
       // Solo se ve con service role; el panel lo usa para avisar en Alumnos.
       const db = admin();
       const sinConfirmar = [];
+      const ultimoAcceso = {};
       for (let pagina = 1; pagina <= 50; pagina += 1) {
         const { data, error } = await db.auth.admin.listUsers({ page: pagina, perPage: 1000 });
         if (error) throw new Error(error.message);
         const usuarios = data?.users || [];
-        usuarios.forEach((u) => { if (!u.email_confirmed_at) sinConfirmar.push(u.id); });
+        usuarios.forEach((u) => {
+          if (!u.email_confirmed_at) sinConfirmar.push(u.id);
+          if (u.last_sign_in_at) ultimoAcceso[u.id] = u.last_sign_in_at;
+        });
         if (usuarios.length < 1000) break;
       }
-      return json(200, { ok: true, sinConfirmar });
+      return json(200, { ok: true, sinConfirmar, ultimoAcceso });
     }
 
     if (!userId) return json(400, { error: 'Falta la cuenta.' });

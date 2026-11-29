@@ -7,6 +7,7 @@
 // 'certificates'; después el servidor la liga al certificado.
 
 import { supabase } from './supabase';
+import { cargarReglasCurso } from './reglas';
 
 const PLANTILLA_POR_DEFECTO =
   'https://raw.githubusercontent.com/HCEDEV/imagenes/refs/heads/main/Picsart_26-04-22_16-25-51-449.png';
@@ -127,6 +128,31 @@ export function urlVerificacion(folio) {
   return `${SITIO}/verificar/${encodeURIComponent(String(folio || '').trim())}`;
 }
 
+const POSICIONES_QR = ['abajo-derecha', 'abajo-izquierda', 'arriba-derecha', 'arriba-izquierda'];
+
+/**
+ * Esquina del QR (Reglas -> Certificado, `cert_qr_posicion`). Si el curso no
+ * la trae o no se puede leer, abajo a la derecha, como siempre.
+ */
+export async function posicionQrDe(curso, courseId) {
+  if (POSICIONES_QR.includes(curso?.cert_qr_posicion)) return curso.cert_qr_posicion;
+  try {
+    const reglas = courseId ? await cargarReglasCurso(courseId) : null;
+    if (POSICIONES_QR.includes(reglas?.cert_qr_posicion)) return reglas.cert_qr_posicion;
+  } catch { /* sin reglas: la de siempre */ }
+  return 'abajo-derecha';
+}
+
+/** Esquina superior izquierda del recuadro del QR dentro de la página. */
+export function lugarRecuadroQr(posicion, { W, H, anchoCaja, altoCaja, margen }) {
+  const izquierda = String(posicion || '').endsWith('izquierda');
+  const arriba = String(posicion || '').startsWith('arriba');
+  return {
+    x: izquierda ? margen : W - anchoCaja - margen,
+    y: arriba ? margen : H - altoCaja - margen,
+  };
+}
+
 /** Lee un Blob de imagen y devuelve `{ img, ancho, alto }` ya cargada. */
 async function imagenDesdeBlob(blob) {
   const url = URL.createObjectURL(blob);
@@ -223,7 +249,11 @@ export async function descargarCertificadoPdf({ certificado, curso, nombre }) {
   }
 
   // 2. Librerías pesadas solo cuando hacen falta (no engordan el portal).
-  const [{ jsPDF }, QR] = await Promise.all([import('jspdf'), import('qrcode')]);
+  const [{ jsPDF }, QR, posicion] = await Promise.all([
+    import('jspdf'),
+    import('qrcode'),
+    posicionQrDe(curso, certificado.course_id ?? curso?.id),
+  ]);
   const QRCode = QR.default || QR;
 
   const imagen = await imagenDesdeBlob(blob);
@@ -253,7 +283,8 @@ export async function descargarCertificadoPdf({ certificado, curso, nombre }) {
   });
   doc.addImage(jpeg, 'JPEG', 0, 0, W, H, undefined, 'FAST');
 
-  // 4. Recuadro de verificación en la esquina inferior derecha. Todo se mide
+  // 4. Recuadro de verificación (abajo a la derecha, o la esquina elegida en
+  // Reglas -> Certificado). Todo se mide
   // con `u` (1% del lado corto) para verse igual en cualquier plantilla.
   const u = Math.min(W, H) / 100;
   const pad = 1.3 * u;
@@ -272,8 +303,7 @@ export async function descargarCertificadoPdf({ certificado, curso, nombre }) {
   const anchoCaja = Math.max(lado, anchoTitulo, anchoFolio) + pad * 2;
   const altoCaja = pad + lado + 0.9 * u + tamTitulo + 0.45 * u + tamSitio + 0.55 * u + tamFolio + pad;
   const margen = 2.5 * u;
-  const x = W - anchoCaja - margen;
-  const y = H - altoCaja - margen;
+  const { x, y } = lugarRecuadroQr(posicion, { W, H, anchoCaja, altoCaja, margen });
   const centro = x + anchoCaja / 2;
 
   doc.setFillColor(255, 255, 255);

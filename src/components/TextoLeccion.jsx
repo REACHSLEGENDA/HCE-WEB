@@ -15,10 +15,32 @@ import './TextoLeccion.css';
 //   Una línea en blanco separa párrafos.
 
 const ENLACE_SEGURO = /^https?:\/\//i;
+const COLOR = '(?:rojo|azul|verde|naranja|morado)';
 
-function enLinea(texto, claveBase) {
+// Un solo recorrido por la línea. El orden importa: a la misma altura gana el
+// color, luego negritas, cursiva, enlaces y direcciones sueltas. Todo lo que
+// tiene texto por dentro (color, negritas, cursiva, etiqueta del enlace) se
+// vuelve a leer, así que el color funciona dentro de negritas y al revés.
+//  1-2  {rojo}…{/rojo}           (mismo color al cerrar)
+//  3-4  {rojo}…{/azul}           (cierre de otro color: se acepta igual)
+//  5    **negritas**
+//  6    *cursiva*
+//  7-8  [texto](https://…)
+//  —    https://… suelta
+//  9-10 marca suelta {rojo} o {/rojo} (sin pareja en esta línea)
+const PATRON = new RegExp([
+  String.raw`\{(${COLOR})\}([\s\S]*?)\{\/\1\}`,
+  String.raw`\{(${COLOR})\}([\s\S]*?)\{\/${COLOR}\}`,
+  String.raw`\*\*([^*]+)\*\*`,
+  String.raw`\*([^*]+)\*`,
+  String.raw`\[([^\]]+)\]\(([^)\s]+)\)`,
+  String.raw`https?:\/\/[^\s<>(){}]+`,
+  String.raw`\{(\/?)(${COLOR})\}`,
+].join('|'), 'g');
+
+function enLinea(texto, claveBase, enEnlace = false) {
   const partes = [];
-  const patron = /(\{(?:rojo|azul|verde|naranja|morado)\}[\s\S]*?\{\/(?:rojo|azul|verde|naranja|morado)\}|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)\s]+\)|https?:\/\/[^\s<>()]+)/g;
+  const patron = new RegExp(PATRON.source, 'g');
   let ultimo = 0;
   let m;
   let i = 0;
@@ -27,30 +49,66 @@ function enLinea(texto, claveBase) {
     if (m.index > ultimo) partes.push(texto.slice(ultimo, m.index));
     const token = m[0];
     const clave = `${claveBase}-${i++}`;
+    ultimo = m.index + token.length;
 
-    const color = token.match(/^\{(rojo|azul|verde|naranja|morado)\}([\s\S]*)\{\/(rojo|azul|verde|naranja|morado)\}$/);
-    if (color) {
-      // Texto de color: {rojo}…{/rojo}. Por dentro puede llevar negritas, etc.
-      partes.push(<span key={clave} className={`tl-color tl-color--${color[1]}`}>{enLinea(color[2], clave)}</span>);
-    } else if (token.startsWith('**')) {
-      partes.push(<strong key={clave}>{token.slice(2, -2)}</strong>);
-    } else if (/^https?:\/\//i.test(token)) {
+    if (m[1] || m[3]) {
+      const color = m[1] || m[3];
+      partes.push(<span key={clave} className={`tl-color tl-color--${color}`}>{enLinea(m[1] ? m[2] : m[4], clave, enEnlace)}</span>);
+    } else if (m[10]) {
+      // Marca sin pareja: la apertura pinta hasta el final de la línea y el
+      // cierre suelto se quita. Así nunca se ven las llaves en el aula.
+      if (!m[9]) {
+        partes.push(<span key={clave} className={`tl-color tl-color--${m[10]}`}>{enLinea(texto.slice(ultimo), clave, enEnlace)}</span>);
+        ultimo = texto.length;
+        break;
+      }
+    } else if (m[5] !== undefined) {
+      partes.push(<strong key={clave}>{enLinea(m[5], clave, enEnlace)}</strong>);
+    } else if (m[6] !== undefined) {
+      partes.push(<em key={clave}>{enLinea(m[6], clave, enEnlace)}</em>);
+    } else if (enEnlace) {
+      // Dentro de la etiqueta de un enlace no se anidan otros enlaces.
+      partes.push(m[7] !== undefined ? m[7] : token);
+    } else if (m[7] !== undefined) {
+      const url = m[8];
+      partes.push(ENLACE_SEGURO.test(url)
+        ? <a key={clave} href={url} target="_blank" rel="noopener noreferrer">{enLinea(m[7], clave, true)}</a>
+        : m[7]);
+    } else {
       // Dirección suelta: el punto o la coma final no son parte del enlace.
       const url = token.replace(/[.,;:!?]+$/, '');
       partes.push(<a key={clave} href={url} target="_blank" rel="noopener noreferrer">{url}</a>);
       if (url.length < token.length) partes.push(token.slice(url.length));
-    } else if (token.startsWith('[')) {
-      const [, etiqueta, url] = token.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
-      partes.push(ENLACE_SEGURO.test(url)
-        ? <a key={clave} href={url} target="_blank" rel="noopener noreferrer">{etiqueta}</a>
-        : etiqueta);
-    } else {
-      partes.push(<em key={clave}>{token.slice(1, -1)}</em>);
     }
-    ultimo = m.index + token.length;
   }
   if (ultimo < texto.length) partes.push(texto.slice(ultimo));
   return partes;
+}
+
+// El color puede abarcar varias líneas (se seleccionaron dos párrafos o varias
+// viñetas): se cierra al final de cada línea y se vuelve a abrir en la
+// siguiente. Si la marca quedó antes de la viñeta o del número ("{rojo}- uno")
+// se pasa después, para que la lista se siga reconociendo.
+const MARCA = new RegExp(String.raw`\{(\/?)(${COLOR})\}`, 'g');
+const MARCAS_AL_INICIO = new RegExp(String.raw`^((?:\{${COLOR}\})+)\s*(#{1,2}\s+|[-*]\s+|\d+[.)]\s+)`);
+
+function repartirColores(lineas) {
+  let abiertos = [];
+  return lineas.map((linea, n) => {
+    let l = linea.trim();
+    if (!l) return l;
+    l = abiertos.map((c) => `{${c}}`).join('') + l;
+    l = l.replace(MARCAS_AL_INICIO, '$2$1');
+    const pila = [];
+    for (const marca of l.matchAll(MARCA)) {
+      if (marca[1]) pila.pop();
+      else pila.push(marca[2]);
+    }
+    // Solo se arrastra si más abajo hay un cierre; si no, pinta esta línea.
+    const hayCierre = pila.length && lineas.slice(n + 1).some((x) => /\{\/(?:rojo|azul|verde|naranja|morado)\}/.test(x));
+    abiertos = hayCierre ? pila : [];
+    return abiertos.length ? l + [...abiertos].reverse().map((c) => `{/${c}}`).join('') : l;
+  });
 }
 
 /**
@@ -79,8 +137,7 @@ export default function TextoLeccion({ texto }) {
     lista = null;
   };
 
-  texto.replace(/\r\n/g, '\n').split('\n').forEach((linea, n) => {
-    const l = linea.trim();
+  repartirColores(texto.replace(/\r\n/g, '\n').split('\n')).forEach((l, n) => {
 
     if (!l) {
       cerrarLista();

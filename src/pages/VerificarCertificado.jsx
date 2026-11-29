@@ -163,7 +163,7 @@ export default function VerificarCertificado() {
               <div className="vc-sello vc-sello--ok">
                 <span className="vc-sello-icono" aria-hidden="true"><ShieldCheck size={30} /></span>
                 <div>
-                  <h2 id="vc-sello-titulo" className="vc-sello-titulo">Certificado verificado{' '}✓</h2>
+                  <h2 id="vc-sello-titulo" className="vc-sello-titulo">Certificado válido</h2>
                   <p className="vc-sello-texto">
                     Este certificado fue emitido por Healthcare Training Experience (HCE) y está
                     registrado en nuestro sistema.

@@ -88,7 +88,7 @@ const Experiences = () => {
             img="/assets/componentes/expparis.webp"
             badge="INSCRIPCIONES ABIERTAS"
             badgeClass="badge-danger"
-            startDate="Inicio: 28 de Octubre, 2026"
+            startDate="Inicio: 8 de noviembre de 2027"
           />
           <ExperienceCard
             delay={0.4}

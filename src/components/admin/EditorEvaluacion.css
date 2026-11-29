@@ -25,6 +25,21 @@
   width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px;
   background: var(--bg-gray); color: var(--text-dark); font: inherit; font-size: 0.9rem;
 }
+.eval-reglas-campo > label:first-child { color: var(--text-muted); font-size: 0.78rem; font-weight: 600; }
+.eval-reglas-campo textarea,
+.eval-reglas-campo select {
+  width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 6px;
+  background: var(--bg-gray); color: var(--text-dark); font: inherit; font-size: 0.9rem;
+}
+.eval-reglas-campo textarea { resize: vertical; line-height: 1.45; }
+.eval-reglas-campo--ancho { max-width: none; flex: 1 1 260px; min-width: 0; }
+.eval-reglas-mensajes { display: flex; flex-wrap: wrap; gap: 12px; }
+.eval-reglas-fecha { display: flex; align-items: center; gap: 6px; }
+.eval-reglas-fecha input { flex: 1; min-width: 0; }
+
+/* Subir y bajar una opción de respuesta. */
+.eval-mover-opcion { display: inline-flex; flex-shrink: 0; gap: 2px; }
+.eval-mover-opcion .icon-action-btn:disabled { opacity: 0.35; cursor: default; }
 .eval-reglas-sufijo { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-weight: 700; }
 .eval-reglas-sufijo input { max-width: 110px; }
 
@@ -74,6 +89,9 @@
   .eval-reglas-panel { padding: 12px; }
   .eval-reglas-grupos { grid-template-columns: minmax(0, 1fr); }
   .eval-reglas-campo { max-width: none; }
+  .eval-reglas-campo--ancho { flex-basis: 100%; }
+  /* En celular la marca verde ya dice cuál es la correcta: más lugar para el texto. */
+  .eval-opcion-fila .eval-correcta-etiqueta { display: none; }
   .eval-segmentos { align-self: stretch; }
   .eval-segmentos label { flex: 1 1 auto; justify-content: center; min-height: 44px; }
   .eval-reglas-pie .btn-crm-action { flex: 1; min-height: 44px; justify-content: center; }
@@ -92,3 +110,25 @@
 .eval-previa-par > span { font-weight: 600; color: var(--text-dark); overflow-wrap: anywhere; }
 .eval-previa-par select { width: 100%; min-width: 0; }
 @media (max-width: 480px) { .eval-previa-par { grid-template-columns: 1fr; } }
+
+/* Copiar desde otra evaluación (CopiarEvaluacion.jsx). */
+.copiar-eval { display: flex; flex-direction: column; gap: 12px; }
+.copiar-eval-buscar {
+  display: flex; align-items: center; gap: 8px; padding: 0 10px; min-height: 42px;
+  border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-gray); color: var(--text-muted);
+}
+.copiar-eval-buscar input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text-dark); font: inherit; font-size: 0.9rem; outline: none; }
+.copiar-eval-buscar:focus-within { outline: 2px solid var(--primary-cyan); outline-offset: 1px; }
+.copiar-eval-lista { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.copiar-eval-lista li {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-main);
+}
+.copiar-eval-texto { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.copiar-eval-texto strong { color: var(--text-dark); font-size: 0.9rem; overflow-wrap: anywhere; }
+.copiar-eval-texto small { color: var(--text-muted); font-size: 0.78rem; overflow-wrap: anywhere; }
+.copiar-eval-lista .btn-crm-action { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; min-height: 36px; }
+@media (max-width: 480px) {
+  .copiar-eval-lista li { flex-wrap: wrap; }
+  .copiar-eval-lista .btn-crm-action { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+}

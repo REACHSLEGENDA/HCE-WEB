@@ -6,7 +6,7 @@ import { correosAvisoAdmin } from './_admins.js';
 export const TIPO_ALUMNI = 'alumni_pass';
 export const PRECIOS_ALUMNI = { presencial: 7000, virtual: 4000 };
 export const GRABACIONES_ALUMNI = 1299;
-export const importeAlumni = (mxn, moneda) => moneda === 'usd' ? Math.ceil(mxn / 17.5) : mxn;
+export const importeAlumni = (mxn, moneda) => moneda === 'usd' ? Math.ceil(mxn / 18) : mxn;
 export const totalAlumni = (modalidad, grabaciones, moneda) =>
   importeAlumni(PRECIOS_ALUMNI[modalidad], moneda) + (grabaciones ? importeAlumni(GRABACIONES_ALUMNI, moneda) : 0);
 

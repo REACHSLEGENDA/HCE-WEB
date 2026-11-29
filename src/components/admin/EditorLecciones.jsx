@@ -101,6 +101,8 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
   const [original, setOriginal] = useState(null);
   const [eligiendoTipo, setEligiendoTipo] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  // Se acaba de guardar y no hay cambios nuevos: el panel sigue abierto y dice "Guardado".
+  const [recienGuardada, setRecienGuardada] = useState(false);
   // Lección de examen o encuesta cuyas preguntas se están editando.
   const [evaluando, setEvaluando] = useState(null);
   // Sesión en vivo cuya asistencia se está viendo.
@@ -181,15 +183,19 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
         (preguntas || []).forEach((p) => preguntasPorLeccion.set(p.leccion_id, (preguntasPorLeccion.get(p.leccion_id) || 0) + 1));
       }
     }
-    setLecciones((data || []).map((l) => ({
+    const lista = (data || []).map((l) => ({
       ...l,
       ...(porId.get(l.id) || {}),
       sesion: sesiones[l.id] || null,
       preguntas: esEvaluacion(l.tipo) && preguntasPorLeccion ? (preguntasPorLeccion.get(l.id) || 0) : null,
-    })));
+    }));
+    setLecciones(lista);
+    // Quien guarda una lección usa la lista recién leída para dejar el panel abierto con lo guardado.
+    return lista;
     } catch (err) {
       setErrorCarga(err.message || 'Intenta de nuevo.');
       notificar(`No se pudieron cargar las lecciones: ${err.message}`, 'error');
+      return null;
     }
   }, [courseId, notificar]);
 
@@ -247,6 +253,7 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
     const datos = formularioDe(leccion);
     setEligiendoTipo(false);
     setCopiando(null);
+    setRecienGuardada(false);
     setOriginal(datos);
     setEditando(datos);
   };
@@ -255,6 +262,7 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
   // tipo), se conserva.
   const nuevaLeccion = (tipo) => {
     const base = leccionVacia(tipo);
+    setRecienGuardada(false);
     setOriginal(base);
     setEditando(editando && !editando.id
       ? { ...base, titulo: editando.titulo, descripcion: editando.descripcion, duracion_min: editando.duracion_min }
@@ -275,6 +283,7 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
     }
     setEditando(null);
     setOriginal(null);
+    setRecienGuardada(false);
   };
 
   const abrirAgregar = () => { setCopiando(null); setEligiendoTipo(true); };
@@ -396,12 +405,25 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
 
       notificar(nueva ? 'Lección agregada.' : 'Lección actualizada.', 'success');
       const tipoGuardado = editando.tipo;
-      setEditando(null);
-      setOriginal(null);
-      await cargar();
-      // Un examen o encuesta recién creado pasa directo a sus preguntas.
-      if (nueva && esEvaluacion(tipoGuardado)) setEvaluando({ id: leccionId, tipo: tipoGuardado, titulo: datos.titulo });
-      await actualizarIndicador((lecciones?.length || 0) + (nueva ? 1 : 0));
+      const lista = await cargar();
+      if (nueva && esEvaluacion(tipoGuardado)) {
+        // Un examen o encuesta recién creado pasa directo a sus preguntas.
+        setEditando(null);
+        setOriginal(null);
+        setRecienGuardada(false);
+        setEvaluando({ id: leccionId, tipo: tipoGuardado, titulo: datos.titulo });
+      } else {
+        // El panel se queda abierto para seguir editando, ya con el id real y lo
+        // que quedó en la base (o, si no se pudo releer, con lo que se mandó).
+        const guardada = lista?.find((l) => l.id === leccionId);
+        const datosPanel = guardada
+          ? formularioDe(guardada)
+          : { ...editando, ...datos, id: leccionId, archivo_path: archivoPath || '', archivoNuevo: null, recienCreada: undefined };
+        setOriginal(datosPanel);
+        setEditando(datosPanel);
+        setRecienGuardada(true);
+      }
+      await actualizarIndicador(lista ? lista.length : (lecciones?.length || 0) + (nueva ? 1 : 0));
     } catch (err) {
       const faltaTipo = err.code === '23514' ? (TIPOS_NUEVOS.includes(editando.tipo) ? FALTA_EVALUACIONES : FALTA_MIGRACION) : null;
       notificar(
@@ -729,10 +751,13 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
             onSubmit={guardar}
             pie={(
               <>
-                <small className="panel-lateral-atajos">Esc cierra · Ctrl+Enter guarda</small>
-                <button type="button" className="btn-crm-action outlined" disabled={guardando} onClick={cerrarEditor}>Cancelar</button>
-                <button type="submit" className="btn-crm-action solid" disabled={guardando}>
-                  {guardando ? <><Loader2 size={14} className="lms-girando" /> Guardando…</> : 'Guardar'}
+                {recienGuardada && !cambiosLeccion
+                  // En el celular la pista se oculta (panel-lateral-atajos) y el botón dice "Guardado".
+                  ? <small className="panel-lateral-atajos lms-estado-guardado" role="status" style={{ color: 'var(--success-color, #15803d)', fontWeight: 600 }}><CheckCircle2 size={13} aria-hidden="true" style={{ verticalAlign: '-2px' }} /> Guardado · Sin cambios</small>
+                  : <small className="panel-lateral-atajos">Esc cierra · Ctrl+Enter guarda</small>}
+                <button type="button" className="btn-crm-action outlined" disabled={guardando} onClick={cerrarEditor}>{cambiosLeccion ? 'Cancelar' : 'Cerrar'}</button>
+                <button type="submit" className="btn-crm-action solid" disabled={guardando || (recienGuardada && !cambiosLeccion)}>
+                  {guardando ? <><Loader2 size={14} className="lms-girando" /> Guardando…</> : recienGuardada && !cambiosLeccion ? <><CheckCircle2 size={14} aria-hidden="true" /> Guardado</> : 'Guardar'}
                 </button>
               </>
             )}

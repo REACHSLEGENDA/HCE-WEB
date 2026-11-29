@@ -35,6 +35,7 @@ export default function VistaAlumnos({ contexto }) {
     newStudentForm,
     paises,
     correosSinConfirmar,
+    ultimoAcceso = {},
     profiles,
     selectedStudent,
     setEnrollCourseId,
@@ -58,7 +59,7 @@ export default function VistaAlumnos({ contexto }) {
 <div className="students-view">
               <div className="section-title-row">
                 <h2>Directorio de Alumnos Registrados</h2>
-                <button className="btn-crm-action outlined" onClick={() => descargarCsv([['Nombre', 'Correo', 'Especialidad', 'País', 'Registro', 'Estado'], ...filteredStudents.map((p) => [p.nombre_completo, p.email, p.especialidad || p.user_metadata?.especialidad, p.pais || p.user_metadata?.pais, formatDate(p.created_at), p.activo === false ? (p.aprobado === false ? 'Rechazado' : 'Bloqueado') : p.aprobado === false ? 'Por activar' : 'Activo'])], 'Alumnos_filtrados.csv')} disabled={!filteredStudents.length}><Download size={16} /> Exportar CSV</button>
+                <button className="btn-crm-action outlined" onClick={() => descargarCsv([['Nombre', 'Correo', 'Especialidad', 'País', 'Registro', 'Último acceso', 'Estado'], ...filteredStudents.map((p) => [p.nombre_completo, p.email, p.especialidad || p.user_metadata?.especialidad, p.pais || p.user_metadata?.pais, formatDate(p.created_at), ultimoAcceso[p.id] ? formatDate(ultimoAcceso[p.id]) : 'Nunca', p.activo === false ? (p.aprobado === false ? 'Rechazado' : 'Bloqueado') : p.aprobado === false ? 'Por activar' : 'Activo'])], 'Alumnos_filtrados.csv')} disabled={!filteredStudents.length}><Download size={16} /> Exportar CSV</button>
                 <button className="btn-crm-action solid" onClick={() => setShowAddStudentModal(true)}>
                   <Plus size={16} />
                   <span>Agregar Alumno</span>
@@ -209,15 +210,16 @@ export default function VistaAlumnos({ contexto }) {
                       <th>Ubicación</th>
                       <th>Especialidad</th>
                       <th>Registro</th>
+                      <th>Último acceso</th>
                       <th>Estado</th>
                       <th>Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loadingProfiles ? (
-                      <tr><td colSpan="7" style={{ textAlign: 'center', padding: '30px' }}>Cargando directorio de alumnos...</td></tr>
+                      <tr><td colSpan="8" style={{ textAlign: 'center', padding: '30px' }}>Cargando directorio de alumnos...</td></tr>
                     ) : filteredStudents.length === 0 ? (
-                      <tr><td colSpan="7" style={{ textAlign: 'center', padding: '30px' }}>No se encontraron alumnos con los criterios de búsqueda.</td></tr>
+                      <tr><td colSpan="8" style={{ textAlign: 'center', padding: '30px' }}>No se encontraron alumnos con los criterios de búsqueda.</td></tr>
                     ) : filteredStudents.map(student => (
                       <tr key={student.id}>
                         <td>
@@ -244,6 +246,7 @@ export default function VistaAlumnos({ contexto }) {
                         </td>
                         <td>{student.especialidad || student.user_metadata?.especialidad || 'No registrado'}</td>
                         <td>{formatDate(student.created_at)}</td>
+                        <td>{ultimoAcceso[student.id] ? formatDate(ultimoAcceso[student.id]) : (correosSinConfirmar ? 'Nunca' : '…')}</td>
                         <td>
                           <span className={`status-pill ${student.activo === false ? 'inactivo' : student.aprobado === false ? 'pendiente' : 'disponible'}`}>
                             {student.activo === false ? (student.aprobado === false ? 'Rechazado' : 'Bloqueado') : student.aprobado === false ? 'Por activar' : 'Activo'}

@@ -4,7 +4,8 @@
 //
 // Se guardan en leccion_contenido.repaso (supabase/leccion-repaso-fuentes.sql) como
 // [{ pregunta, opciones: [...], correcta: índice, explicacion }].
-import { CheckCircle2, Circle, HelpCircle, Plus, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle2, Circle, HelpCircle, Plus, Trash2, X } from 'lucide-react';
+import { moverOpcionRepaso } from '../../lib/evaluacionesLogica';
 import './EditorRepaso.css';
 
 const MAX_OPCIONES = 6;
@@ -24,6 +25,16 @@ export default function EditorRepaso({ value, onChange }) {
     // La correcta se recorre si se quita una opción de antes.
     const correcta = k === p.correcta ? 0 : k < p.correcta ? p.correcta - 1 : p.correcta;
     cambiar(i, { opciones: p.opciones.filter((_, m) => m !== k), correcta });
+  };
+  // Subir o bajar una opción: la correcta se mueve con ella. El foco sigue a
+  // la opción movida (si llegó a un extremo, al otro botón).
+  const moverOpcion = (i, k, hacia) => {
+    onChange(preguntas.map((p, j) => (j === i ? moverOpcionRepaso(p, k, hacia) : p)));
+    const dir = hacia < k ? 'subir' : 'bajar';
+    requestAnimationFrame(() => {
+      const boton = document.getElementById(`erp-${i}-${hacia}-${dir}`);
+      (boton && !boton.disabled ? boton : document.getElementById(`erp-${i}-${hacia}-${dir === 'subir' ? 'bajar' : 'subir'}`))?.focus();
+    });
   };
 
   return (
@@ -75,6 +86,14 @@ export default function EditorRepaso({ value, onChange }) {
                     placeholder={`Opción ${k + 1}`}
                     aria-label={`Opción ${k + 1} de la pregunta ${i + 1}`}
                   />
+                  <span className="erp-mover">
+                    <button type="button" id={`erp-${i}-${k}-subir`} className="erp-quitar" disabled={k === 0} onClick={() => moverOpcion(i, k, k - 1)} aria-label={`Subir la opción ${k + 1} de la pregunta ${i + 1}`} title="Subir opción">
+                      <ArrowUp size={15} aria-hidden="true" />
+                    </button>
+                    <button type="button" id={`erp-${i}-${k}-bajar`} className="erp-quitar" disabled={k === p.opciones.length - 1} onClick={() => moverOpcion(i, k, k + 1)} aria-label={`Bajar la opción ${k + 1} de la pregunta ${i + 1}`} title="Bajar opción">
+                      <ArrowDown size={15} aria-hidden="true" />
+                    </button>
+                  </span>
                   {p.opciones.length > 2 && (
                     <button type="button" className="erp-quitar" onClick={() => quitarOpcion(i, k)} aria-label={`Quitar la opción ${k + 1}`} title="Quitar opción">
                       <X size={15} aria-hidden="true" />

@@ -959,3 +959,41 @@ sin créditos, Codex sigue esta lista. Casi todo el texto clínico vive en src/d
   AUTOMATICAS 'blackfriday26' en _promos.js hasta 2 dic 2026 23:59 (10% MXN/USD + meses sin intereses en pesos;
   porcentajePromo, habilitaMeses con la automática); NURSING.blackFriday + blackFridayNursing()/precioNursing(ahora)
   en src/data/nursing.js; PromoPopup.jsx (póster public/promos/black-friday-nursing.webp) en Home y Nursing.
+
+## 25. (otro Claude, "Claude B") Pedidos de Jen del 29 nov — SIN subir
+Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
+- 1: "Campus Virtual" -> "Portal HCE": sin enlaces a campus.healthcareexp.com (Navbar, Hero, Campus.jsx). La sección
+  del Home (Campus.jsx) habla del Portal HCE con capturas nuevas (public/assets/componentes/portal-login.webp y
+  portal-aula-celular.webp). Alumni Pass: "Portal HCE". Los comentarios del código que citan TalentLMS se dejaron.
+- 34: París "Inicio: 8 de noviembre de 2027" (Experiences.jsx y Dashboard.jsx); título "Programas especializados".
+  Las imágenes de Nursing/París existen y se sirven bien (200): falta una captura de Jen para ver por qué salen rotas.
+- 35: USD_RATE 17.5 -> 18 en checkouts, _inscripciones, _alumni-pass, inscritos.js, páginas de inscripción,
+  AlumniPass y textos de VistaCursos. scripts/verificar-alumni.mjs ajustado (USD 462 / 389).
+- 36: catálogo "Cursos Virtuales". La liga de Nursing del portal a /inscripciones-ecmo-nursing: falta decidir.
+- 41: correo de carrito con enlace y botón de WhatsApp (wa.me/525659271906); plantillaHce acepta `despues`.
+- 8 y 16: supabase/comunicacion-notificaciones.sql (apaga la plantilla vieja de registro a admins y los correos
+  al alumno que no son importantes; la campana del portal sigue).
+- 11, 12, 13, 14, 30: mensajes. netlify/functions/_mensajes.js (entregarMensaje), _formatoCorreo.js,
+  _brevo.enviarCorreoLote (messageVersions, tandas de 1,000). Mensajes del equipo salen como "Academia HCE",
+  con copia completa por correo desde academia@healthcareexp.com; editor con formato (EditorTextoFormato) y
+  lectura con TextoLeccion (src/lib/mensajeFormato.js: cada línea es párrafo). Programar envío
+  (mensajes_programados, supabase/comunicacion-recordatorios.sql; lo manda notificaciones-programadas) y
+  pestaña "Programados". Comunicados por grupo (grupo_id, supabase/comunicacion-mensajes-y-comunicados.sql).
+- 7: pre-inscripción por correo (supabase/admin-preinscripciones.sql; curso-inscripcion guarda, portal-register
+  aplica al registrarse; InscritosCurso avisa "quedaron pre-inscritos").
+- 10: supabase/admin-perfiles-faltantes.sql (crea perfiles que faltan y llena nombres vacíos).
+- 22: Alumnos con "Último acceso" (cuenta-admin correos-sin-confirmar devuelve ultimoAcceso); Especialidad solo
+  letras y espacios en el registro.
+- 27, 31, 32: Admin -> Cursos con filtro Cursos/Webinars (por nombre de categoría o título), botón "Ver catálogo
+  como alumno" y campo "Dirigido a" (supabase/admin-curso-dirigido-a.sql; se ve en la tarjeta del catálogo).
+- Arreglo del examen (pedido 45, del otro Claude) preparado en el índice de git SOLO con evaluacion-enviar.js,
+  EvaluacionLeccion.jsx y tests/pregunta-agregada.test.js (versión mínima sobre lo publicado); falta el "sube".
+- tests/editor-lecciones-guardar.test.jsx: la prueba buscaba "Lectura" y "Cerrar" y ahora hay dos de cada uno.
+- Falta: 9 (métricas tipo TalentLMS) y 4 (CSS del editor de cursos en celular).
+- 29 nov (tarde): Christian corrió TODOS los SQL de la sección 25 y los del otro Claude
+  (certificados-requisitos.sql, evaluaciones-extras.sql). admin-perfiles-faltantes.sql dio 0/0/0: "Alumno sin
+  perfil" no viene de la base. MetricasCursos ahora pide al servidor (cuenta-admin 'cuentas-por-id', service role)
+  las cuentas que no vengan en la lista del panel; si ya no existen dice "Cuenta eliminada".
+- 9: Métricas con filtro de grupo muestra solo los cursos del grupo (grupo_cursos), no todos los de sus alumnos.
+- Trabajo del otro Claude (subagentes cortados por créditos): revisado por evidencia en código y pruebas; todo
+  pasa npm run verificar (269 pruebas). Falta revisarlo en el navegador con sesión de admin.
