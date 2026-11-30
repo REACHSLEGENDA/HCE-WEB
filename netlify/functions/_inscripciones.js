@@ -66,6 +66,14 @@ export async function inscribir(db, { userId, courseId, origen, stripeSessionId 
 
   if (error) throw new Error(error.message);
 
+  // Si había pedido entrar ("solicitud de inscripción"), ya no queda pendiente:
+  // se da por aprobada al inscribirlo por cualquier vía (lista, grupo, pago…).
+  // Sin la tabla (migración pendiente) no pasa nada.
+  await db.from('solicitudes_inscripcion')
+    .update({ estado: 'aprobada', resuelta_en: new Date().toISOString() })
+    .eq('user_id', userId).eq('course_id', courseId).eq('estado', 'pendiente')
+    .then(() => {}, () => {});
+
   // Aviso "inscrito a un curso", solo la primera vez. Al activar una cuenta
   // no se manda: el correo de cuenta activada ya lista sus cursos.
   if (!previa && avisar) {

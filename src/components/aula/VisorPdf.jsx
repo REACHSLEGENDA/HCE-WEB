@@ -1,13 +1,14 @@
 // Visor de PDF del aula (lecciones tipo PDF y archivos de la biblioteca).
 //
 // En computadora el PDF se ve dentro del aula, ajustado al ancho. En el
-// celular los navegadores no dibujan bien un PDF dentro de la página (Android
-// lo deja en gris, iPhone muestra solo una parte), así que se ofrece abrirlo a
-// pantalla completa con el visor del teléfono, que sí lo ajusta al ancho, o
-// verlo aquí de todos modos. "Descargar PDF" siempre está a la vista.
+// celular los navegadores no dibujan un PDF dentro de la página, así que se
+// dibuja página por página con PDF.js (PdfEnPagina), ajustado al ancho y con
+// zoom: se lee ahí mismo, sin abrir otra pantalla. "Descargar PDF" siempre está
+// a la vista.
 import { useEffect, useState } from 'react';
-import { Download, ExternalLink, Eye, FileText } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import { conAjusteAncho } from '../../lib/visorAula';
+import PdfEnPagina from './PdfEnPagina';
 import './aula.css';
 
 const CELULAR = '(max-width: 768px) and (pointer: coarse)';
@@ -17,7 +18,6 @@ const esCelular = () => {
 
 export default function VisorPdf({ url, titulo, obtenerDescarga, children }) {
   const [celular, setCelular] = useState(esCelular);
-  const [verAqui, setVerAqui] = useState(false);
   const [descarga, setDescarga] = useState('');
 
   useEffect(() => {
@@ -42,7 +42,6 @@ export default function VisorPdf({ url, titulo, obtenerDescarga, children }) {
   }, [url]);
 
   if (!url) return null;
-  const mostrarAqui = !celular || verAqui;
 
   return (
     <div className="visor-pdf">
@@ -51,26 +50,14 @@ export default function VisorPdf({ url, titulo, obtenerDescarga, children }) {
           <Download size={16} aria-hidden="true" /> Descargar PDF
         </a>
         <a className="visor-pdf-btn" href={url} target="_blank" rel="noopener noreferrer">
-          <ExternalLink size={16} aria-hidden="true" /> {celular ? 'Abrir a pantalla completa' : 'Abrir en otra pestaña'}
+          <ExternalLink size={16} aria-hidden="true" /> {celular ? 'Pantalla completa' : 'Abrir en otra pestaña'}
         </a>
         {children}
       </div>
 
-      {mostrarAqui ? (
-        <iframe src={conAjusteAncho(url)} title={titulo} className="leccion-pdf visor-pdf-marco" />
-      ) : (
-        <div className="visor-pdf-celular">
-          <FileText size={40} aria-hidden="true" />
-          <strong>{titulo}</strong>
-          <p>En el celular el documento se lee mejor a pantalla completa: se ajusta al ancho y puedes hacer zoom.</p>
-          <a className="visor-pdf-btn visor-pdf-btn--principal" href={url} target="_blank" rel="noopener noreferrer">
-            <ExternalLink size={16} aria-hidden="true" /> Leer el PDF
-          </a>
-          <button type="button" className="visor-pdf-enlace" onClick={() => setVerAqui(true)}>
-            <Eye size={15} aria-hidden="true" /> Verlo aquí de todos modos
-          </button>
-        </div>
-      )}
+      {celular
+        ? <PdfEnPagina url={url} titulo={titulo} />
+        : <iframe src={conAjusteAncho(url)} title={titulo} className="leccion-pdf visor-pdf-marco" />}
     </div>
   );
 }

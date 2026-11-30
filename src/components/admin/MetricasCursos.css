@@ -685,3 +685,16 @@
 .m-intento-respuesta.mal svg { color: #dc2626; flex: none; margin-top: 2px; }
 .m-intento-respuesta em { color: var(--text-muted); }
 @media (max-width: 480px) { .m-intento-nota { margin-left: 0; } }
+
+/* Todas las actividades (Análisis de exámenes y encuestas). */
+.m-actividades { display: grid; gap: 8px; margin-bottom: 18px; }
+.m-actividades h4 { margin: 0; font-size: 1rem; color: var(--text-dark); }
+.m-actividades-tabla { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+.m-actividades-tabla table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .88rem; }
+.m-actividades-tabla th, .m-actividades-tabla td { padding: 9px 12px; border-bottom: 1px solid var(--border-color); text-align: left; color: var(--text-dark); }
+.m-actividades-tabla thead th { background: var(--bg-gray); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted); }
+.m-actividades-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.m-actividades-tabla tbody tr:last-child > * { border-bottom: 0; }
+.m-actividades-tabla tr.elegida > * { background: rgba(0, 188, 212, .08); }
+.m-actividad-ir { padding: 0; border: 0; background: none; color: var(--primary-cyan); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.m-actividad-ir:hover { text-decoration: underline; }

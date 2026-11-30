@@ -270,7 +270,17 @@ export async function cargarSolicitudesPendientes() {
     if (esTablaFaltante(error)) return [];
     throw error;
   }
-  return data || [];
+  // Las de alumnos que ya quedaron inscritos por otra vía no se muestran
+  // (el servidor ya las marca como aprobadas al inscribir; esto cubre las viejas).
+  const pendientes = data || [];
+  if (!pendientes.length) return pendientes;
+  const { data: inscritas, error: errInscritas } = await supabase
+    .from('inscripciones')
+    .select('user_id, course_id')
+    .in('user_id', [...new Set(pendientes.map((s) => s.user_id))]);
+  if (errInscritas) return pendientes;
+  const ya = new Set((inscritas || []).map((i) => `${i.user_id}:${Number(i.course_id)}`));
+  return pendientes.filter((s) => !ya.has(`${s.user_id}:${Number(s.course_id)}`));
 }
 
 /** Fecha en que vence el acceso de una inscripción, o null si no vence. */

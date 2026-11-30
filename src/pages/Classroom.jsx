@@ -659,7 +659,8 @@ const Classroom = () => {
     const accion = accionAlAvanzar({ hecha: leccionHecha, marcable: marcableActual, siguienteBloqueada, seAbreAlMarcar });
     if (accion === 'ir') irALeccion(siguienteLeccion.id);
     else if (accion === 'bloqueada') showToast(avisoSiguienteBloqueada, 'info');
-    else setAvisoMarcar({ soloMarcar: accion === 'marcar', destinoId: siguienteLeccion.id });
+    // Para avanzar hay que marcarla (30 nov): ya no se ofrece "Seguir sin marcar".
+    else setAvisoMarcar({ soloMarcar: true, destinoId: siguienteLeccion.id });
   };
   useEffect(() => { avanzarRef.current = avanzar; });
   const marcarYSeguir = () => {
@@ -1873,6 +1874,18 @@ const Classroom = () => {
         </div>
         <div className="temario-barra" aria-hidden="true"><span style={{ width: `${avanceCurso}%` }} /></div>
         <p className="temario-resumen">{leccionesHechas} de {navegables.length} lecciones completadas</p>
+        {/* Guardar todo el curso sin conexión: junto al temario (30 nov). */}
+        <div className="temario-sin-conexion">
+          <GuardarCursoSinConexion
+            cursoId={course.id}
+            curso={course.title}
+            lecciones={lecciones}
+            guardadas={guardadasSinConexion}
+            obtenerUrl={(l) => enlaceTemporal('curso-materiales', l.contenido?.archivo_path)}
+            notificar={showToast}
+            onCambio={refrescarSinConexion}
+          />
+        </div>
 
         <ol className="temario-lista">
           {grupos.map((g, i) => {
@@ -2163,17 +2176,7 @@ const Classroom = () => {
       {/* Main Content Area */}
       <main className={`classroom-container${modoEnfoque && conNavegacion ? ' aula-enfoque' : ''}`}>
         {/* Nombre e información del curso arriba, sobre el contenido. */}
-        <InfoCursoAula curso={course}>
-          <GuardarCursoSinConexion
-            cursoId={course.id}
-            curso={course.title}
-            lecciones={lecciones}
-            guardadas={guardadasSinConexion}
-            obtenerUrl={(l) => enlaceTemporal('curso-materiales', l.contenido?.archivo_path)}
-            notificar={showToast}
-            onCambio={refrescarSinConexion}
-          />
-        </InfoCursoAula>
+        <InfoCursoAula curso={course} />
         {/* Sin temario ni cursos relacionados, la lección ocupa todo el ancho. */}
         <div className={`classroom-grid${lecciones.length <= 1 && !recommendedCourses.length ? ' classroom-grid--sola' : ''}`}>
           
@@ -2183,18 +2186,8 @@ const Classroom = () => {
             {!showExam ? (
               // La lección actual: video, PDF, lectura o tarea
               <div className="classroom-video-card">
-                {/* Anterior / Siguiente arriba, compacto y con el título de la siguiente. */}
-                {conNavegacion && leccionActual && (
-                  <NavegacionLecciones
-                    variante="arriba"
-                    anterior={anteriorLeccion}
-                    siguiente={siguienteLeccion}
-                    siguienteBloqueada={siguienteBloqueada}
-                    avisoBloqueada={avisoSiguienteBloqueada}
-                    onAnterior={() => anteriorLeccion && irALeccion(anteriorLeccion.id)}
-                    onSiguiente={avanzar}
-                  />
-                )}
+                {/* Anterior / Siguiente solo al final (30 nov, Dra. Trejo): para
+                    llegar al botón hay que recorrer la lección completa. */}
                 {lecciones.length > 1 && leccionActual && (
                   <div className="leccion-cabecera">
                     <span className="leccion-numero">

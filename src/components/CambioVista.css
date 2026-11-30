@@ -58,10 +58,18 @@
   .cambio-vista-boton { padding: 8px; }
   .cambio-vista-boton span { display: none; }
   .cambio-vista-franja {
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    /* Encima de la barra de navegación de abajo (NavegacionMovil, z-index
+       1005, ~70 px): antes la tapaba y el admin no podía volver a su vista. */
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    z-index: 1006;
     gap: 6px 10px;
     padding: 8px 12px;
     border-radius: 16px;
     font-size: 0.8rem;
   }
+}
+
+/* La barra de navegación de abajo aparece hasta 768 px: la franja va encima. */
+@media (min-width: 601px) and (max-width: 768px) {
+  .cambio-vista-franja { bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 1006; }
 }

@@ -144,6 +144,13 @@ export default function AnalisisEvaluaciones({ tituloCurso, lecciones, intentos,
     () => resumenEvaluacion({ intentosTodos: deLeccion, analizados, inscritos, esExamen }),
     [deLeccion, analizados, inscritos, esExamen]
   );
+  // Todas las actividades de un vistazo: cuántos la completaron, cuántos faltan,
+  // cuántos no aprobaron y cuántos aprobaron (para mandar una foto del avance).
+  const actividades = useMemo(() => evaluaciones.map((l) => {
+    const todos = intentos.filter((i) => i.leccion_id === l.id && !restablecidos.has(`${l.id}:${i.user_id}`));
+    const r = resumenEvaluacion({ intentosTodos: todos, analizados: intentosAnalizados(todos, 'ultimo'), inscritos, esExamen: l.tipo === 'examen' });
+    return { leccion: l, ...r };
+  }), [evaluaciones, intentos, restablecidos, inscritos]);
 
   if (!evaluaciones.length) {
     return <p className="m-sin-datos">Este curso no tiene exámenes ni encuestas de lección.</p>;
@@ -162,6 +169,43 @@ export default function AnalisisEvaluaciones({ tituloCurso, lecciones, intentos,
 
   return (
     <div className="m-analisis">
+      <div className="m-actividades">
+        <h4>Todas las actividades</h4>
+        <div className="m-actividades-tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Actividad</th>
+                <th scope="col">Formato</th>
+                <th scope="col" className="num">Completado</th>
+                <th scope="col" className="num">No presentado</th>
+                <th scope="col" className="num">No aprobado</th>
+                <th scope="col" className="num">Aprobado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {actividades.map((a) => {
+                const examen = a.leccion.tipo === 'examen';
+                return (
+                  <tr key={a.leccion.id} className={a.leccion.id === leccion.id ? 'elegida' : ''}>
+                    <th scope="row">
+                      <button type="button" className="m-actividad-ir" onClick={() => { setElegidaId(a.leccion.id); setPreguntas(null); setAbiertas({}); }}>
+                        {a.leccion.titulo}
+                      </button>
+                    </th>
+                    <td>{examen ? 'Examen' : 'Encuesta'}</td>
+                    <td className="num">{a.presentaron}</td>
+                    <td className="num">{a.noPresentaron}</td>
+                    <td className="num">{examen ? a.noAprobados : '—'}</td>
+                    <td className="num">{examen ? a.aprobaron : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div className="m-tabla-acciones m-analisis-barra">
         <select className="m-select" value={leccion.id} onChange={(e) => { setElegidaId(Number(e.target.value)); setPreguntas(null); setAbiertas({}); }} aria-label="Evaluación">
           {evaluaciones.map((l) => <option key={l.id} value={l.id}>{l.tipo === 'examen' ? 'Examen' : 'Encuesta'} · {l.titulo}</option>)}
@@ -176,10 +220,10 @@ export default function AnalisisEvaluaciones({ tituloCurso, lecciones, intentos,
       </div>
 
       <dl className="m-analisis-resumen">
-        <div><dt>{esExamen ? 'Aprobaron' : 'Respondieron'}</dt><dd>{esExamen ? resumen.aprobaron : resumen.presentaron}</dd></div>
-        {esExamen && <div><dt>No aprobados</dt><dd>{resumen.noAprobados}</dd></div>}
-        <div><dt>No presentado</dt><dd>{resumen.noPresentaron}</dd></div>
+        <div><dt>{esExamen ? 'Lo presentaron' : 'Lo contestaron'}</dt><dd>{resumen.presentaron}</dd></div>
+        <div><dt>Faltan por {esExamen ? 'presentarlo' : 'contestarla'}</dt><dd>{resumen.noPresentaron}</dd></div>
         <div><dt>Tasa de finalización</dt><dd>{pct(resumen.tasaFinalizacion)}</dd></div>
+        {esExamen && <div><dt>No aprobaron</dt><dd>{resumen.noAprobados}</dd></div>}
         {esExamen && <div><dt>Puntuación media</dt><dd>{pct(resumen.promedio)}</dd></div>}
         <div><dt>Tiempo promedio</dt><dd>{tiempo(resumen.tiempoPromedioSeg)}</dd></div>
       </dl>

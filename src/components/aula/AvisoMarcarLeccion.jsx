@@ -28,8 +28,9 @@ export default function AvisoMarcarLeccion({ soloMarcar = false, onMarcar, onSeg
         <CheckCircle size={30} className="aviso-marcar-icono" aria-hidden="true" />
         <h2 id="aviso-marcar-titulo">¿Ya terminaste esta lección?</h2>
         <p id="aviso-marcar-texto">
-          Márcala como completada para que cuente en tu avance.
-          {soloMarcar && ' Este curso va en orden: la siguiente lección se abre al marcar esta.'}
+          {soloMarcar
+            ? 'Para pasar a la siguiente lección, márcala como completada. Así cuenta en tu avance.'
+            : 'Márcala como completada para que cuente en tu avance.'}
         </p>
         <div className="aviso-marcar-acciones">
           <button ref={principalRef} type="button" className="aviso-marcar-btn aviso-marcar-btn--principal" onClick={onMarcar}>

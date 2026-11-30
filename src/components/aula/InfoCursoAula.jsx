@@ -17,10 +17,12 @@ export default function InfoCursoAula({ curso, children }) {
     curso?.requisitos && { clave: 'requisitos', etiqueta: 'Requisitos', valor: curso.requisitos, Icono: ListChecks },
   ].filter(Boolean);
   const conInfo = !!descripcion || datos.length > 0;
+  const portada = curso?.image || curso?.image_url || '';
 
   return (
     <section className={`aula-info-curso${abierta ? ' abierta' : ''}`} aria-labelledby="aula-info-titulo">
       <div className="aula-info-cabeza">
+        {portada && <img className="aula-info-portada" src={portada} alt="" loading="lazy" />}
         <div className="aula-info-nombre">
           <span className="aula-info-etiqueta">Curso</span>
           <h1 id="aula-info-titulo">{curso?.title}</h1>

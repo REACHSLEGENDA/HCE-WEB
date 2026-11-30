@@ -997,3 +997,14 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - 9: Métricas con filtro de grupo muestra solo los cursos del grupo (grupo_cursos), no todos los de sus alumnos.
 - Trabajo del otro Claude (subagentes cortados por créditos): revisado por evidencia en código y pruebas; todo
   pasa npm run verificar (269 pruebas). Falta revisarlo en el navegador con sesión de admin.
+
+## 26. 30 nov 2026 — Claude, SUBIDO
+- Solicitudes de inscripción: inscribir() (_inscripciones.js) marca como aprobada la solicitud pendiente del
+  mismo alumno y curso; cargarSolicitudesPendientes() oculta las de alumnos ya inscritos;
+  supabase/solicitudes-ya-inscritos.sql limpia las viejas.
+- Análisis de exámenes: tabla "Todas las actividades" (Completado, No presentado, No aprobado, Aprobado) y
+  resumen en el orden de Jen (presentaron, faltan, tasa, no aprobaron, puntuación media).
+- Aula: navegación "Siguiente" solo abajo; para avanzar hay que marcar la lección (sin "Seguir sin marcar").
+  Portada del curso en InfoCursoAula; "Guardar todo el curso" pasó al temario.
+- PDF en celular dibujado con PDF.js (pdfjs-dist 4.10.38, PdfEnPagina.jsx, carga diferida, zoom).
+- CambioVista: la franja "Volver a vista de admin" queda encima de la barra de navegación móvil (antes la tapaba).

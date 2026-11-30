@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 
 describe('Aula: encabezado, navegación y avance', () => {
-  it('muestra el curso arriba y la navegación arriba y abajo', async () => {
+  it('muestra el curso arriba y la navegación solo abajo', async () => {
     const { container } = await montarAula();
     const franja = container.querySelector('.aula-info-curso');
     expect(franja, 'falta la franja del curso').toBeTruthy();
@@ -69,26 +69,24 @@ describe('Aula: encabezado, navegación y avance', () => {
     expect(container.querySelector('.classroom-info-sidebar h1')).toBeNull();
 
     expect(tituloLeccion(container)).toBe('Lectura de apoyo');
-    const arriba = container.querySelector('.aula-nav-lecciones--arriba');
-    expect(arriba?.textContent).toContain('Tarea final');
+    expect(container.querySelector('.aula-nav-lecciones--arriba')).toBeNull();
     expect(navAbajo(container)?.textContent).toContain('Siguiente lección');
   });
 
-  it('avisa al pasar sin marcar: "Seguir sin marcar" y "Marcar y seguir"', async () => {
+  it('no deja avanzar sin marcar: "Todavía no" se queda y "Marcar y seguir" avanza', async () => {
     const r = await montarAula();
     const { container } = r;
     await clic(navAbajo(container).querySelector('.aula-nav-btn--siguiente'));
     const dialogo = r.getByRole('dialog', { name: /Ya terminaste esta lección/ });
-    expect(dialogo.textContent).toContain('Márcala como completada para que cuente en tu avance');
-    await clic(within(dialogo).getByRole('button', { name: 'Seguir sin marcar' }));
+    expect(dialogo.textContent).toContain('Para pasar a la siguiente lección, márcala como completada');
+    expect(within(dialogo).queryByRole('button', { name: 'Seguir sin marcar' })).toBeNull();
+    await clic(within(dialogo).getByRole('button', { name: 'Todavía no' }));
     expect(r.queryByRole('dialog')).toBeNull();
-    expect(tituloLeccion(container)).toBe('Tarea final');
-
-    // Regresa y ahora la marca al seguir: se guarda el avance de la lectura.
-    await clic(navAbajo(container).querySelector('.aula-nav-btn--anterior'));
     expect(tituloLeccion(container)).toBe('Lectura de apoyo');
+
+    // Ahora la marca al seguir: se guarda el avance de la lectura.
     simulado.peticiones = [];
-    await clic(container.querySelector('.aula-nav-lecciones--arriba .aula-nav-btn--siguiente'));
+    await clic(navAbajo(container).querySelector('.aula-nav-btn--siguiente'));
     await clic(within(r.getByRole('dialog')).getByRole('button', { name: /Marcar y seguir/ }));
     expect(tituloLeccion(container)).toBe('Tarea final');
     expect(simulado.peticiones.some((p) => p.metodo === 'POST' && p.url.startsWith('/rest/v1/leccion_progreso'))).toBe(true);
