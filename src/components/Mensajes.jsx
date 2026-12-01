@@ -68,7 +68,7 @@ function Redactar({ userId, esAdmin, perfiles, grupos, cursos, respondeA, notifi
       if (r.programado) {
         notificar(`Mensaje programado para el ${programarPara.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' })}.`, 'success');
       } else {
-        notificar(r.destinatarios > 1 ? `Mensaje enviado a ${r.destinatarios} personas (también por correo).` : 'Mensaje enviado.', 'success');
+        notificar(textoEnviado(r), r.errorCorreo ? 'warning' : 'success');
       }
       onEnviado?.();
     } catch (err) {
@@ -159,6 +159,15 @@ function Redactar({ userId, esAdmin, perfiles, grupos, cursos, respondeA, notifi
       </div>
     </form>
   );
+}
+
+// Aviso al enviar: a cuántos y si salió la copia por correo (1 dic: antes no se
+// sabía si el correo había salido).
+function textoEnviado(r) {
+  const base = r.destinatarios > 1 ? `Mensaje enviado a ${r.destinatarios} personas` : 'Mensaje enviado';
+  if (r.errorCorreo) return `${base} en el portal, pero la copia por correo no salió: ${r.errorCorreo}.`;
+  if (r.porCorreo > 0) return `${base} y copia por correo a ${r.porCorreo === 1 ? 'su correo' : `${r.porCorreo} correos`}.`;
+  return `${base}.`;
 }
 
 export default function Mensajes({ userId, esAdmin = false, perfiles = [], grupos = [], cursos = [], notificar, onLeidos }) {

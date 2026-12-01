@@ -89,7 +89,7 @@ const FAQ_NURSING = [
         ¡Es muy sencillo! Asegura tu lugar en la 3.ª edición (inicio: 22 de febrero de 2027){' '}
         <Link to="/inscripciones-ecmo-nursing" style={{ color: '#0047ff', fontWeight: 700 }}>dando clic aquí →</Link>
         <br /><br />
-        <em>📩 ¿Tienes otra duda? Escríbenos a <strong>info@healthcareexp.com</strong> o utiliza el botón de WhatsApp. ¡Nuestro equipo de admisiones te atenderá de inmediato!</em>
+        <em>📩 ¿Tienes otra duda? Escríbenos a <strong>academia@healthcareexp.com</strong> o utiliza el botón de WhatsApp. ¡Nuestro equipo de admisiones te atenderá de inmediato!</em>
       </>
     ),
   },
@@ -174,7 +174,7 @@ const FAQ_PARIS = [
           : <>Puedes asegurar tu cupo de inmediato directamente en nuestro formulario de inscripción.{' '}
             <Link to="/inscripciones-step1" style={{ color: '#0047ff', fontWeight: 700 }}>Da clic aquí →</Link></>}
         <br /><br />
-        <em>📩 ¿Tienes otra duda? Escríbenos a <strong>info@healthcareexp.com</strong> o utiliza el botón de WhatsApp. ¡Nuestro equipo de admisiones te atenderá de inmediato!</em>
+        <em>📩 ¿Tienes otra duda? Escríbenos a <strong>academia@healthcareexp.com</strong> o utiliza el botón de WhatsApp. ¡Nuestro equipo de admisiones te atenderá de inmediato!</em>
       </>
     ),
   },

@@ -223,7 +223,7 @@ export default function VerificarCertificado() {
                 <li>Si escaneaste el código QR y aun así ves este mensaje, el documento podría no ser auténtico.</li>
                 <li>
                   ¿Crees que es un error? Escríbenos a{' '}
-                  <a href="mailto:info@healthcareexp.com">info@healthcareexp.com</a> con el folio y te ayudamos.
+                  <a href="mailto:academia@healthcareexp.com">academia@healthcareexp.com</a> con el folio y te ayudamos.
                 </li>
               </ul>
             </section>
@@ -288,7 +288,7 @@ export default function VerificarCertificado() {
               </li>
             </ul>
             <p className="vc-como-pie">
-              ¿Dudas? Escríbenos a <a href="mailto:info@healthcareexp.com">info@healthcareexp.com</a> o vuelve al{' '}
+              ¿Dudas? Escríbenos a <a href="mailto:academia@healthcareexp.com">academia@healthcareexp.com</a> o vuelve al{' '}
               <Link to="/">inicio</Link>.
             </p>
           </section>

@@ -69,7 +69,7 @@ const Footer = () => {
                 </div>
                 <div className="f-contact-info">
                   <span>Email</span>
-                  <a href="mailto:info@healthcareexp.com" style={{ fontSize: '0.85rem' }}>info@healthcareexp.com</a>
+                  <a href="mailto:academia@healthcareexp.com" style={{ fontSize: '0.85rem' }}>academia@healthcareexp.com</a>
                 </div>
               </div>
             </div>

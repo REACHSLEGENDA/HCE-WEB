@@ -1038,3 +1038,14 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   de public/tutoriales (primer acceso + instalar como app, y dejar testimonio). En el celular usa la versión
   vertical. Para agregar otro: subir el MP4 y su portada a public/tutoriales y sumarlo a TUTORIALES.
   Entrada del asistente f-ver-tutoriales.
+
+## 31. 1 dic 2026 — Claude, SUBIDO
+- "Cambiar de cuenta" (menú lateral del alumno y del admin, y "Más" en el celular): CambiarCuenta.jsx +
+  src/lib/cuentasGuardadas.js. Guarda en localStorage (hce-cuentas-guardadas, máx. 5) las sesiones de las
+  cuentas que la persona agrega con su contraseña (cliente Supabase aparte, sin tocar la sesión actual). Al
+  cambiar: guarda la sesión vigente con sus tokens nuevos, setSession de la otra y recarga en /login (que manda
+  a /admin o /dashboard). Cerrar sesión quita esa cuenta de la lista (AuthContext.logout).
+- Correo de contacto: info@healthcareexp.com -> academia@healthcareexp.com en todo el sitio (pie, FAQ, 404,
+  privacidad, consentimiento, verificar certificado, chatbot, guía de uso).
+- Mensajes del equipo: entregarMensaje devuelve errorCorreo (Brevo falló, falta configurar o el destinatario
+  no tiene correo) y el aviso al enviar dice si salió la copia por correo o por qué no.

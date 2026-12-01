@@ -14,6 +14,7 @@ import {
   Settings,
   LifeBuoy,
   LogOut,
+  ArrowLeftRight,
   Menu,
   ChevronLeft,
   ChevronRight,
@@ -66,6 +67,7 @@ import { contarNoLeidos } from '../lib/mensajes';
 import CalendarioAlumno from '../components/CalendarioAlumno';
 import { ZONAS, zonaDelEquipo, recordarZona, fechaEnZona, formatearFechaHora } from '../lib/zonaHoraria';
 import { FranjaVistaAlumno } from '../components/CambioVista';
+import CambiarCuenta from '../components/CambiarCuenta';
 import TestimonioPortal from '../components/TestimonioPortal';
 import TutorialesPortal from '../components/TutorialesPortal';
 import { cargarReglasCursos, cargarLugaresOcupados, cargarMisSolicitudes, cargarMiApertura, reglasDe } from '../lib/reglas';
@@ -168,6 +170,8 @@ const Dashboard = () => {
   const [appInstalada] = useState(enAppInstalada);
 
   const { user, profile, logout, updateUserMetadata, updateProfile } = useAuth();
+  // "Cambiar de cuenta" (1 dic, Dra. Trejo): p. ej. su cuenta de admin y una de alumno.
+  const [cambiarCuentaAbierto, setCambiarCuentaAbierto] = useState(false);
   // Alumnos de una división ven su logo y su color (como en TalentLMS).
   const { marca } = useMarca();
   // Sin internet: aviso con el enlace a los materiales guardados en el dispositivo.
@@ -1247,6 +1251,7 @@ const Dashboard = () => {
     .map((i) => ({ ...i, contador: i.id === 'mensajes' ? mensajesNoLeidos : 0 }));
   const secundariosMovil = [
     ...itemsMenu.filter((i) => !ORDEN_MOVIL.includes(i.id)),
+    { id: 'cambiar-cuenta', label: 'Cambiar de cuenta', icon: ArrowLeftRight, accion: () => setCambiarCuentaAbierto(true) },
     { id: 'salir', label: 'Cerrar sesión', icon: LogOut, peligro: true, accion: handleLogout },
   ];
 
@@ -1291,6 +1296,9 @@ const Dashboard = () => {
   return (
     <div className="crm-layout" data-theme={effectiveTheme} style={estiloMarca(marca, ['--hce-azul'])}>
       {esAdmin && <FranjaVistaAlumno />}
+      {cambiarCuentaAbierto && (
+        <CambiarCuenta abierto onCerrar={() => setCambiarCuentaAbierto(false)} userId={user?.id} email={user?.email} rol={profile?.rol} />
+      )}
       {/* Fondo oscuro para cerrar el cajón tocando fuera. Solo visible en móvil. */}
       {!isSidebarCollapsed && (
         <div
@@ -1349,6 +1357,15 @@ const Dashboard = () => {
 
           <div className="sidebar-separator"></div>
 
+          <button
+            type="button"
+            className="menu-item"
+            onClick={() => setCambiarCuentaAbierto(true)}
+            title="Cambiar de cuenta"
+          >
+            <ArrowLeftRight size={20} className="menu-icon" />
+            <span className="menu-label">Cambiar de cuenta</span>
+          </button>
           <button
             type="button"
             className="menu-item logout-item"

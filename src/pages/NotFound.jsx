@@ -64,7 +64,7 @@ const NotFound = () => (
         <p className="nf-ayuda">
           <LifeBuoy size={15} />
           ¿Necesitas ayuda? Escríbenos a{' '}
-          <a href="mailto:info@healthcareexp.com">info@healthcareexp.com</a>
+          <a href="mailto:academia@healthcareexp.com">academia@healthcareexp.com</a>
         </p>
       </div>
     </main>

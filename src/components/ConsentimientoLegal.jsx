@@ -15,7 +15,7 @@ import { Link } from 'react-router-dom';
  * (requisitos técnicos).
  * ------------------------------------------------------------------------ */
 
-const CORREO = 'info@healthcareexp.com';
+const CORREO = 'academia@healthcareexp.com';
 
 const ConsentimientoLegal = ({
   consentPrimary,

@@ -237,4 +237,4 @@ export const GUIA_ALUMNO = [
   },
 ];
 
-export const CORREO_AYUDA = 'info@healthcareexp.com';
+export const CORREO_AYUDA = 'academia@healthcareexp.com';

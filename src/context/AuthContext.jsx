@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { dataUrlToBlob, isInlineAvatar, uploadAvatar } from '../lib/avatar';
 import { registrarLogin } from '../lib/actividad';
 import { recordarZona } from '../lib/zonaHoraria';
+import { quitarCuenta } from '../lib/cuentasGuardadas';
 
 const AuthContext = createContext({});
 const MAX_SAFE_ACCESS_TOKEN_LENGTH = 48 * 1024;
@@ -362,6 +363,8 @@ export const AuthProvider = ({ children }) => {
 
   // Sign Out function
   const logout = async () => {
+    // Su sesión se cierra en el servidor: ya no sirve para "Cambiar de cuenta".
+    if (currentUserIdRef.current) quitarCuenta(currentUserIdRef.current);
     try {
       await supabase.auth.signOut({ scope: 'local' });
     } catch (err) {

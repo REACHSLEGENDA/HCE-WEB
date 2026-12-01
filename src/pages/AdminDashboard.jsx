@@ -20,6 +20,7 @@ import VistaInicio from './admin/VistaInicio';
 import ErroresAdmin from '../components/admin/ErroresAdmin';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
+import CambiarCuenta from '../components/CambiarCuenta';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -33,6 +34,7 @@ import {
   Settings,
   LifeBuoy,
   LogOut,
+  ArrowLeftRight,
   Menu,
   Search,
   Filter,
@@ -146,6 +148,8 @@ const SECCIONES_MENU = [
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
+  // "Cambiar de cuenta" (1 dic, Dra. Trejo): p. ej. a su cuenta de alumno.
+  const [cambiarCuentaAbierto, setCambiarCuentaAbierto] = useState(false);
   const navigate = useNavigate();
   const { showToast, showAlert, showConfirm } = useNotification();
 
@@ -2961,6 +2965,9 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-layout" data-theme={effectiveTheme}>
+      {cambiarCuentaAbierto && (
+        <CambiarCuenta abierto onCerrar={() => setCambiarCuentaAbierto(false)} userId={user?.id} email={user?.email} rol="admin" />
+      )}
       {/* Fondo oscuro para cerrar el cajón tocando fuera. Solo visible en móvil. */}
       {!isSidebarCollapsed && (
         <div
@@ -3023,6 +3030,15 @@ const AdminDashboard = () => {
 
           <div className="sidebar-separator"></div>
 
+          <button
+            type="button"
+            className="menu-item"
+            onClick={() => setCambiarCuentaAbierto(true)}
+            title="Cambiar de cuenta"
+          >
+            <ArrowLeftRight size={20} className="menu-icon" />
+            <span className="menu-label">Cambiar de cuenta</span>
+          </button>
           <button 
             className="menu-item logout-item"
             onClick={handleLogout}

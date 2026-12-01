@@ -101,7 +101,7 @@ const PrivacyPolicy = () => {
           <p>
             Para el ejercicio de cualquiera de los derechos ARCO, usted deberá presentar la solicitud 
             respectiva a través del siguiente medio: 
-            <strong> enviando un correo a info@healthcareexp.com</strong>
+            <strong> enviando un correo a academia@healthcareexp.com</strong>
           </p>
           <p>
             Con relación al procedimiento y requisitos para el ejercicio de sus derechos ARCO, le informamos 
@@ -110,7 +110,7 @@ const PrivacyPolicy = () => {
           <ol type="a">
             <li>
               <strong>¿A través de qué medios pueden acreditar su identidad el titular y, en su caso, su representante, así como la personalidad este último?</strong><br />
-              A través del correo electrónico: info@healthcareexp.com
+              A través del correo electrónico: academia@healthcareexp.com
             </li>
             <li>
               <strong>¿Qué información y/o documentación deberá contener la solicitud?</strong>
@@ -136,7 +136,7 @@ const PrivacyPolicy = () => {
           <ul className="contact-list">
             <li><strong>Nombre:</strong> Jenifer Trejo</li>
             <li><strong>Domicilio:</strong> Del tordillo 63, Villas de la Hacienda, Adolfo López Mateos, Atizapán de Zaragoza, C.P. 52929, Estado de México, México</li>
-            <li><strong>Correo electrónico:</strong> info@healthcareexp.com</li>
+            <li><strong>Correo electrónico:</strong> academia@healthcareexp.com</li>
           </ul>
         </section>
 
@@ -152,7 +152,7 @@ const PrivacyPolicy = () => {
           </p>
           <p>
             Para revocar su consentimiento deberá presentar su solicitud a través del siguiente medio:<br />
-            <strong>a través del correo: info@healthcareexp.com</strong>
+            <strong>a través del correo: academia@healthcareexp.com</strong>
           </p>
         </section>
 
@@ -161,7 +161,7 @@ const PrivacyPolicy = () => {
           <p>
             Con objeto de que usted pueda limitar el uso y divulgación de su información personal, le 
             ofrecemos los siguientes medios: 
-            <strong> mediante correo electrónico: info@healthcareexp.com</strong>
+            <strong> mediante correo electrónico: academia@healthcareexp.com</strong>
           </p>
         </section>
 

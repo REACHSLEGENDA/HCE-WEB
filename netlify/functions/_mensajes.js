@@ -58,13 +58,15 @@ export async function nombreDestino(db, tipo, id) {
 // Copia por correo de un mensaje del equipo: el texto completo, con su formato,
 // desde academia@healthcareexp.com. Va a cada destinatario por separado.
 async function copiaPorCorreo(db, ids, { asunto, texto, conAdjunto }) {
-  if (!brevoListo() || !ids.length) return { enviados: 0 };
+  if (!ids.length) return { enviados: 0 };
+  if (!brevoListo()) return { enviados: 0, motivo: 'falta configurar Brevo en Netlify' };
   const correos = [];
   for (let i = 0; i < ids.length; i += 200) {
     const { data, error } = await db.from('profiles').select('email').in('id', ids.slice(i, i + 200));
     if (error) throw new Error(error.message);
     correos.push(...(data || []).map((f) => f.email).filter(Boolean));
   }
+  if (!correos.length) return { enviados: 0, motivo: 'el destinatario no tiene correo en su perfil' };
   const contenido = `<p style="margin:0 0 6px;color:#64748b;font-size:13px;">Mensaje de ${NOMBRE_ACADEMIA}</p>`
     + `<h2 style="margin:0 0 18px;font-size:20px;line-height:1.35;color:#0f172a;">${escaparHtml(asunto)}</h2>`
     + formatoAHtmlCorreo(texto)
@@ -78,7 +80,7 @@ async function copiaPorCorreo(db, ids, { asunto, texto, conAdjunto }) {
  *  - Del equipo (esAdmin): sale como "Academia HCE", copia completa por correo
  *    a todos y aviso en la campana del portal en envíos chicos.
  *  - De un alumno: notificación "mensaje nuevo" a los administradores.
- * Devuelve { id, destinatarios, porCorreo }. Lanza un Error con `status` 400
+ * Devuelve { id, destinatarios, porCorreo, errorCorreo }. Lanza un Error con `status` 400
  * si no hay a quién mandarlo.
  */
 export async function entregarMensaje(db, {
@@ -121,16 +123,21 @@ export async function entregarMensaje(db, {
   if (esAdmin) {
     // No se usa además la notificación "mensaje nuevo": serían dos correos.
     let porCorreo = 0;
+    let errorCorreo = null;
     try {
-      ({ enviados: porCorreo } = await copiaPorCorreo(db, destinatarios, { asunto, texto, conAdjunto: Boolean(adjuntoPath) }));
+      let motivo;
+      ({ enviados: porCorreo, motivo } = await copiaPorCorreo(db, destinatarios, { asunto, texto, conAdjunto: Boolean(adjuntoPath) }));
+      if (motivo) errorCorreo = motivo;
     } catch (err) {
-      // El mensaje ya quedó en el portal; que falle el correo no lo deshace.
+      // El mensaje ya quedó en el portal; que falle el correo no lo deshace,
+      // pero se le dice al administrador (antes solo quedaba en el registro).
       console.error('Copia por correo del mensaje', mensaje.id, err.message);
+      errorCorreo = err.message || 'error de Brevo';
     }
     for (const id of chicos) {
       await avisarEnPortal(db, 'mensaje_nuevo', { userId: id, clave: `mensaje:${mensaje.id}`, variables: { remitente: NOMBRE_ACADEMIA, asunto } });
     }
-    return { id: mensaje.id, destinatarios: destinatarios.length, porCorreo };
+    return { id: mensaje.id, destinatarios: destinatarios.length, porCorreo, errorCorreo };
   }
 
   for (const id of chicos) {

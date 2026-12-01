@@ -229,7 +229,7 @@ export default function ChatBot() {
       return;
     }
     if (btn.action === 'email') {
-      window.open('mailto:info@healthcareexp.com', '_blank');
+      window.open('mailto:academia@healthcareexp.com', '_blank');
       return;
     }
     
