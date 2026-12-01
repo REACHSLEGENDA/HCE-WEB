@@ -45,6 +45,7 @@ export const PANTALLAS_ALUMNO = {
   explore: { nombre: 'Catálogo', acciones: ['f-inscribirme-curso', 'p-pague-sin-curso', 'f-factura'] },
   webinars: { nombre: 'Webinars', acciones: ['f-webinar-registro', 'p-constancia-webinar', 'p-correo-no-llega'] },
   mensajes: { nombre: 'Mensajes', acciones: ['guia-alumno-mensajes', 'p-correo-no-llega'] },
+  testimonio: { nombre: 'Deja tu testimonio', acciones: ['f-dejar-testimonio'] },
   profile: { nombre: 'Mi perfil', acciones: ['f-mis-datos', 'f-factura', 'p-correo-no-llega'] },
   settings: { nombre: 'Configuración', acciones: ['guia-alumno-tema', 'f-zona-horaria', 'guia-alumno-instalar-app'] },
   ayuda: { nombre: 'Ayuda', acciones: ['guia-alumno-entrar-curso', 'guia-alumno-instalar-app', 'p-no-entro-curso', 'p-sin-certificado'] },

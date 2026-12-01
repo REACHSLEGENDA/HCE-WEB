@@ -446,6 +446,14 @@ export default function InicioAlumno({
         )}
       </section>
 
+      {/* Atajo a "Deja tu testimonio" (30 nov): sin salir del portal. */}
+      {inscritos.length > 0 && (
+        <button type="button" className="ia-testimonio" onClick={() => onIr('testimonio')}>
+          <strong>¿Cómo te fue en tu entrenamiento?</strong>
+          <span>Deja tu testimonio aquí: toma un minuto y ayuda a otros colegas.</span>
+        </button>
+      )}
+
       {extra}
     </div>
   );

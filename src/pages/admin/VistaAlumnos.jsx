@@ -1,4 +1,5 @@
 import CursosPorAsignar from '../../components/admin/CursosPorAsignar';
+import AccesoAlumno from '../../components/admin/AccesoAlumno';
 // Vista de administración: students. Estado y operaciones permanecen en AdminDashboard.
 export default function VistaAlumnos({ contexto }) {
   const {
@@ -343,6 +344,9 @@ export default function VistaAlumnos({ contexto }) {
                           </div>
                         </div>
                       </div>
+
+                      {/* Si no logra entrar: contraseña nueva o correo corregido. */}
+                      <AccesoAlumno key={selectedStudent.id} alumno={selectedStudent} notificar={showToast} />
 
                       {/* Enroll Course Action */}
                       <div className="enrollment-management-block" style={{ marginTop: '30px', borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>

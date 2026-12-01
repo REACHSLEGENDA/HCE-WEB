@@ -1,0 +1,32 @@
+/* Deja tu testimonio (portal del alumno): TestimonioPortal.jsx. */
+.testi { display: grid; gap: 18px; max-width: 760px; }
+.testi-paso { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-main); }
+.testi-paso:disabled { opacity: .55; }
+.testi-paso legend { display: flex; align-items: center; gap: 10px; padding: 0 6px; font-weight: 800; font-size: 1rem; color: var(--text-dark); }
+.testi-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary-cyan, #00bcd4); color: #fff; font-size: .9rem; }
+.testi-opciones { display: grid; gap: 10px; }
+.testi-opcion { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 2px solid var(--border-color); border-radius: 14px; cursor: pointer; color: var(--text-dark); }
+.testi-opcion input { position: absolute; opacity: 0; pointer-events: none; }
+.testi-opcion svg { flex: none; margin-top: 2px; color: var(--primary-cyan, #00bcd4); }
+.testi-opcion span { display: grid; gap: 2px; }
+.testi-opcion small { color: var(--text-muted); font-size: .84rem; line-height: 1.4; }
+.testi-opcion.activa { border-color: var(--primary-cyan, #00bcd4); background: rgba(0, 188, 212, .08); }
+.testi-opcion:has(input:focus-visible) { outline: 3px solid var(--primary-cyan, #00bcd4); outline-offset: 2px; }
+.testi-estrellas { display: flex; gap: 4px; }
+.testi-estrellas button { display: inline-flex; padding: 4px; border: 0; background: none; color: #cbd5e1; cursor: pointer; }
+.testi-estrellas button.llena { color: #f59e0b; }
+.testi-estrellas button.llena svg { fill: currentColor; }
+.testi-paso textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-main); color: var(--text-dark); font: inherit; resize: vertical; }
+.testi-paso small { color: var(--text-muted); font-size: .8rem; }
+.testi-boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: start; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--hce-azul, #005fe6); color: #fff; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.testi-boton:disabled { opacity: .5; cursor: not-allowed; }
+.testi-boton.secundario { border: 1px solid var(--border-color); background: transparent; color: var(--text-dark); }
+.testi-listo { display: grid; justify-items: center; gap: 10px; max-width: 560px; padding: 32px 20px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-main); text-align: center; color: var(--text-dark); }
+.testi-listo > svg { color: #16a34a; }
+.testi-listo h3 { margin: 0; }
+.testi-listo p { margin: 0; color: var(--text-muted); }
+.testi-listo-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+@media (max-width: 600px) {
+  .testi-paso { padding: 14px; }
+  .testi-boton { width: 100%; justify-self: stretch; }
+}

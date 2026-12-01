@@ -1008,3 +1008,12 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   Portada del curso en InfoCursoAula; "Guardar todo el curso" pasó al temario.
 - PDF en celular dibujado con PDF.js (pdfjs-dist 4.10.38, PdfEnPagina.jsx, carga diferida, zoom).
 - CambioVista: la franja "Volver a vista de admin" queda encima de la barra de navegación móvil (antes la tapaba).
+
+## 27. 1 dic 2026 — Claude, SUBIDO
+- Alumnos → Detalle / Matrícula → "Acceso al portal" (AccesoAlumno.jsx): ver si confirmó su correo y último
+  acceso; poner contraseña nueva o corregir el correo (cuenta-admin.js: acciones acceso-info / acceso-cambiar,
+  confirma la cuenta y registra la acción; no toca administradores).
+- "Deja tu testimonio" dentro del portal (TestimonioPortal.jsx, pestaña `testimonio` en MENU_ALUMNO y tarjeta
+  en InicioAlumno): elegir entrenamiento (in situ primero), estrellas y texto -> testimonials.
+  Entrada del asistente f-dejar-testimonio.
+- supabase/mover-testimonio-in-situ-30nov.sql (ya corrido: id 60 -> Experiencia Docente).

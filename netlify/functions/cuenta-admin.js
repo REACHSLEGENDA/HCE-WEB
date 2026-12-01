@@ -216,6 +216,51 @@ export const handler = async (event) => {
       return json(200, { ok: true });
     }
 
+    // ---- Acceso del alumno: ver si confirmó su correo, cambiarle la
+    // contraseña o corregir su correo (cuando no logra entrar). Solo cuentas de
+    // alumnos: la contraseña de otro administrador no se toca desde aquí.
+    if (accion === 'acceso-info' || accion === 'acceso-cambiar') {
+      const { data: perfilObjetivo } = await db.from('profiles').select('id, rol, email').eq('id', userId).maybeSingle();
+      if (!perfilObjetivo) return json(404, { error: 'Ese alumno ya no existe.' });
+      const { data: usuario, error: errUsuario } = await db.auth.admin.getUserById(userId);
+      if (errUsuario || !usuario?.user) return json(404, { error: 'No se encontró la cuenta de acceso de este alumno.' });
+
+      if (accion === 'acceso-info') {
+        const u = usuario.user;
+        return json(200, {
+          ok: true,
+          email: u.email,
+          confirmado: !!u.email_confirmed_at,
+          ultimoAcceso: u.last_sign_in_at || null,
+          creado: u.created_at || null,
+        });
+      }
+
+      if (perfilObjetivo.rol === 'admin') return json(403, { error: 'La contraseña de un administrador no se cambia desde aquí.' });
+      const cuerpo = JSON.parse(event.body || '{}');
+      const password = typeof cuerpo.password === 'string' ? cuerpo.password : '';
+      const email = typeof cuerpo.email === 'string' ? cuerpo.email.trim().toLowerCase() : '';
+      if (password && password.length < 6) return json(400, { error: 'La contraseña debe tener al menos 6 caracteres.' });
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { error: 'Ese correo no es válido.' });
+      if (!password && !email) return json(400, { error: 'Escribe la contraseña nueva o el correo corregido.' });
+
+      const cambios = { email_confirm: true };
+      if (password) cambios.password = password;
+      if (email && email !== String(usuario.user.email || '').toLowerCase()) cambios.email = email;
+      const { error: errCambio } = await db.auth.admin.updateUserById(userId, cambios);
+      if (errCambio) {
+        const msg = /already|registered|exists/i.test(errCambio.message) ? 'Ese correo ya lo usa otra cuenta.' : errCambio.message;
+        return json(400, { error: msg });
+      }
+      if (cambios.email) await actualizarPerfil(db, userId, { email: cambios.email });
+      await registrarAccionAdmin({
+        adminId: administrador.id,
+        accion: cambios.email && password ? 'acceso_correo_y_contrasena' : cambios.email ? 'acceso_correo' : 'acceso_contrasena',
+        objetivoUserId: userId,
+      });
+      return json(200, { ok: true, email: cambios.email || usuario.user.email });
+    }
+
     return json(400, { error: 'Acción no reconocida.' });
   } catch (err) {
     console.error('Cuenta admin error:', err.message);

@@ -66,6 +66,7 @@ import { contarNoLeidos } from '../lib/mensajes';
 import CalendarioAlumno from '../components/CalendarioAlumno';
 import { ZONAS, zonaDelEquipo, recordarZona, fechaEnZona, formatearFechaHora } from '../lib/zonaHoraria';
 import { FranjaVistaAlumno } from '../components/CambioVista';
+import TestimonioPortal from '../components/TestimonioPortal';
 import { cargarReglasCursos, cargarLugaresOcupados, cargarMisSolicitudes, cargarMiApertura, reglasDe } from '../lib/reglas';
 import { leerVistaAlumno } from '../lib/vista';
 import InicioAlumno, { TarjetaMiCurso } from '../components/InicioAlumno';
@@ -110,6 +111,8 @@ const MENU_ALUMNO = [
   ] },
   { titulo: 'Comunicación', items: [
     { id: 'mensajes', label: 'Mensajes', icon: MessageSquare },
+    // Atajo para dejar testimonio sin salir del portal (30 nov, Dra. Trejo).
+    { id: 'testimonio', label: 'Deja tu testimonio', corto: 'Testimonio', icon: Star },
   ] },
   { titulo: 'Mi cuenta', items: [
     { id: 'profile', label: 'Mi perfil', icon: UserIcon },
@@ -787,6 +790,7 @@ const Dashboard = () => {
       case 'webinars': return 'Webinars';
       case 'certificates': return 'Certificados';
       case 'mensajes': return 'Mensajes';
+      case 'testimonio': return 'Deja tu testimonio';
       case 'calendario': return 'Calendario';
       case 'profile': return 'Mi Perfil';
       case 'settings': return 'Configuración';
@@ -1752,6 +1756,13 @@ const Dashboard = () => {
                 notificar={showToast}
                 onLeidos={() => contarNoLeidos(user.id).then(setMensajesNoLeidos)}
               />
+            </div>
+          )}
+
+          {activeTab === 'testimonio' && user?.id && (
+            <div className="dashboard-view">
+              <TituloSeccion etiqueta="Comunidad" titulo="Deja tu testimonio" descripcion="Cuéntanos cómo te fue en tu entrenamiento. Se publica en la Comunidad de HCE para que otros colegas conozcan tu experiencia." />
+              <TestimonioPortal userId={user.id} notificar={showToast} />
             </div>
           )}
 

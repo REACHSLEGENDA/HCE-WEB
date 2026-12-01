@@ -1,0 +1,22 @@
+/* Acceso al portal en la ficha del alumno (AccesoAlumno.jsx). */
+.acceso-alumno { display: grid; gap: 10px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border-color); }
+.acceso-alumno h4 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.acceso-estado { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: .86rem; color: var(--text-dark); }
+.acceso-estado li { display: flex; align-items: flex-start; gap: 6px; }
+.acceso-estado li.ok svg { color: #16a34a; flex: none; margin-top: 2px; }
+.acceso-estado li.alerta { color: #b45309; }
+.acceso-estado li.alerta svg { flex: none; margin-top: 2px; }
+.acceso-form { display: grid; gap: 6px; }
+.acceso-form label { font-size: .82rem; font-weight: 600; color: var(--text-dark); }
+.acceso-form input { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-main); color: var(--text-dark); font: inherit; }
+.acceso-form small { color: var(--text-muted); font-size: .76rem; }
+.acceso-form button[type="submit"] { justify-self: start; margin-top: 4px; }
+.acceso-fila { display: flex; gap: 8px; }
+.acceso-fila input { flex: 1; }
+.acceso-listo { display: grid; gap: 6px; padding: 12px; border-radius: 10px; background: rgba(22, 163, 74, .08); font-size: .85rem; }
+.acceso-listo p { margin: 0; font-weight: 600; }
+.acceso-listo pre { margin: 0; white-space: pre-wrap; font: inherit; color: var(--text-dark); }
+.acceso-listo button { justify-self: start; }
+.acceso-cargando, .acceso-error { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .85rem; color: var(--text-muted); }
+.acceso-error { color: #dc2626; }
+@media (max-width: 480px) { .acceso-fila { flex-direction: column; } }
