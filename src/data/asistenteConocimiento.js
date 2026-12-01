@@ -138,7 +138,7 @@ const ALUMNO = [
     claves: ['dejar testimonio', 'dejar mi comentario', 'como dejo mi testimonio', 'opinion del curso', 'comentario del entrenamiento', 'resena del curso', 'testimonio'],
     pasos: [
       'En el menú del portal entra a **Deja tu testimonio** (en el celular está en **Más**).',
-      'Elige el entrenamiento: si lo tomaste en tu hospital, es **Entrenamiento en mi hospital o institución**.',
+      'Elige el entrenamiento: si lo tomaste en tu hospital, es **Entrenamientos Hospitalarios In Situ**.',
       'Califica con estrellas, escribe tu comentario y toca **Publicar mi testimonio**.',
     ],
     nota: 'Se publica en la Comunidad de HCE con tu nombre. No lo mandes por Mensajes: ahí solo lo ve el equipo.',

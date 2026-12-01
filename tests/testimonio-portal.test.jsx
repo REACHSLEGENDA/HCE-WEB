@@ -13,7 +13,7 @@ describe('Deja tu testimonio', () => {
     render(<TestimonioPortal userId="u1" notificar={notificar} />);
     const publicar = screen.getByRole('button', { name: 'Publicar mi testimonio' });
     expect(publicar.disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText(/Entrenamiento en mi hospital/));
+    fireEvent.click(screen.getByLabelText(/Entrenamientos Hospitalarios In Situ/));
     fireEvent.click(screen.getByRole('radio', { name: '4 de 5' }));
     fireEvent.change(screen.getByLabelText('Tu comentario'), { target: { value: 'Excelente entrenamiento, muy práctico.' } });
     fireEvent.click(publicar);

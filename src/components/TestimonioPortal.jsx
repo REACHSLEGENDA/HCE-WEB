@@ -11,14 +11,14 @@ import './TestimonioPortal.css';
 const OPCIONES = [
   {
     id: 'Experiencia Docente',
-    titulo: 'Entrenamiento en mi hospital o institución',
-    detalle: 'Entrenamiento ECMO presencial (in situ), por ejemplo en el Hospital Obrero o con AMPROS, o una conferencia para tu institución.',
+    titulo: 'Entrenamientos Hospitalarios In Situ',
+    detalle: 'Entrenamientos de ECMO: de la teoría a la simulación clínica, Contrapulsación, conferencias institucionales, etc.',
     Icono: Hospital,
   },
   { id: 'Paris Diploma ECMO', titulo: 'Paris International Diploma in ECMO', detalle: 'El diploma internacional (Step 1 y Step 2).', Icono: Award },
   { id: 'ECMO Nursing Care', titulo: 'ECMO Nursing Care Course', detalle: 'El curso de enfermería en ECMO.', Icono: HeartPulse },
   { id: 'ECMO SIM', titulo: 'Simulador ECMO SIM', detalle: 'El simulador virtual de ECMO.', Icono: Gamepad2 },
-  { id: 'Webinars portal', titulo: 'Un webinar', detalle: 'Webinars en vivo o grabados del portal.', Icono: Video },
+  { id: 'Webinars portal', titulo: 'Webinars', detalle: 'En vivo u on demand en el portal.', Icono: Video },
 ];
 
 export default function TestimonioPortal({ userId, notificar }) {

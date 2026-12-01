@@ -1017,3 +1017,10 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   en InicioAlumno): elegir entrenamiento (in situ primero), estrellas y texto -> testimonials.
   Entrada del asistente f-dejar-testimonio.
 - supabase/mover-testimonio-in-situ-30nov.sql (ya corrido: id 60 -> Experiencia Docente).
+
+## 28. 1 dic 2026 — Claude, SUBIDO
+- Testimonio en el portal: textos de las opciones según Jen ("Entrenamientos Hospitalarios In Situ" con ECMO,
+  Contrapulsación y conferencias; "Webinars" en vivo u on demand; sin el ejemplo de hospitales).
+- Login: el correo usa autocomplete="username" y, al entrar, guardarEnNavegador() llama a
+  navigator.credentials.store(PasswordCredential) para que Chrome/Android ofrezcan guardar la contraseña.
+  La sesión ya se mantiene abierta (Supabase la guarda en localStorage y la renueva sola).

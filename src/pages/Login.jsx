@@ -48,6 +48,18 @@ const temaGuardado = () => {
   return 'light';
 };
 
+// Al entrar, le pide al navegador que ofrezca guardar la contraseña. En una
+// app de una sola página Chrome a veces no lo detecta solo (1 dic, Dra. Trejo:
+// "incluso a mí no me la guarda"). Safari no tiene esta API; ahí basta con los
+// autocomplete="username"/"current-password" del formulario.
+const guardarEnNavegador = (email, password) => {
+  try {
+    if (typeof window === 'undefined' || !window.PasswordCredential || !navigator.credentials?.store) return;
+    const credencial = new window.PasswordCredential({ id: email.trim(), password, name: email.trim() });
+    navigator.credentials.store(credencial).catch(() => { /* el usuario dijo que no o el navegador no lo permite */ });
+  } catch { /* navegador sin soporte */ }
+};
+
 const Login = () => {
   const [tema] = useState(temaGuardado);
   const { login, signUp, resetPassword, user, profile, loading: authLoading } = useAuth();
@@ -155,6 +167,7 @@ const Login = () => {
     setLoading(true);
     try {
       await login(email, password);
+      guardarEnNavegador(email, password);
       // Redirection is handled by useEffect when user and profile are loaded.
     } catch (err) {
       setErrorMsg(errorEnEspanol(err, 'No pudimos iniciar sesión. Intenta de nuevo en un momento.'));
@@ -312,7 +325,7 @@ const Login = () => {
                   <input
                     type="email"
                     placeholder="correo@ejemplo.com"
-                    id="login-email" name="email" value={email} autoComplete="email"
+                    id="login-email" name="email" value={email} autoComplete="username"
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
