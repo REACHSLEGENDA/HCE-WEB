@@ -87,6 +87,8 @@ async function handler(nombre,s) {
       esEsquemaFaltante:e=>['42P01','42703','PGRST205'].includes(e?.code),
       registrarAccionAdmin:async()=>{}, json:(statusCode,body)=>({statusCode,body:JSON.stringify(body)}), },
     './_notificaciones.js': {notificar:async()=>({enviadas:0})},
+    // Copia del certificado por correo (1 dic): aquí no se manda nada.
+    './_correoCertificado.js': {enviarCorreoCertificado:async()=>({enviado:false})},
     './_zoom.js': {isConfigured:()=>false,agregarRegistrante:async()=>({}),obtenerReunion:async()=>({}),configurarRegistroPortal:async()=>({})},
     './_sesiones.js': {ventana,partirNombre,enlaceCalendario,fechaMexico:()=> 'Fecha QA',sincronizar:async()=>({corrio:false}),cargarSesion:async()=>s.datosSesion},
     './_consultas.js': {traerTodo, comprobar:async q=>{const r=await q;if(r.error)throw new Error(r.error.message);return r.data;}},

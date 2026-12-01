@@ -3,6 +3,7 @@ import { X, Users, Heart, Activity, Award, Gamepad2, PlayCircle, Hospital, Home 
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
+import { CONSULTAS_PUBLICAS } from '../data/consultasVisibles';
 
 const NurseCap = ({ size = 24, ...props }) => (
   <svg
@@ -143,7 +144,7 @@ const Navbar = () => {
           <div className="menu-section">
             <h3>Aprende</h3>
             <ul className="menu-list">
-              <li><Link to="/consultas" onClick={() => toggleNav(false)}><BookOpen size={18} /> Consultas de ECMO</Link></li>
+              {CONSULTAS_PUBLICAS && <li><Link to="/consultas" onClick={() => toggleNav(false)}><BookOpen size={18} /> Consultas de ECMO</Link></li>}
               <li><Link to="/preguntas-frecuentes" onClick={() => toggleNav(false)}><HelpCircle size={18} /> Preguntas frecuentes</Link></li>
             </ul>
           </div>

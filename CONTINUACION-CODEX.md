@@ -1054,3 +1054,26 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - Copia por correo de los mensajes del equipo (htmlCopiaMensaje en _mensajes.js): "Hola, <nombre>:" por
   destinatario (params.SALUDO de Brevo; enviarCorreoLote acepta { email, params }), tabla De / Curso o Grupo o
   Para / Enviado (hora del centro de México) / Adjunto, botón "Ver y responder en mi portal" y cómo responder.
+
+## 33. 1 dic 2026 — Claude, SUBIDO (SQL corridos: correo-bienvenida y respaldos-certificados)
+- Consultas ocultas: src/data/consultasVisibles.js (CONSULTAS_PUBLICAS = false). Sin enlaces en menú, pie,
+  fichas de programa ni preguntas frecuentes; fuera de PAGINAS (sin HTML estático ni sitemap: 15 páginas);
+  /consultas y /consultas/:slug solo para admin con sesión (ConsultasBorrador en App.jsx, franja "Borrador").
+- cobros-seguimiento.js: AVISO_FIN_PROMO = false (ya no sale "el precio especial termina pronto").
+- avisos-alumnos.js: resumen de los lunes solo a quien entró o se inscribió en los últimos 30 días (antes 60),
+  sin webinars (categoría o título con "webinar"; tampoco "te falta poco") y no a quien recibió recordatorio de
+  inactividad en los últimos 7 días.
+- Certificados (multiagente, 1 dic):
+  - /verificar/<folio> muestra el diploma y "Descargar certificado (PDF)" (certificado-verificar.js devuelve
+    `diploma` con imagen y plantilla; la página llama descargarCertificadoPdf con subirImagen: false).
+  - Copia por correo al emitirse un certificado NUEVO de curso (no webinars ni admins): _correoCertificado.js,
+    llamado desde crearCertificado en certificado-emitir.js; botón a /verificar/<folio>.
+  - ZIP por curso o grupo en la pestaña Certificado (RespaldoCertificados.jsx; generarCertificadoPdfBlob y
+    armarZipCertificados en src/lib/certificados.js; fflate). Respaldo mensual: respaldo-certificados.js (días
+    1 y 2, mes anterior, bucket privado 'respaldos', correo a academia@ con enlaces firmados de 7 días) y
+    respaldo-certificados-manual.js (botón "Respaldo del mes"). SQL: supabase/respaldos-certificados.sql.
+- Correo de bienvenida por curso (Alumnos -> "Correo de bienvenida"): CorreoBienvenidaCurso.jsx,
+  correo-bienvenida.js, _correoBienvenida.js; sale solo al inscribir si está activo (reemplaza el aviso general
+  de inscripción), una vez por curso y correo. SQL: supabase/correo-bienvenida.sql. Nursing: casilla "Este es el
+  curso de ECMO Nursing" + inscribirPorPago (nursing-register.js solo si Stripe confirma sesión pagada de Nursing
+  y del mismo correo; cobros-seguimiento.js al acreditarse OXXO/SPEI).

@@ -345,6 +345,51 @@
   background: #ecfeff;
 }
 
+/* --- Diploma --------------------------------------------------------------- */
+
+.vc-diploma {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  min-width: 0;
+}
+
+.vc-diploma-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.vc-diploma-titulo svg {
+  color: #0891b2;
+}
+
+.vc-diploma-marco {
+  display: block;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.vc-diploma-marco img {
+  display: block;
+  /* La plantilla mide miles de píxeles: nunca más ancha que la tarjeta. */
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.vc-btn--descarga {
+  align-self: flex-start;
+}
+
 /* --- Buscador -------------------------------------------------------------- */
 
 .vc-buscador {
@@ -512,7 +557,8 @@
     flex-direction: column;
   }
 
-  .vc-btn--secundario {
+  .vc-btn--secundario,
+  .vc-btn--descarga {
     align-self: stretch;
   }
 }
@@ -520,7 +566,9 @@
 @media (prefers-color-scheme: dark) {
   .vc-page { background: #0b1526; color: #eef3fa; color-scheme: dark; }
   .vc-page :is(.vc-tarjeta,.vc-buscador) { background: #13203a; border-color: #2a3c5a; box-shadow: none; }
-  .vc-page :is(.vc-titulo,.vc-dato dd,.vc-buscador-label,.vc-como h2,.vc-vacio-icono) { color: #eef3fa; }
+  .vc-page :is(.vc-titulo,.vc-dato dd,.vc-buscador-label,.vc-como h2,.vc-vacio-icono,.vc-diploma-titulo) { color: #eef3fa; }
+  .vc-page .vc-diploma { border-top-color: #2a3c5a; }
+  .vc-page .vc-diploma-marco { background: #0b1526; border-color: #2a3c5a; }
   .vc-page :is(.vc-subtitulo,.vc-sello-texto,.vc-lista,.vc-nota,.vc-como,.vc-como-pie,.vc-buscador-ayuda,.vc-dato dt) { color: #bdcbc2; }
   .vc-page :is(.vc-input-wrap,.vc-dato) { background: #0b1526; border-color: #2a3c5a; }
   .vc-page .vc-input-wrap input { color: #eef3fa; background: transparent; }

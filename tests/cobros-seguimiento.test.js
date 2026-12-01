@@ -46,6 +46,8 @@ vi.mock('../netlify/functions/_supabase.js', () => ({ isConfigured: () => true, 
 vi.mock('../netlify/functions/_brevo.js', () => ({ enviarCorreo: falso.enviar, isConfigured: () => true }));
 vi.mock('../netlify/functions/_notificaciones.js', () => ({ plantillaHce: (html, { boton, enlace }) => `${html}[${boton}](${enlace})` }));
 vi.mock('../netlify/functions/_admins.js', () => ({ correosAvisoAdmin: async () => ['admin@prueba.test', 'academia@healthcareexp.com'] }));
+// Inscripción de Nursing por pago (OXXO/SPEI acreditado): aquí solo se simula.
+vi.mock('../netlify/functions/_inscripciones.js', () => ({ inscribirPorPago: async () => ({ inscrito: false }) }));
 
 import tarea from '../netlify/functions/cobros-seguimiento.js';
 
@@ -129,13 +131,14 @@ describe('Seguimiento de pagos (recibo y carrito abandonado)', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('avisa que el precio especial termina a quien no terminó de pagar', async () => {
+  // Apagado el 1 dic (AVISO_FIN_PROMO = false): ya no sale el correo de fin de promo.
+  it('ya no avisa que el precio especial termina (aviso apagado)', async () => {
     vi.setSystemTime(new Date('2026-10-15T08:00:00-06:00')); // la promo de Step 1 termina esa noche
     falso.sesiones = [sesion('cs_promo')];
     await tarea();
     await tarea();
     const asuntos = falso.enviar.mock.calls.filter(([c]) => c.para[0] === 'ana@prueba.test').map(([c]) => c.asunto);
-    expect(asuntos.filter((a) => a.includes('precio especial'))).toHaveLength(1);
+    expect(asuntos.filter((a) => a.includes('precio especial'))).toHaveLength(0);
   });
 
   it('ignora cobros sin programa (anteriores o de Alumni Pass)', async () => {

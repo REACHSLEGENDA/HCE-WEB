@@ -30,6 +30,12 @@ import { sesionPendiente, metodoDeSesion, NOMBRE_METODO } from './_pagos.js';
 import { plantillaHce } from './_notificaciones.js';
 import { correosAvisoAdmin } from './_admins.js';
 import { promoPorTerminar } from './_promos.js';
+import { inscribirPorPago } from './_inscripciones.js';
+
+// Aviso automático de fin de promoción APAGADO (1 dic, Dra. Trejo: los correos
+// de promoción hay que diseñarlos bien antes de mandarlos). Para volver a
+// mandarlo: true.
+const AVISO_FIN_PROMO = false;
 
 const SITIO = 'https://healthcareexp.com';
 const HORA = 3600 * 1000;
@@ -99,6 +105,9 @@ async function bienvenidaNursingDiferida(db, s, email) {
     if (!data?.length) return;
     await removeFromList(email, LISTS.CARRITO_NURSING);
     await addToList(email, LISTS.INSCRITOS_NURSING);
+    // OXXO/SPEI ya acreditado (la sesión viene de Stripe): inscripción al curso
+    // de Nursing del portal, si hay uno marcado, y su correo de bienvenida.
+    await inscribirPorPago(db, { programa: 'nursing', email });
   } catch (err) {
     console.error('Bienvenida Nursing', s.id, err.message);
   }
@@ -274,7 +283,7 @@ export default async () => {
   }
 
   // 3. Fin del precio especial: a quien abandonó ese programa en los últimos 30 días.
-  for (const programa of Object.keys(PROGRAMAS)) {
+  for (const programa of AVISO_FIN_PROMO ? Object.keys(PROGRAMAS) : []) {
     const promo = promoPorTerminar(programa, new Date(ahora));
     if (!promo) continue;
     const { data: interesados } = await db.from('cobros_avisos').select('email')

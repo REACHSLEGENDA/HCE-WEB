@@ -1,0 +1,109 @@
+/* Correo de bienvenida del curso (Editar curso -> Alumnos). Usa los tokens
+   del panel, que ya cambian solos en modo oscuro. */
+
+.cbv {
+  margin-bottom: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-main);
+  min-width: 0;
+}
+
+.cbv-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-dark);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cbv-cabecera:hover { background: var(--bg-gray); }
+.cbv-cabecera:focus-visible { outline: 2px solid var(--primary-cyan); outline-offset: 2px; }
+.cbv-titulo { flex: 1; min-width: 0; font-weight: 700; font-size: .92rem; }
+
+.cbv-insignia {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-gray);
+  color: var(--text-muted);
+  font-size: .74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cbv-insignia--activo { background: rgba(5, 150, 105, .12); color: #059669; }
+
+.cbv-cuerpo { padding: 0 14px 16px; border-top: 1px solid var(--border-color); }
+.cbv-intro { margin-top: 12px; }
+
+.cbv-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.cbv-formulario { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cbv-formulario .crm-input-group input[type='text'] { width: 100%; min-width: 0; }
+.cbv-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.cbv-interruptor {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-gray);
+}
+.cbv-interruptor .lms-check { font-weight: 600 !important; }
+.cbv-ejemplo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+
+.cbv-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.cbv-acciones .btn-crm-action { display: inline-flex; align-items: center; gap: 6px; }
+.cbv-estado { color: var(--text-muted); font-size: .78rem; }
+
+.cbv-vista { position: sticky; top: 12px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cbv-asunto {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+}
+.cbv-asunto span { color: var(--text-muted); font-weight: 600; }
+/* El correo es claro aunque el panel esté en modo oscuro: así llega. */
+.cbv-iframe {
+  width: 100%;
+  height: 640px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: #f1f5f9;
+}
+
+/* Lista de inscritos: elegir alumnos y mandarles la bienvenida. */
+.inscritos-seleccion { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; border-style: solid; }
+.inscritos-seleccion > span { flex: 1 1 140px; }
+.inscritos-seleccion .btn-crm-action { display: inline-flex; align-items: center; gap: 6px; }
+.inscritos-marca { width: 36px; text-align: center; }
+.inscritos-marca input { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+.inscritos-bienvenida { display: inline-flex !important; align-items: center; gap: 4px; margin-top: 4px; color: #059669 !important; font-size: .74rem; font-weight: 600; }
+.inscritos-acciones { white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .cbv-rejilla { grid-template-columns: minmax(0, 1fr); }
+  .cbv-vista { position: static; }
+}
+
+@media (max-width: 560px) {
+  .cbv-cuerpo { padding: 0 10px 14px; }
+  .cbv-dos { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cbv-acciones .btn-crm-action { min-height: 44px; flex: 1 1 100%; justify-content: center; }
+  .cbv-ejemplo .btn-crm-action { min-height: 44px; }
+  .cbv-iframe { height: 520px; }
+  .inscritos-seleccion .btn-crm-action { min-height: 44px; flex: 1 1 100%; justify-content: center; }
+  .inscritos-acciones .icon-action-btn { min-width: 44px; min-height: 44px; }
+  .inscritos-marca input { width: 22px; height: 22px; }
+}

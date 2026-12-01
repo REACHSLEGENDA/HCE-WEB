@@ -25,6 +25,7 @@
     "@supabase/supabase-js": "^2.107.0",
     "@vimeo/player": "^2.30.4",
     "exceljs": "^4.4.0",
+    "fflate": "^0.8.3",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.8.0",
     "pdfjs-dist": "^4.10.38",

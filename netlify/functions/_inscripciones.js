@@ -7,6 +7,7 @@
 
 import { notificar } from './_notificaciones.js';
 import { cuentaHabilitada, accesoVigente } from './_supabase.js';
+import { enviarBienvenida, cursoDePrograma } from './_correoBienvenida.js';
 
 /**
  * La frase del correo de "inscrito" según si el curso ya se le abrió:
@@ -77,12 +78,66 @@ export async function inscribir(db, { userId, courseId, origen, stripeSessionId 
   // Aviso "inscrito a un curso", solo la primera vez. Al activar una cuenta
   // no se manda: el correo de cuenta activada ya lista sus cursos.
   if (!previa && avisar) {
+    // Si el curso tiene su correo de bienvenida activo, ese sale primero y
+    // reemplaza al correo general: enviarBienvenida da el aviso general por
+    // mandado a este alumno, así notificar() solo deja el aviso en la
+    // campanita (y los avisos para administradores, si hay). Si la
+    // bienvenida falla, el correo general sale como siempre.
+    await bienvenidaAlInscribir(db, { userId, courseId });
     const acceso = await textoAcceso(userId, courseId);
     await notificar(db, 'inscrito_curso', {
       userId, courseId, clave: `inscripcion:${courseId}`, variables: { acceso },
     });
   }
   return { nueva: !previa };
+}
+
+// Nunca lanza error: un fallo del correo no debe impedir la inscripción.
+async function bienvenidaAlInscribir(db, { userId, courseId }) {
+  try {
+    return await enviarBienvenida(db, { courseId, userIds: [userId], soloActivo: true, origen: 'inscripcion' });
+  } catch (err) {
+    console.error('Correo de bienvenida al inscribir:', err.message);
+    return { enviados: 0, error: err.message };
+  }
+}
+
+/**
+ * Programas que se cobran fuera del portal (ECMO Nursing): quien paga queda
+ * inscrito en el curso marcado para ese programa en su correo de bienvenida
+ * (Editar curso -> Alumnos -> Correo de bienvenida) y recibe ese correo.
+ *   - con cuenta en el portal: se inscribe (y la bienvenida sale al inscribir);
+ *   - sin cuenta: queda pre-inscrito (entra solo al registrarse con ese correo,
+ *     ver portal-register.js) y la bienvenida sale ya, con los pasos para
+ *     crear su cuenta. Al registrarse no se repite.
+ * Si ningún curso está marcado para el programa, no hace nada. Nunca lanza
+ * error: el registro del pago sigue aunque esto falle.
+ */
+export async function inscribirPorPago(db, { programa, email, nombre = '' }) {
+  try {
+    const correo = String(email || '').trim().toLowerCase();
+    if (!correo) return { inscrito: false, motivo: 'sin-correo' };
+    const courseId = await cursoDePrograma(db, programa);
+    if (!courseId) return { inscrito: false, motivo: 'sin-curso' };
+
+    // eq y no ilike: en ilike el "_" de un correo es comodín.
+    const { data: perfiles } = await db.from('profiles').select('id').eq('email', correo).limit(1);
+    const perfil = perfiles?.[0];
+    if (perfil?.id) {
+      await inscribir(db, { userId: perfil.id, courseId, origen: 'pago' });
+      return { inscrito: true, courseId };
+    }
+    const { error } = await db.from('preinscripciones').upsert(
+      [{ email: correo, course_id: courseId }],
+      { onConflict: 'email,course_id', ignoreDuplicates: true },
+    );
+    if (error) console.error('Pre-inscripción por pago:', error.message);
+    const r = await enviarBienvenida(db, { courseId, emails: [{ email: correo, nombre }], origen: 'pago' });
+    return { inscrito: false, preinscrito: !error, courseId, bienvenida: r };
+  } catch (err) {
+    console.error('Inscripción por pago', programa, err.message);
+    return { inscrito: false, error: err.message };
+  }
 }
 
 // Un cobro solo inscribe si de verdad está pagado y es de este curso. Sirve

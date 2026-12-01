@@ -6,9 +6,14 @@
 //
 // Lee con la llave de servicio, pero responde SOLO lo mínimo para verificar:
 // titular, curso, fecha de emisión, vigencia y folio. Nunca el correo, la
-// calificación ni otros datos del alumno.
+// calificación, el user_id ni otros datos del alumno.
+//
+// Además devuelve `diploma`: la imagen del certificado (si ya existe) y la
+// plantilla del curso para dibujarla si no. Así el QR "localiza el diploma
+// siempre en el portal": quien lo escanea ve el diploma y puede descargarlo
+// en PDF. La imagen solo lleva el nombre que ya mostramos, nada más privado.
 
-import { admin, json, isConfigured as supabaseListo } from './_supabase.js';
+import { admin, json, isConfigured as supabaseListo, esEsquemaFaltante } from './_supabase.js';
 
 // Los folios de cursos los genera certificado-emitir.js como `FOL-` + 6
 // dígitos (antes los generaba el aula con el mismo formato). Se acepta un
@@ -26,8 +31,82 @@ export function normalizarFolio(valor) {
 
 export const folioValido = (folio) => FORMATO_FOLIO.test(folio);
 
-const CON_VIGENCIA = 'folio, created_at, vigente_hasta, profiles:user_id (nombre_completo), courses:course_id (title)';
-const SIN_VIGENCIA = 'folio, created_at, profiles:user_id (nombre_completo), courses:course_id (title)';
+// `pdf_url` y `course_id` existen desde siempre en `certificates`; se leen
+// para armar `diploma`, pero NO se devuelven tal cual (ver imagenPublica).
+const CON_VIGENCIA = 'folio, created_at, vigente_hasta, pdf_url, course_id, profiles:user_id (nombre_completo), courses:course_id (title)';
+const SIN_VIGENCIA = 'folio, created_at, pdf_url, course_id, profiles:user_id (nombre_completo), courses:course_id (title)';
+
+// Plantilla del curso para dibujar el diploma (mismas columnas que usa
+// dibujarCertificado de src/lib/certificados.js).
+const COLUMNAS_PLANTILLA = 'certificado_template_url, certificado_x, certificado_y, certificado_font_size';
+
+const POSICIONES_QR = ['abajo-derecha', 'abajo-izquierda', 'arriba-derecha', 'arriba-izquierda'];
+
+/**
+ * URL de la imagen del diploma, o null si no hay una que mostrar. `pdf_url`
+ * queda vacía hasta que se dibuja la imagen y el aula viejo guardaba
+ * 'local-simulated'; solo se acepta una dirección http(s) real para que la
+ * página nunca pinte (ni descargue) algo que no es una imagen.
+ * Ojo: la ruta del bucket es `<user_id>/<curso>_<folio>.png`, así que la URL
+ * pública lleva el identificador interno del alumno (no su correo ni datos
+ * de contacto). Es la misma URL que ya era pública en el bucket.
+ */
+export function imagenPublica(pdfUrl) {
+  const valor = String(pdfUrl ?? '').trim();
+  if (!/^https?:\/\//i.test(valor)) return null;
+  try {
+    return new URL(valor).href;
+  } catch {
+    return null;
+  }
+}
+
+/** Número finito o null (las coordenadas pueden venir vacías). */
+const numero = (valor) => {
+  if (valor === '' || valor == null) return null;
+  const n = Number(valor);
+  return Number.isFinite(n) ? n : null;
+};
+
+/**
+ * Plantilla del curso y esquina del QR. Nunca hace fallar la verificación:
+ * si falta una columna o la tabla (migraciones viejas) o hay un error, se
+ * usan los valores de siempre (plantilla por defecto, QR abajo a la derecha).
+ */
+async function plantillaDelCurso(db, courseId) {
+  const plantilla = {
+    certificado_template_url: null,
+    certificado_x: null,
+    certificado_y: null,
+    certificado_font_size: null,
+    cert_qr_posicion: 'abajo-derecha',
+  };
+  if (courseId == null) return plantilla;
+
+  const [curso, reglas] = await Promise.all([
+    db.from('courses').select(COLUMNAS_PLANTILLA).eq('id', courseId).maybeSingle()
+      .then((r) => r, (err) => ({ error: err })),
+    // La esquina del QR vive en curso_reglas (certificados-requisitos.sql).
+    db.from('curso_reglas').select('cert_qr_posicion').eq('course_id', courseId).maybeSingle()
+      .then((r) => r, (err) => ({ error: err })),
+  ]);
+
+  if (curso.error) {
+    if (!esEsquemaFaltante(curso.error)) console.warn('Verificar: no se leyó la plantilla del curso:', curso.error.message);
+  } else if (curso.data) {
+    plantilla.certificado_template_url = imagenPublica(curso.data.certificado_template_url);
+    plantilla.certificado_x = numero(curso.data.certificado_x);
+    plantilla.certificado_y = numero(curso.data.certificado_y);
+    plantilla.certificado_font_size = numero(curso.data.certificado_font_size);
+  }
+
+  if (reglas.error) {
+    if (!esEsquemaFaltante(reglas.error)) console.warn('Verificar: no se leyó la esquina del QR:', reglas.error.message);
+  } else if (POSICIONES_QR.includes(reglas.data?.cert_qr_posicion)) {
+    plantilla.cert_qr_posicion = reglas.data.cert_qr_posicion;
+  }
+  return plantilla;
+}
 
 const cabeceras = (cache) => ({
   'Content-Type': 'application/json',
@@ -65,12 +144,19 @@ export async function consultarFolio(db, folio) {
   const perfil = Array.isArray(fila.profiles) ? fila.profiles[0] : fila.profiles;
   const curso = Array.isArray(fila.courses) ? fila.courses[0] : fila.courses;
 
+  const plantilla = await plantillaDelCurso(db, fila.course_id);
+
   return {
     folio: fila.folio,
     titular: perfil?.nombre_completo?.trim() || null,
     curso: curso?.title || null,
     emitido_en: fila.created_at || null,
     vigencia: estadoVigencia(fila.vigente_hasta),
+    diploma: {
+      imagen: imagenPublica(fila.pdf_url),
+      course_id: fila.course_id ?? null,
+      ...plantilla,
+    },
   };
 }
 

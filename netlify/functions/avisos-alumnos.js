@@ -16,6 +16,13 @@ import { notificar } from './_notificaciones.js';
 const HORA = 60 * 60 * 1000;
 const DIA = 24 * HORA;
 const TANDA = 40;
+// Menos correos (1 dic, Dra. Trejo: "si les llega a todo el mundo todo el
+// tiempo los vamos a hartar"): el resumen de los lunes solo va a quien entró
+// o se inscribió en los últimos 30 días, sin webinars, y no la misma semana
+// que su recordatorio de inactividad (recordatorios-diarios.js).
+const DIAS_SEMANAL = 30;
+// Webinar: misma regla que el panel (categoría o título con "webinar").
+const esWebinar = (titulo, categoria) => /webinar/i.test(`${categoria || ''} ${titulo || ''}`);
 const PORTAL = 'https://healthcareexp.com';
 
 async function hayNotificacion(db, evento) {
@@ -65,8 +72,11 @@ async function avances(db) {
     traerTodo(() => db.from('leccion_progreso').select('user_id, course_id, leccion_id, porcentaje, completada, actualizado_en')),
     traerTodo(() => db.from('student_progress').select('user_id, course_id, watch_percent, updated_at')),
     traerTodo(() => db.from('certificates').select('user_id, course_id')),
-    traerTodo(() => db.from('courses').select('id, title, activo')),
+    traerTodo(() => db.from('courses').select('id, title, activo, category_id')),
   ]);
+  // Sin la tabla de categorías solo se mira el título.
+  const categorias = await traerTodo(() => db.from('categories').select('id, name')).catch(() => []);
+  const nombreCategoria = new Map(categorias.map((c) => [String(c.id), c.name]));
   const cursoDe = new Map(cursos.map((c) => [Number(c.id), c]));
   const leccionesDe = new Map();
   for (const l of lecciones) {
@@ -111,6 +121,7 @@ async function avances(db) {
       courseId,
       titulo: curso?.title || 'tu curso',
       activo: curso?.activo !== false,
+      webinar: esWebinar(curso?.title, nombreCategoria.get(String(curso?.category_id))),
       inscritoEn: new Date(ins.created_at).getTime(),
       porcentaje,
       faltan,
@@ -154,7 +165,8 @@ export default async () => {
     }
 
     if (quiereCasi || (quiereSemanal && mx.dia === 1 && mx.hora >= 8 && mx.hora < 20)) {
-      const lista = (await avances(db)).filter((a) => a.activo && !a.terminado);
+      // Los webinars no llevan recordatorios de avance.
+      const lista = (await avances(db)).filter((a) => a.activo && !a.terminado && !a.webinar);
 
       // Te falta poco: 80% o más y 5 días sin actividad. Una vez por curso.
       if (quiereCasi) {
@@ -176,13 +188,18 @@ export default async () => {
       }
 
       // Avance semanal: los lunes, a quien tiene cursos sin terminar en los
-      // que entró (o se inscribió) en los últimos 60 días.
+      // que entró (o se inscribió) en los últimos DIAS_SEMANAL días y no
+      // recibió un recordatorio de inactividad en los últimos 7.
       if (quiereSemanal && mx.dia === 1 && mx.hora >= 8 && mx.hora < 20) {
         const prefijo = `avance:${mx.fecha}`;
         const listos = new Set((await yaAvisados(db, `${prefijo}:`)).map((x) => x.alumno));
+        const { data: inactivos } = await db.from('recordatorios').select('user_id')
+          .eq('tipo', 'inactividad').gte('enviado_en', new Date(ahora - 7 * DIA).toISOString());
+        const conRecordatorio = new Set((inactivos || []).map((r) => r.user_id));
         const porAlumno = new Map();
         for (const a of lista) {
-          if (Math.max(a.ultima, a.inscritoEn) < ahora - 60 * DIA) continue;
+          if (Math.max(a.ultima, a.inscritoEn) < ahora - DIAS_SEMANAL * DIA) continue;
+          if (conRecordatorio.has(a.userId)) continue;
           if (!porAlumno.has(a.userId)) porAlumno.set(a.userId, []);
           porAlumno.get(a.userId).push(a);
         }

@@ -12,7 +12,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import NotFound from './NotFound';
 import { useSEO } from '../hooks/useSEO';
-import { AUTOR, CONSULTAS, FAQ_ECMO, FAQ_PROGRAMAS, PROGRAMAS_CTA, consultaPorSlug } from '../data/consultas';
+import { AUTOR, CONSULTAS, CONSULTAS_PUBLICAS, FAQ_ECMO, FAQ_PROGRAMAS, PROGRAMAS_CTA, consultaPorSlug } from '../data/consultas';
 import { HOSPITALES_H1, HOSPITALES_TEXTO, PROGRAMAS, PROGRAMAS_H1, PROGRAMAS_TEXTO } from '../data/programas';
 import './Consultas.css';
 
@@ -492,7 +492,7 @@ export function PreguntasFrecuentes() {
                         </summary>
                         <div className="cs-faq-respuesta">
                           <p>{conEnlaces(f.respuesta)}</p>
-                          {consulta && <Link to={`/consultas/${consulta.slug}`}>Leer la consulta: {consulta.tituloCorto} <ArrowRight size={14} aria-hidden="true" /></Link>}
+                          {consulta && CONSULTAS_PUBLICAS && <Link to={`/consultas/${consulta.slug}`}>Leer la consulta: {consulta.tituloCorto} <ArrowRight size={14} aria-hidden="true" /></Link>}
                         </div>
                       </details>
                     );
@@ -518,7 +518,7 @@ export function PreguntasFrecuentes() {
               <div className="cs-posters cs-posters--lista">
                 {PROGRAMAS.map((p) => <TarjetaPrograma key={p.id} p={p} />)}
               </div>
-              <Link to="/consultas" className="cs-abrir">Ver todas las consultas <ArrowRight size={16} /></Link>
+              {CONSULTAS_PUBLICAS && <Link to="/consultas" className="cs-abrir">Ver todas las consultas <ArrowRight size={16} /></Link>}
             </aside>
           </div>
         </section>
@@ -593,10 +593,14 @@ export function Programas() {
                       <div><dt>Modalidad</dt><dd>{p.modalidad}</dd></div>
                       <div><dt>Inicio</dt><dd>{p.inicio}</dd></div>
                     </dl>
-                    <p className="cs-codigo">Consultas relacionadas</p>
-                    <div className="cs-relacionadas">
-                      {p.consultas.map(consultaPorSlug).filter(Boolean).map((c) => <Link key={c.slug} to={`/consultas/${c.slug}`}>{c.tituloCorto}</Link>)}
-                    </div>
+                    {CONSULTAS_PUBLICAS && (
+                      <>
+                        <p className="cs-codigo">Consultas relacionadas</p>
+                        <div className="cs-relacionadas">
+                          {p.consultas.map(consultaPorSlug).filter(Boolean).map((c) => <Link key={c.slug} to={`/consultas/${c.slug}`}>{c.tituloCorto}</Link>)}
+                        </div>
+                      </>
+                    )}
                     <Link to={p.ruta} className="cs-boton-azul cs-programa-boton">Ver programa <ArrowRight size={16} /></Link>
                   </div>
                 </article>
@@ -669,10 +673,12 @@ export function ParaHospitales() {
             <div className="cs-posters">
               {PROGRAMAS.map((p) => <TarjetaPrograma key={p.id} p={p} />)}
             </div>
-            <div className="cs-cta-medio cs-cta-medio--ancho">
-              <p>Lee primero: qué necesita un hospital para arrancar un programa de ECMO.</p>
-              <Link to="/consultas/programa-ecmo-hospital">Programa de ECMO en tu hospital <ArrowRight size={15} /></Link>
-            </div>
+            {CONSULTAS_PUBLICAS && (
+              <div className="cs-cta-medio cs-cta-medio--ancho">
+                <p>Lee primero: qué necesita un hospital para arrancar un programa de ECMO.</p>
+                <Link to="/consultas/programa-ecmo-hospital">Programa de ECMO en tu hospital <ArrowRight size={15} /></Link>
+              </div>
+            )}
           </div>
         </section>
         <BandaFinal titulo="Cuéntanos de tu equipo y armamos la propuesta." />

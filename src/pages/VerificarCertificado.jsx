@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ShieldCheck, SearchX, Search, RefreshCw, CalendarDays, BookOpen, UserRound, Hash,
-  Clock, CircleAlert, QrCode, Info,
+  Clock, CircleAlert, QrCode, Info, Download, Award,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useSEO } from '../hooks/useSEO';
-import { normalizarFolio, folioValido } from '../lib/certificados';
+import { normalizarFolio, folioValido, descargarCertificadoPdf } from '../lib/certificados';
 import './VerificarCertificado.css';
 
 /* ---------------------------------------------------------------------------
@@ -16,8 +16,10 @@ import './VerificarCertificado.css';
  * A esta página lleva el QR del certificado en PDF. Cualquiera (un hospital,
  * un empleador) comprueba sin iniciar sesión que el folio existe en nuestro
  * registro. Solo se muestra lo que devuelve certificado-verificar: titular,
- * curso, fecha de emisión, vigencia y folio. Va con noindex: los nombres de
- * los alumnos no deben salir en buscadores.
+ * curso, fecha de emisión, vigencia, folio y el diploma (imagen y plantilla
+ * para descargarlo en PDF). Así el QR siempre localiza el diploma en el
+ * portal. Va con noindex: los nombres de los alumnos no deben salir en
+ * buscadores.
  * ------------------------------------------------------------------------ */
 
 const ENDPOINT = '/.netlify/functions/certificado-verificar';
@@ -38,6 +40,94 @@ function Vigencia({ vigencia }) {
     return <span className="vc-chip vc-chip--aviso">Vencido el {fechaLarga(hasta)}</span>;
   }
   return <span className="vc-chip vc-chip--info">Permanente (sin fecha de vencimiento)</span>;
+}
+
+/**
+ * Imagen del diploma y botón para descargarlo en PDF (con el QR que vuelve
+ * a esta página). Usa la misma descargarCertificadoPdf del portal del alumno:
+ * si el certificado aún no tiene imagen, la dibuja con la plantilla del
+ * curso. Esa función también intenta guardar la imagen; sin sesión la subida
+ * falla, queda en console.warn y el PDF se entrega igual.
+ */
+function Diploma({ cert }) {
+  const diploma = cert.diploma;
+  // Se recuerda QUÉ imagen falló (borrada del bucket, sin red): si llega
+  // otra, se vuelve a intentar sin tener que limpiar el estado en un efecto.
+  const [imagenFallida, setImagenFallida] = useState(null);
+  const [descarga, setDescarga] = useState({ estado: 'listo', mensaje: '' });
+
+  if (!diploma) return null;
+  const imagen = diploma.imagen && diploma.imagen !== imagenFallida ? diploma.imagen : null;
+  const descargando = descarga.estado === 'descargando';
+
+  const descargar = async () => {
+    if (descargando) return;
+    setDescarga({ estado: 'descargando', mensaje: '' });
+    try {
+      // Sin id ni user_id: la página pública no los recibe (ni los necesita
+      // para dibujar el PDF).
+      await descargarCertificadoPdf({
+        certificado: { folio: cert.folio, pdf_url: diploma.imagen, course_id: diploma.course_id },
+        curso: {
+          id: diploma.course_id,
+          certificado_template_url: diploma.certificado_template_url,
+          certificado_x: diploma.certificado_x,
+          certificado_y: diploma.certificado_y,
+          certificado_font_size: diploma.certificado_font_size,
+          cert_qr_posicion: diploma.cert_qr_posicion,
+        },
+        nombre: cert.titular || '',
+        // Nunca guarda la imagen desde aquí (un admin con sesión dejaría un
+        // archivo suelto en el bucket).
+        subirImagen: false,
+      });
+      setDescarga({ estado: 'listo', mensaje: '' });
+    } catch (err) {
+      console.error('No se pudo descargar el certificado:', err);
+      setDescarga({
+        estado: 'error',
+        mensaje: err?.message || 'No se pudo generar el PDF. Intenta de nuevo en un momento.',
+      });
+    }
+  };
+
+  return (
+    <div className="vc-diploma">
+      <h3 className="vc-diploma-titulo"><Award size={18} aria-hidden="true" /> Diploma</h3>
+      {imagen ? (
+        <a className="vc-diploma-marco" href={imagen} target="_blank" rel="noopener noreferrer" title="Ver el diploma en tamaño completo">
+          <img
+            src={imagen}
+            alt={`Diploma de ${cert.titular || 'la persona titular'}${cert.curso ? ` del curso ${cert.curso}` : ''}`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setImagenFallida(diploma.imagen)}
+          />
+        </a>
+      ) : (
+        <p className="vc-nota">
+          <Info size={16} aria-hidden="true" />
+          La vista previa del diploma aún no está disponible, pero puedes descargarlo en PDF.
+        </p>
+      )}
+      <button
+        type="button"
+        className="vc-btn vc-btn--primario vc-btn--descarga"
+        onClick={descargar}
+        disabled={descargando}
+        aria-busy={descargando}
+      >
+        <Download size={18} aria-hidden="true" />
+        {descargando ? 'Preparando el PDF…' : 'Descargar certificado (PDF)'}
+      </button>
+      {descarga.estado === 'error' && (
+        <p className="vc-nota vc-nota--aviso" role="alert">
+          <CircleAlert size={16} aria-hidden="true" />
+          {descarga.mensaje}
+        </p>
+      )}
+    </div>
+  );
 }
 
 function Buscador({ inicial }) {
@@ -204,6 +294,9 @@ export default function VerificarCertificado() {
                 <Info size={16} aria-hidden="true" />
                 Revisa que el nombre coincida con el de la persona que presenta el certificado.
               </p>
+
+              {/* key: al cambiar de folio no se arrastra el estado de la descarga anterior. */}
+              <Diploma key={cert.folio} cert={cert} />
             </section>
           )}
 
@@ -283,7 +376,8 @@ export default function VerificarCertificado() {
               <li>
                 <ShieldCheck size={18} aria-hidden="true" />
                 <span>
-                  Por privacidad solo mostramos el nombre del titular, el curso, la fecha de emisión y la vigencia.
+                  Por privacidad solo mostramos el nombre del titular, el curso, la fecha de emisión, la vigencia
+                  y el diploma, que puedes descargar en PDF.
                 </span>
               </li>
             </ul>

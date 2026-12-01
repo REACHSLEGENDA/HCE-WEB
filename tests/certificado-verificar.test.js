@@ -4,7 +4,8 @@ import { consultarFolio, normalizarFolio, folioValido, estadoVigencia, handler }
 function base(...resultados) {
   const limit = vi.fn();
   resultados.forEach(r => limit.mockResolvedValueOnce(r));
-  const consulta = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(), limit };
+  // maybeSingle: plantilla del curso y curso_reglas (sin fila = valores de siempre).
+  const consulta = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(), limit, maybeSingle: vi.fn().mockResolvedValue({ data: null }) };
   return { from: vi.fn(() => consulta), consulta };
 }
 
@@ -15,10 +16,15 @@ describe('Verificación pública de certificados', () => {
     expect(folioValido('../../profiles')).toBe(false);
     expect((await handler({ httpMethod: 'GET', queryStringParameters: { folio: '../../profiles' } })).statusCode).toBe(400);
   });
-  it('solo devuelve titular, curso, fechas, vigencia y folio, aunque la base incluya otros datos', async () => {
-    const db = base({ data: [{ folio: 'FOL-123456', created_at: '2026-10-15', profiles: { nombre_completo: 'Ana López', email: 'privado@prueba.test', rfc: 'privado' }, courses: [{ title: 'ECMO' }], score: 95, pdf_url: 'privada', user_id: 'privado' }] });
+  it('solo devuelve titular, curso, fechas, vigencia, folio y el diploma, aunque la base incluya otros datos', async () => {
+    const db = base({ data: [{ folio: 'FOL-123456', created_at: '2026-10-15', profiles: { nombre_completo: 'Ana López', email: 'privado@prueba.test', rfc: 'privado' }, courses: [{ title: 'ECMO' }], score: 95, pdf_url: 'privada', user_id: 'privado', course_id: 7 }] });
     const r = await consultarFolio(db, 'FOL-123456');
-    expect(r).toEqual({ folio: 'FOL-123456', titular: 'Ana López', curso: 'ECMO', emitido_en: '2026-10-15', vigencia: { estado: 'permanente', hasta: null } });
+    expect(r).toEqual({
+      folio: 'FOL-123456', titular: 'Ana López', curso: 'ECMO', emitido_en: '2026-10-15', vigencia: { estado: 'permanente', hasta: null },
+      // 'privada' no es una URL: no hay imagen que mostrar.
+      diploma: { imagen: null, course_id: 7, certificado_template_url: null, certificado_x: null, certificado_y: null, certificado_font_size: null, cert_qr_posicion: 'abajo-derecha' },
+    });
+    expect(JSON.stringify(r)).not.toMatch(/privad/);
     expect(db.consulta.eq).toHaveBeenCalledWith('folio', 'FOL-123456');
   });
   it('tolera el esquema sin vigencia y distingue folio inexistente de error de red', async () => {

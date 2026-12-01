@@ -2,6 +2,7 @@ import { ChevronRight, ArrowUpRight, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './Footer.css';
 import { DEFINICION_HCE } from '../data/programas';
+import { CONSULTAS_PUBLICAS } from '../data/consultasVisibles';
 
 const Footer = () => {
   return (
@@ -29,7 +30,7 @@ const Footer = () => {
             <h4>Navegación</h4>
             <ul className="f-nav">
               <li><Link to="/programas"><ChevronRight size={12} /> Programas</Link></li>
-              <li><Link to="/consultas"><ChevronRight size={12} /> Consultas de ECMO</Link></li>
+              {CONSULTAS_PUBLICAS && <li><Link to="/consultas"><ChevronRight size={12} /> Consultas de ECMO</Link></li>}
               <li><Link to="/preguntas-frecuentes"><ChevronRight size={12} /> Preguntas frecuentes</Link></li>
               <li><Link to="/para-hospitales"><ChevronRight size={12} /> Para hospitales</Link></li>
               <li><Link to="/aviso-de-privacidad"><ChevronRight size={12} /> Privacidad</Link></li>

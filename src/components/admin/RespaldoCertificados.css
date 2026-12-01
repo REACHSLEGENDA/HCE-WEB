@@ -1,0 +1,33 @@
+/* Respaldo de certificados (pestaña Certificado del curso). Se ve bien
+   desde 375 px: en celular los campos y botones ocupan todo el ancho. */
+
+.rcz { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 4px 0 16px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-white, #fff); color: var(--text-dark); font-size: 0.86rem; }
+.rcz-titulo { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text-dark); font-size: 0.95rem; font-weight: 700; }
+.rcz-nota { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
+.rcz-error { color: #b91c1c; }
+.rcz-fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
+.rcz-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 0 1 260px; font-weight: 600; }
+.rcz-campo span { font-size: 0.78rem; color: var(--text-muted); }
+.rcz-campo select, .rcz-campo input { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-dark); font: inherit; }
+.rcz-boton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+.rcz-progreso { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; }
+.rcz-progreso progress { width: 100%; height: 10px; accent-color: var(--primary-cyan, #00bcd4); }
+.rcz-progreso span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rcz-progreso small { grid-column: 1 / -1; color: var(--text-muted); }
+
+.rcz-resultado { padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--primary-cyan, #00bcd4); background: var(--bg-gray); overflow-wrap: anywhere; }
+.rcz-resultado.aviso { border-left-color: var(--accent-orange, #f59e0b); }
+.rcz-resultado p { margin: 0; }
+.rcz-resultado ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
+
+.rcz-mensual { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.rcz-mensual > summary { display: flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; color: var(--text-dark); font-weight: 600; }
+.rcz-mensual[open] > summary { margin-bottom: 8px; }
+.rcz-mensual .rcz-fila { margin-top: 8px; }
+.rcz-mensual .rcz-resultado { margin-top: 8px; }
+
+@media (max-width: 560px) {
+  .rcz-campo { flex: 1 1 100%; }
+  .rcz-boton { width: 100%; min-height: 44px; }
+}

@@ -14,6 +14,8 @@
 
 import { FAQ_NURSING_TEXTO } from './nursing.js';
 
+export { CONSULTAS_PUBLICAS } from './consultasVisibles.js';
+
 export const AUTOR = 'Equipo académico de HCE – Healthcare Training Experience';
 
 // Revisión médica de todas las consultas (24 nov 2026). Su ficha está en

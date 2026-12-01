@@ -21,6 +21,7 @@
 
 import { admin, usuarioDesdeToken, adminDesdeToken, cuentaHabilitada, accesoVigente, esEsquemaFaltante, registrarAccionAdmin, json, isConfigured as supabaseListo } from './_supabase.js';
 import { traerTodo } from './_consultas.js';
+import { enviarCorreoCertificado } from './_correoCertificado.js';
 
 const BUCKET = 'certificates';
 // Igual que UMBRAL_VIDEO de src/lib/lecciones.js.
@@ -79,8 +80,12 @@ function vigenciaDesdeHoy(meses) {
  * Crea el certificado (folio único, vigencia del curso, imagen pendiente) y
  * deja el evento para las métricas. Si otro proceso alcanza a tomar el mismo
  * folio entre la revisión y la inserción, se intenta con otro.
+ *
+ * Con `avisarPorCorreo`, el alumno recibe su certificado por correo como
+ * respaldo (_correoCertificado.js; los webinars no). Solo cuando esta llamada
+ * insertó el certificado: si ya existía, no se repite.
  */
-async function crearCertificado(db, { userId, curso, score, registrarEvento, emitidoPor }) {
+async function crearCertificado(db, { userId, curso, score, registrarEvento, emitidoPor, avisarPorCorreo = false, correoRespaldo = null }) {
   const vigenteHasta = vigenciaDesdeHoy(curso.vigencia_meses);
   let ultimoError = null;
 
@@ -115,6 +120,14 @@ async function crearCertificado(db, { userId, curso, score, registrarEvento, emi
         datos: { folio: certificado.folio, calificacion: score, origen: 'servidor', ...(emitidoPor ? { emitido_por: emitidoPor } : {}) },
       }]);
       if (errEvento) console.error('No se pudo registrar el certificado en las métricas:', errEvento.message);
+    }
+    if (avisarPorCorreo) {
+      // El certificado ya quedó guardado: un fallo del correo solo se registra.
+      try {
+        await enviarCorreoCertificado(db, { userId, curso, certificado, correoRespaldo });
+      } catch (err) {
+        console.error('No se pudo mandar el certificado por correo:', err.message);
+      }
     }
     return certificado;
   }
@@ -534,6 +547,8 @@ export const handler = async (event) => {
         score,
         registrarEvento: alumno.rol !== 'admin',
         emitidoPor: 'admin',
+        // También cuando lo emite un administrador a mano: es el diploma del alumno.
+        avisarPorCorreo: alumno.rol !== 'admin',
       });
       await registrarAccionAdmin({
         adminId: administrador.id,
@@ -588,8 +603,11 @@ export const handler = async (event) => {
       userId: user.id,
       curso,
       score: calificacionEntera(score),
-      // Los administradores no cuentan en las métricas.
+      // Los administradores no cuentan en las métricas ni reciben el correo
+      // (suelen estar revisando el curso).
       registrarEvento: !esAdmin,
+      avisarPorCorreo: !esAdmin,
+      correoRespaldo: user.email || null,
     });
     return json(200, { certificado, nuevo: true });
   } catch (err) {

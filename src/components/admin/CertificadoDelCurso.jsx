@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { BadgeCheck, CircleSlash } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { cargarReglasCurso, describirRequisitos, POSICIONES_QR } from '../../lib/reglas';
+import RespaldoCertificados from './RespaldoCertificados';
 import './RequisitosCertificado.css';
 
 /**
  * Pestaña "Certificado": si el curso lo entrega y qué pide (solo lectura; se
  * edita en Reglas → Certificado). Si no lo entrega, la plantilla (children)
- * se oculta. Un curso nuevo, sin guardar, muestra la plantilla.
+ * se oculta. Un curso nuevo, sin guardar, muestra la plantilla. Si lo
+ * entrega, también el respaldo en ZIP de los certificados emitidos.
  */
 export default function CertificadoDelCurso({ courseId, preguntas = 0, recarga, onIrReglas, children }) {
   const [estado, setEstado] = useState({ cargando: !!courseId, reglas: null, lecciones: [] });
@@ -60,6 +62,9 @@ export default function CertificadoDelCurso({ courseId, preguntas = 0, recarga, 
           </button>
         )}
       </div>
+      {/* Respaldo en ZIP de lo ya emitido: solo si el curso entrega
+          certificado (el componente mismo se aparta en los webinars). */}
+      {entrega && <RespaldoCertificados key={courseId} courseId={courseId} />}
       {entrega ? children : (
         <details className="cc-plantilla">
           <summary>Ver la plantilla de todos modos</summary>

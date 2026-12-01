@@ -1,5 +1,7 @@
 import { LISTS, isConfigured, buildAttributes, upsertContact, addToList, removeFromList } from './_brevo.js';
 import { estadoPago } from './_pagos.js';
+import { admin, isConfigured as supabaseListo } from './_supabase.js';
+import { inscribirPorPago } from './_inscripciones.js';
 
 export const handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -32,6 +34,19 @@ export const handler = async (event) => {
     }
 
     await addToList(email, LISTS.INSCRITOS_NURSING);
+
+    // Inscripción al curso de Nursing del portal (si en el panel hay un curso
+    // marcado como Nursing) y su correo de bienvenida. Esta función es pública:
+    // solo se inscribe si Stripe confirma que ESA sesión está pagada, es de
+    // Nursing y es del mismo correo; se usa el correo de Stripe, no el del
+    // formulario. Nunca falla el registro (inscribirPorPago no lanza).
+    if (supabaseListo() && pago?.pagado && pago.programa === 'nursing' && pago.email && pago.email === String(email).trim().toLowerCase()) {
+      await inscribirPorPago(admin(), {
+        programa: 'nursing',
+        email: pago.email,
+        nombre: [payload.nombres, payload.apellidos].filter(Boolean).join(' '),
+      });
+    }
 
     return { statusCode: 200, body: JSON.stringify({ ok: true }) };
 

@@ -2,7 +2,8 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import CookieBanner from './components/CookieBanner';
 import Home from './pages/Home';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { CONSULTAS_PUBLICAS } from './data/consultasVisibles';
 import { MarcaProvider, hostDeDivision } from './context/MarcaContext';
 import { conReintento } from './lib/versionNueva';
 import { NotificationProvider } from './context/NotificationContext';
@@ -213,6 +214,23 @@ const LimiteDeErrores = ({ children }) => {
 // En la dirección de una división, el inicio es la entrada a su portal.
 const Inicio = () => (hostDeDivision() ? <Navigate to="/login" replace /> : <Home />);
 
+// Consultas ocultas (src/data/consultas.js, CONSULTAS_PUBLICAS): un
+// administrador con sesión las ve como borrador; los demás van al inicio.
+function ConsultasBorrador({ children }) {
+  const { profile, loading } = useAuth();
+  if (CONSULTAS_PUBLICAS) return children;
+  if (loading) return null;
+  if (profile?.rol !== 'admin') return <Navigate to="/" replace />;
+  return (
+    <>
+      <div role="note" style={{ position: 'sticky', top: 0, zIndex: 1000, padding: '10px 16px', background: '#fef3c7', color: '#92400e', fontWeight: 700, textAlign: 'center', fontSize: '14px' }}>
+        Borrador: las consultas están ocultas y solo las ven los administradores.
+      </div>
+      {children}
+    </>
+  );
+}
+
 function App() {
   return (
     <Router>
@@ -282,8 +300,8 @@ function App() {
               <Route path="/verificar" element={<VerificarCertificado />} />
               <Route path="/verificar/:folio" element={<VerificarCertificado />} />
               {/* Consultas, preguntas frecuentes, programas y hospitales (SEO: src/data/seo.js). */}
-              <Route path="/consultas" element={<Consultas />} />
-              <Route path="/consultas/:slug" element={<Consultas />} />
+              <Route path="/consultas" element={<ConsultasBorrador><Consultas /></ConsultasBorrador>} />
+              <Route path="/consultas/:slug" element={<ConsultasBorrador><Consultas /></ConsultasBorrador>} />
               <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes />} />
               <Route path="/programas" element={<ProgramasHub />} />
               <Route path="/para-hospitales" element={<ParaHospitales />} />

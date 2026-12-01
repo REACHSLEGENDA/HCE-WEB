@@ -8,7 +8,7 @@
 // `archivos` son las fuentes de cada página: su último commit es el lastmod
 // del sitemap. Cambia fechas y textos aquí cuando cambien en el sitio.
 
-import { AUTOR, CONSULTAS, FAQ_ECMO, FAQ_PROGRAMAS, PROGRAMAS_CTA, REVISORA } from './consultas.js';
+import { AUTOR, CONSULTAS, CONSULTAS_PUBLICAS, FAQ_ECMO, FAQ_PROGRAMAS, PROGRAMAS_CTA, REVISORA } from './consultas.js';
 import { DEFINICION_HCE, HOSPITALES_H1, HOSPITALES_TEXTO, PROGRAMAS, PROGRAMAS_H1, PROGRAMAS_TEXTO } from './programas.js';
 import { INSTRUCTORES } from './instructores.js';
 import { FAQ_NURSING_TEXTO, NURSING, precioNursing } from './nursing.js';
@@ -115,11 +115,11 @@ const personas = () => INSTRUCTORES.map((i) => ({
 const fichaPrograma = (p) => ({
   respuesta: p.resumen,
   ficha: [['Para quién', p.publico], ['Modalidad', p.modalidad], ['Inicio', p.inicio], ['Distintivo', p.distintivo]],
-  enlaces: p.consultas.map((s) => CONSULTAS.find((c) => c.slug === s)).filter(Boolean).map((c) => ({ ruta: `/consultas/${c.slug}`, texto: c.tituloCorto })),
+  enlaces: (CONSULTAS_PUBLICAS ? p.consultas : []).map((s) => CONSULTAS.find((c) => c.slug === s)).filter(Boolean).map((c) => ({ ruta: `/consultas/${c.slug}`, texto: c.tituloCorto })),
 });
 
 // ---------------------------------------------------------------------------
-export const PAGINAS = [
+const TODAS_LAS_PAGINAS = [
   {
     ruta: '/',
     titulo: 'HCE – Healthcare Training Experience | Cursos de ECMO y cuidados críticos',
@@ -343,5 +343,8 @@ export function jsonLdDe(pagina) {
   // Quita campos vacíos (undefined) para que el JSON quede limpio.
   return JSON.parse(JSON.stringify({ '@context': 'https://schema.org', '@graph': [ORGANIZACION, ...extra] }));
 }
+
+// Las consultas ocultas no generan página estática ni entran al sitemap.
+export const PAGINAS = TODAS_LAS_PAGINAS.filter((p) => CONSULTAS_PUBLICAS || !p.ruta.startsWith('/consultas'));
 
 export const paginaPorRuta = (ruta) => PAGINAS.find((p) => p.ruta === ruta);
