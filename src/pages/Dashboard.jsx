@@ -67,6 +67,7 @@ import CalendarioAlumno from '../components/CalendarioAlumno';
 import { ZONAS, zonaDelEquipo, recordarZona, fechaEnZona, formatearFechaHora } from '../lib/zonaHoraria';
 import { FranjaVistaAlumno } from '../components/CambioVista';
 import TestimonioPortal from '../components/TestimonioPortal';
+import TutorialesPortal from '../components/TutorialesPortal';
 import { cargarReglasCursos, cargarLugaresOcupados, cargarMisSolicitudes, cargarMiApertura, reglasDe } from '../lib/reglas';
 import { leerVistaAlumno } from '../lib/vista';
 import InicioAlumno, { TarjetaMiCurso } from '../components/InicioAlumno';
@@ -118,6 +119,8 @@ const MENU_ALUMNO = [
     { id: 'profile', label: 'Mi perfil', icon: UserIcon },
     { id: 'settings', label: 'Configuración', icon: Settings },
     { id: 'ayuda', label: 'Ayuda', icon: LifeBuoy },
+    // Videos de ayuda (1 dic, Dra. Trejo).
+    { id: 'tutoriales', label: 'Tutoriales', icon: PlayCircle },
   ] },
 ];
 const PESTANAS_ALUMNO = MENU_ALUMNO.flatMap((g) => g.items.map((i) => i.id));
@@ -791,6 +794,7 @@ const Dashboard = () => {
       case 'certificates': return 'Certificados';
       case 'mensajes': return 'Mensajes';
       case 'testimonio': return 'Deja tu testimonio';
+      case 'tutoriales': return 'Tutoriales';
       case 'calendario': return 'Calendario';
       case 'profile': return 'Mi Perfil';
       case 'settings': return 'Configuración';
@@ -1756,6 +1760,13 @@ const Dashboard = () => {
                 notificar={showToast}
                 onLeidos={() => contarNoLeidos(user.id).then(setMensajesNoLeidos)}
               />
+            </div>
+          )}
+
+          {activeTab === 'tutoriales' && (
+            <div className="dashboard-view">
+              <TituloSeccion etiqueta="Mi cuenta" titulo="Tutoriales" descripcion="Videos cortos para aprender a usar el Portal HCE." />
+              <TutorialesPortal />
             </div>
           )}
 

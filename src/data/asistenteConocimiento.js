@@ -145,6 +145,20 @@ const ALUMNO = [
     ir: irAlumno('testimonio', 'Ir a Deja tu testimonio'),
   },
   {
+    id: 'f-ver-tutoriales',
+    tipo: 'flujo',
+    roles: ['alumno'],
+    pantallas: ['alumno:tutoriales', 'alumno:ayuda'],
+    titulo: 'Videos tutoriales del portal',
+    claves: ['tutoriales', 'video tutorial', 'videos de ayuda', 'como instalar la app', 'instalar el portal', 'video de como usar el portal'],
+    pasos: [
+      'En el menú del portal entra a **Tutoriales** (en el celular está en **Más**).',
+      'Ahí están los videos: **cómo entrar al portal e instalarlo como app** y **cómo dejar tu testimonio**.',
+    ],
+    nota: 'En el celular los videos se ven en vertical.',
+    ir: irAlumno('tutoriales', 'Ir a Tutoriales'),
+  },
+  {
     id: 'p-correo-no-llega',
     tipo: 'problema',
     roles: ['alumno', 'publico'],

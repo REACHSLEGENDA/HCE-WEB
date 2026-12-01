@@ -1032,3 +1032,9 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - Pestaña "Examen final" del editor de cursos: ahora "Examen final (antiguo)" y solo aparece si el curso
   todavía tiene preguntas en courses.questions (para convertirlas en lección). EditorCursoPestanas recibe
   `ocultas`; prepararEditorCurso no abre esa pestaña si el curso no tiene esas preguntas.
+
+## 30. 1 dic 2026 — Claude, SUBIDO
+- Portal del alumno → "Tutoriales" (Mi cuenta; en el celular, en "Más"): TutorialesPortal.jsx con los videos
+  de public/tutoriales (primer acceso + instalar como app, y dejar testimonio). En el celular usa la versión
+  vertical. Para agregar otro: subir el MP4 y su portada a public/tutoriales y sumarlo a TUTORIALES.
+  Entrada del asistente f-ver-tutoriales.
