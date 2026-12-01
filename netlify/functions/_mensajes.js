@@ -55,23 +55,66 @@ export async function nombreDestino(db, tipo, id) {
   return data?.nombre_completo || data?.email || 'Usuario';
 }
 
+// Fecha y hora del envío en la hora del centro de México.
+const fechaEnvio = (fecha = new Date()) => `${fecha.toLocaleString('es-MX', {
+  timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit',
+})} (hora del centro de México)`;
+
+// "Curso: X" -> fila "Curso" con X; un mensaje personal no lleva fila.
+function filaDestino(destinoTipo, destinoNombre) {
+  const sinPrefijo = String(destinoNombre || '').replace(/^(Curso|Grupo):\s*/, '');
+  if (destinoTipo === 'curso') return ['Curso', sinPrefijo];
+  if (destinoTipo === 'grupo') return ['Grupo', sinPrefijo];
+  if (destinoTipo === 'todos') return ['Para', 'Todos los alumnos del portal'];
+  if (destinoTipo === 'admins') return ['Para', 'Administradores'];
+  return ['Para', 'Mensaje personal para ti'];
+}
+
+/**
+ * HTML de la copia por correo (1 dic: con saludo, de quién, de qué curso o
+ * grupo, fecha y cómo responder). {{ params.SALUDO }} lo llena Brevo para
+ * cada destinatario.
+ */
+export function htmlCopiaMensaje({ asunto, texto, adjuntoNombre = null, destinoTipo, destinoNombre, enviadoEn = new Date() }) {
+  const filas = [
+    ['De', `${NOMBRE_ACADEMIA} (${CORREO_ACADEMIA})`],
+    filaDestino(destinoTipo, destinoNombre),
+    ['Enviado', fechaEnvio(enviadoEn)],
+    ...(adjuntoNombre ? [['Adjunto', `${adjuntoNombre} (ábrelo en tu portal)`]] : []),
+  ];
+  const tabla = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">'
+    + filas.map(([etiqueta, valor], i) => `<tr><td style="padding:${i ? 6 : 12}px 16px ${i === filas.length - 1 ? 12 : 6}px;font-size:13px;color:#64748b;width:72px;vertical-align:top;">${escaparHtml(etiqueta)}</td>`
+      + `<td style="padding:${i ? 6 : 12}px 16px ${i === filas.length - 1 ? 12 : 6}px 0;font-size:14px;color:#0f172a;font-weight:600;">${escaparHtml(valor)}</td></tr>`).join('')
+    + '</table>';
+  const contenido = `<p style="margin:0 0 6px;color:#64748b;font-size:13px;">Mensaje de ${NOMBRE_ACADEMIA}</p>`
+    + '<p style="margin:0 0 10px;font-size:15px;color:#334155;">{{ params.SALUDO }}</p>'
+    + `<h2 style="margin:0 0 16px;font-size:20px;line-height:1.35;color:#0f172a;">${escaparHtml(asunto)}</h2>`
+    + tabla
+    + formatoAHtmlCorreo(texto);
+  const despues = '<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #e2e8f0;color:#64748b;font-size:13px;line-height:1.5;">'
+    + 'Para responder, abre el mensaje en tu portal (sección <strong>Mensajes</strong>) o escríbenos a '
+    + `<a href="mailto:${CORREO_ACADEMIA}" style="color:#005fe6;">${CORREO_ACADEMIA}</a>.</p>`;
+  return plantillaHce(contenido, { boton: 'Ver y responder en mi portal', enlace: `${PORTAL}/dashboard?tab=mensajes`, despues });
+}
+
+const saludoPara = (nombre) => {
+  const limpio = String(nombre || '').trim();
+  return escaparHtml(limpio ? `Hola, ${limpio}:` : 'Hola:');
+};
+
 // Copia por correo de un mensaje del equipo: el texto completo, con su formato,
 // desde academia@healthcareexp.com. Va a cada destinatario por separado.
-async function copiaPorCorreo(db, ids, { asunto, texto, conAdjunto }) {
+async function copiaPorCorreo(db, ids, { asunto, texto, adjuntoNombre, destinoTipo, destinoNombre }) {
   if (!ids.length) return { enviados: 0 };
   if (!brevoListo()) return { enviados: 0, motivo: 'falta configurar Brevo en Netlify' };
   const correos = [];
   for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await db.from('profiles').select('email').in('id', ids.slice(i, i + 200));
+    const { data, error } = await db.from('profiles').select('email, nombre_completo').in('id', ids.slice(i, i + 200));
     if (error) throw new Error(error.message);
-    correos.push(...(data || []).map((f) => f.email).filter(Boolean));
+    correos.push(...(data || []).filter((f) => f.email).map((f) => ({ email: f.email, params: { SALUDO: saludoPara(f.nombre_completo) } })));
   }
   if (!correos.length) return { enviados: 0, motivo: 'el destinatario no tiene correo en su perfil' };
-  const contenido = `<p style="margin:0 0 6px;color:#64748b;font-size:13px;">Mensaje de ${NOMBRE_ACADEMIA}</p>`
-    + `<h2 style="margin:0 0 18px;font-size:20px;line-height:1.35;color:#0f172a;">${escaparHtml(asunto)}</h2>`
-    + formatoAHtmlCorreo(texto)
-    + (conAdjunto ? '<p style="margin:0 0 14px;color:#64748b;font-size:14px;">Este mensaje incluye un archivo adjunto: ábrelo en tu portal.</p>' : '');
-  const html = plantillaHce(contenido, { boton: 'Ver en mi portal', enlace: `${PORTAL}/dashboard?tab=mensajes` });
+  const html = htmlCopiaMensaje({ asunto, texto, adjuntoNombre, destinoTipo, destinoNombre });
   return enviarCorreoLote({ de: CORREO_ACADEMIA, nombre: NOMBRE_ACADEMIA, para: correos, asunto, html });
 }
 
@@ -92,6 +135,7 @@ export async function entregarMensaje(db, {
   if (!destinatarios.length) throw fallo('Ese envío no tiene destinatarios.');
   if (destinatarios.length > MAX_DESTINATARIOS) throw fallo('Demasiados destinatarios para un solo envío.');
 
+  const destinoNombre = await nombreDestino(db, destinoTipo, destinoId);
   const { data: mensaje, error } = await db.from('mensajes').insert([{
     remitente_id: remitenteId,
     remitente_nombre: esAdmin ? NOMBRE_ACADEMIA : remitenteNombre,
@@ -101,7 +145,7 @@ export async function entregarMensaje(db, {
     adjunto_nombre: adjuntoNombre,
     destino_tipo: destinoTipo,
     destino_id: destinoId,
-    destino_nombre: await nombreDestino(db, destinoTipo, destinoId),
+    destino_nombre: destinoNombre,
     hilo_id: hiloId,
   }]).select('id').single();
   if (error) throw new Error(error.message);
@@ -126,7 +170,7 @@ export async function entregarMensaje(db, {
     let errorCorreo = null;
     try {
       let motivo;
-      ({ enviados: porCorreo, motivo } = await copiaPorCorreo(db, destinatarios, { asunto, texto, conAdjunto: Boolean(adjuntoPath) }));
+      ({ enviados: porCorreo, motivo } = await copiaPorCorreo(db, destinatarios, { asunto, texto, adjuntoNombre: adjuntoPath ? (adjuntoNombre || 'archivo') : null, destinoTipo, destinoNombre }));
       if (motivo) errorCorreo = motivo;
     } catch (err) {
       // El mensaje ya quedó en el portal; que falle el correo no lo deshace,

@@ -164,8 +164,17 @@ export async function enviarCorreo({ de, para, asunto, html, claveIdempotencia }
 // messageVersions; se mandan tandas de 1,000. `nombre` es el nombre visible
 // del remitente (p. ej. "Academia HCE"). Si `de` no es un remitente
 // verificado en Brevo, se reintenta con el remitente por defecto de la cuenta.
+// `para` acepta correos o { email, params }: con params, el html puede usar
+// {{ params.NOMBRE }} y Brevo lo llena para cada destinatario.
 export async function enviarCorreoLote({ de, nombre = 'Portal HCE', para, asunto, html }) {
-  const correos = [...new Set((para || []).map((c) => String(c || '').trim().toLowerCase()).filter(Boolean))];
+  const vistos = new Set();
+  const correos = [];
+  for (const item of para || []) {
+    const email = String((typeof item === 'string' ? item : item?.email) || '').trim().toLowerCase();
+    if (!email || vistos.has(email)) continue;
+    vistos.add(email);
+    correos.push({ email, params: typeof item === 'object' ? item.params : undefined });
+  }
   let remitente = de || await remitentePorDefecto();
   if (!remitente) throw new Error('La cuenta de Brevo no tiene un remitente verificado.');
   let enviados = 0;
@@ -175,7 +184,7 @@ export async function enviarCorreoLote({ de, nombre = 'Portal HCE', para, asunto
       sender: { email: desde, name: nombre },
       subject: asunto,
       htmlContent: html,
-      messageVersions: tanda.map((email) => ({ to: [{ email }] })),
+      messageVersions: tanda.map(({ email, params }) => (params ? { to: [{ email }], params } : { to: [{ email }] })),
     });
     try {
       await brevoFetch('/smtp/email', { body: cuerpo(remitente) });

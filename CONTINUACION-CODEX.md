@@ -1049,3 +1049,8 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   privacidad, consentimiento, verificar certificado, chatbot, guía de uso).
 - Mensajes del equipo: entregarMensaje devuelve errorCorreo (Brevo falló, falta configurar o el destinatario
   no tiene correo) y el aviso al enviar dice si salió la copia por correo o por qué no.
+
+## 32. 1 dic 2026 — Claude, SUBIDO
+- Copia por correo de los mensajes del equipo (htmlCopiaMensaje en _mensajes.js): "Hola, <nombre>:" por
+  destinatario (params.SALUDO de Brevo; enviarCorreoLote acepta { email, params }), tabla De / Curso o Grupo o
+  Para / Enviado (hora del centro de México) / Adjunto, botón "Ver y responder en mi portal" y cómo responder.
