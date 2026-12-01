@@ -1024,3 +1024,11 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - Login: el correo usa autocomplete="username" y, al entrar, guardarEnNavegador() llama a
   navigator.credentials.store(PasswordCredential) para que Chrome/Android ofrezcan guardar la contraseña.
   La sesión ya se mantiene abierta (Supabase la guarda en localStorage y la renueva sola).
+
+## 29. 1 dic 2026 — Claude, SUBIDO
+- Exámenes → Fechas → botón "Cerrar ahora" (EditorEvaluacion.cerrarAhora): guarda cierra_en = ahora y pone
+  curso_lecciones.obligatoria = false, para que a quien no lo presentó no le bloquee el orden ni le baje el
+  avance. El alumno que no lo presentó ve un aviso neutro ("no afecta tu avance") en vez del rojo.
+- Pestaña "Examen final" del editor de cursos: ahora "Examen final (antiguo)" y solo aparece si el curso
+  todavía tiene preguntas en courses.questions (para convertirlas en lección). EditorCursoPestanas recibe
+  `ocultas`; prepararEditorCurso no abre esa pestaña si el curso no tiene esas preguntas.

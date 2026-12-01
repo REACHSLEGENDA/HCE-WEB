@@ -91,6 +91,7 @@ export default function VistaCursos({ contexto }) {
                   pestana={pestanaCurso}
                   onPestana={cambiarPestanaCurso}
                   pestanasConError={pestanasConErrorCurso}
+                  ocultas={(courseForm.questions || []).length ? [] : ['examen']}
                   onCerrar={handleCloseCourseForm}
                   onActivar={() => handleToggleCourseStatus(cursoEditadoGuardado?.id ?? idCursoEditado)}
                   lateral={idCursoEditado ? (
@@ -409,8 +410,8 @@ export default function VistaCursos({ contexto }) {
                         {pestanaCurso === 'examen' && (
                           <div className="ec-seccion">
                             <div className="ec-seccion-cabeza">
-                              <h3>Examen final</h3>
-                              <p>Opcional. Si el curso tiene preguntas aquí y la regla de finalización es “examen final”, el alumno debe aprobarlas para terminar y recibir su certificado.</p>
+                              <h3>Examen final (antiguo)</h3>
+                              <p>Este curso tiene un examen hecho con el sistema anterior. Conviértelo en una lección de examen para tener todas las reglas (intentos, orden aleatorio, fechas, mensajes y más tipos de preguntas). Al convertirlo, esta pestaña desaparece.</p>
                             </div>
 
                             <ExamenFinalHeredado

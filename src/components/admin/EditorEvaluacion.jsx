@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useImperativeHandle, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, Edit, Plus, Trash2, X, Loader2, Eye, PencilLine, CheckCircle2, FileSpreadsheet, Library } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, Edit, Plus, Trash2, X, Loader2, Eye, PencilLine, CheckCircle2, FileSpreadsheet, Library, Lock } from 'lucide-react';
 import {
   TIPOS_PREGUNTA,
   ESCALA_BASE,
@@ -13,8 +13,9 @@ import {
 } from '../../lib/evaluaciones';
 import {
   MIN_PARES, MAX_PARES, TIPOS_CON_CLAVE, validarPares, moverOpcion, aFechaLocal, deFechaLocal,
-  CATEGORIAS_TESTIMONIO, PREGUNTAS_TESTIMONIO, ROLES_TESTIMONIO,
+  CATEGORIAS_TESTIMONIO, PREGUNTAS_TESTIMONIO, ROLES_TESTIMONIO, estadoFechas, textoFechaHora,
 } from '../../lib/evaluacionesLogica';
+import { supabase } from '../../lib/supabase';
 import PanelLateral from './PanelLateral';
 import VistaAlumnoEvaluacion from './VistaAlumnoEvaluacion';
 import ImportarPreguntas from './ImportarPreguntas';
@@ -108,6 +109,7 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
   const [copiando, setCopiando] = useState(false);
   const [ocupadoTestimonio, setOcupadoTestimonio] = useState(false);
   const [reintento, setReintento] = useState(0);
+  const [obligatoria, setObligatoria] = useState(leccion.obligatoria !== false);
   const cambiosConfig = !!datos && JSON.stringify(config) !== JSON.stringify(datos.config);
   const cambiosPregunta = !!editando && JSON.stringify(editando) !== JSON.stringify(preguntaOriginal);
   const cambios = cambiosConfig || cambiosPregunta;
@@ -187,6 +189,43 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
       }
     } catch (err) {
       notificar(`No se pudieron guardar las reglas: ${err.message}`, 'error');
+    } finally {
+      setGuardandoConfig(false);
+    }
+  };
+
+  // "Cerrar ahora" (1 dic, Dra. Trejo): cierra el examen en este momento y le
+  // quita "Obligatoria" a la lección, para que a quien no lo presentó no le
+  // bloquee las siguientes lecciones ni le baje el avance. Solo guarda la fecha
+  // de cierre sobre lo ya guardado; otros cambios sin guardar se conservan.
+  const cerrarAhora = async () => {
+    const ok = await confirmar(
+      'El examen se cierra ahora y quien no lo presentó ya no podrá hacerlo. También deja de ser obligatorio: a quien no lo hizo no le bloquea las siguientes lecciones ni le baja el avance. Quien ya lo presentó conserva su calificación.',
+      'Cerrar examen',
+    );
+    if (!ok) return;
+    setGuardandoConfig(true);
+    try {
+      const cierra = new Date().toISOString();
+      const abre = datos.config.abre_en && new Date(datos.config.abre_en) < new Date(cierra) ? datos.config.abre_en : null;
+      const r = await guardarConfigEvaluacion(leccion.id, { ...datos.config, abre_en: abre, cierra_en: cierra });
+      if (r?.sinExtras || r?.sinMejoras) {
+        notificar(`No se pudo guardar la fecha de cierre. ${FALTA_EXTRAS}`, 'error');
+        return;
+      }
+      setDatos((actual) => ({ ...actual, config: { ...actual.config, abre_en: abre, cierra_en: cierra } }));
+      setConfig((actual) => ({ ...actual, abre_en: abre, cierra_en: cierra }));
+      if (obligatoria) {
+        const { error } = await supabase.from('curso_lecciones').update({ obligatoria: false }).eq('id', leccion.id);
+        if (error) {
+          notificar(`El examen quedó cerrado, pero no se pudo quitar "Obligatoria" (${error.message}). Quítalo al editar la lección.`, 'error');
+          return;
+        }
+        setObligatoria(false);
+      }
+      notificar('Examen cerrado. Ya no es obligatorio, así que no bloquea a quien no lo presentó.', 'success');
+    } catch (err) {
+      notificar(`No se pudo cerrar el examen: ${err.message}`, 'error');
     } finally {
       setGuardandoConfig(false);
     }
@@ -568,6 +607,16 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
                 ))}
               </div>
               <small className="lms-ayuda">Opcional, en tu hora local. Antes de abrir el alumno ve &quot;Se abre el …&quot; y después del cierre &quot;Cerró el …&quot;; fuera de fechas no se reciben respuestas. Aparecen en el calendario del alumno.</small>
+              {estadoFechas(datos.config).estado === 'cerrada' ? (
+                <p className="eval-cerrado"><Lock size={15} aria-hidden="true" /> Cerrado desde el {textoFechaHora(datos.config.cierra_en)}.{!obligatoria ? ' No es obligatorio: no bloquea a quien no lo presentó.' : ''}</p>
+              ) : (
+                <div className="eval-cerrar-ahora">
+                  <button type="button" className="btn-crm-action outlined" onClick={() => void cerrarAhora()} disabled={guardandoConfig}>
+                    <Lock size={15} aria-hidden="true" /> Cerrar ahora
+                  </button>
+                  <small className="lms-ayuda">Lo cierra en este momento y deja de ser obligatorio, para que a quien no lo presentó no le bloquee el curso ni le baje el avance.</small>
+                </div>
+              )}
             </fieldset>
           )}
 

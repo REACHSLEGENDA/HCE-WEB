@@ -1650,7 +1650,9 @@ const AdminDashboard = () => {
 
   // Deja el editor listo con un formulario y su huella "guardada".
   const prepararEditorCurso = (curso, formulario, pestana) => {
-    const inicial = pestana || pestanaInicialCurso(!!curso);
+    const elegida = pestana || pestanaInicialCurso(!!curso);
+    // La pestaña del examen final antiguo solo existe si el curso tiene esas preguntas.
+    const inicial = elegida === 'examen' && !(formulario?.questions || []).length ? 'info' : elegida;
     setEditingCourse(curso);
     setCourseForm(formulario);
     setFirmaCursoGuardada(firmaCurso(formulario));

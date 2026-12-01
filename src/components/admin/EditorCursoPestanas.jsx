@@ -17,12 +17,15 @@ export default function EditorCursoPestanas({
   onCerrar,
   onActivar,
   lateral,
+  ocultas = [],
   children,
 }) {
   const refsPestanas = useRef({});
   const guardado = !!courseId;
 
-  const disponibles = PESTANAS_CURSO.filter((p) => guardado || !p.requiereGuardado);
+  // "ocultas": p. ej. el examen final antiguo en los cursos que no tienen esas preguntas.
+  const visibles = PESTANAS_CURSO.filter((p) => !ocultas.includes(p.id) || p.id === pestana);
+  const disponibles = visibles.filter((p) => guardado || !p.requiereGuardado);
 
   // En el celular la barra de pestañas se desliza: la activa siempre a la vista.
   useEffect(() => {
@@ -74,7 +77,7 @@ export default function EditorCursoPestanas({
       </div>
 
       <div className="ec-pestanas" role="tablist" aria-label="Secciones del curso" onKeyDown={alTeclear}>
-        {PESTANAS_CURSO.map((p) => {
+        {visibles.map((p) => {
           const bloqueada = p.requiereGuardado && !guardado;
           const seleccionada = p.id === pestana;
           const conError = pestanasConError.includes(p.id);

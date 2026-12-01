@@ -146,10 +146,10 @@ export default function RequisitosCertificado({ courseId, reglas, onCambio, lecc
 
           {(preguntas == null || preguntas > 0) && (
             <section className="rc-bloque" aria-labelledby={`rc-final-${courseId}`}>
-              <h6 id={`rc-final-${courseId}`}>Examen final heredado</h6>
+              <h6 id={`rc-final-${courseId}`}>Examen final (antiguo)</h6>
               <label className="lms-check">
                 <input type="checkbox" checked={reglas.cert_examen_final !== false} onChange={(e) => onCambio({ cert_examen_final: e.target.checked })} />
-                Pedir aprobar el examen final (pestaña Examen final{preguntas ? `, ${preguntas} ${preguntas === 1 ? 'pregunta' : 'preguntas'}` : ''})
+                Pedir aprobar el examen final antiguo (pestaña Examen final (antiguo){preguntas ? `, ${preguntas} ${preguntas === 1 ? 'pregunta' : 'preguntas'}` : ''})
               </label>
             </section>
           )}

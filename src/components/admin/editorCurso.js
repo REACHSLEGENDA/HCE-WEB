@@ -5,7 +5,9 @@ export const PESTANAS_CURSO = [
   { id: 'info', etiqueta: 'Información', formulario: true },
   { id: 'precio', etiqueta: 'Precio y acceso', formulario: true },
   { id: 'certificado', etiqueta: 'Certificado', formulario: true },
-  { id: 'examen', etiqueta: 'Examen final', formulario: true },
+  // Examen final antiguo (preguntas guardadas en el curso). Solo se muestra en
+  // los cursos que todavía tienen preguntas ahí, para convertirlas en lección.
+  { id: 'examen', etiqueta: 'Examen final (antiguo)', formulario: true },
   { id: 'lecciones', etiqueta: 'Lecciones', requiereGuardado: true },
   { id: 'reglas', etiqueta: 'Reglas', requiereGuardado: true },
   { id: 'biblioteca', etiqueta: 'Biblioteca', requiereGuardado: true },

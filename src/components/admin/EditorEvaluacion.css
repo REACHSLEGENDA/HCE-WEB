@@ -36,6 +36,9 @@
 .eval-reglas-mensajes { display: flex; flex-wrap: wrap; gap: 12px; }
 .eval-reglas-fecha { display: flex; align-items: center; gap: 6px; }
 .eval-reglas-fecha input { flex: 1; min-width: 0; }
+.eval-cerrar-ahora { display: grid; gap: 6px; justify-items: start; margin-top: 10px; }
+.eval-cerrado { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; font-size: .86rem; font-weight: 600; color: var(--text-dark); }
+.eval-cerrado svg { flex: none; margin-top: 2px; }
 
 /* Subir y bajar una opción de respuesta. */
 .eval-mover-opcion { display: inline-flex; flex-shrink: 0; gap: 2px; }

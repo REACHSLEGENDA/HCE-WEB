@@ -48,8 +48,8 @@ export default function ExamenFinalHeredado({ courseId, preguntas = [], minimo, 
 
   return (
     <div className="ef-aviso" role="note">
-      <p><Info size={15} aria-hidden="true" /> <strong>¿Quieres intentos, orden aleatorio e instrucciones en este examen?</strong></p>
-      <p>Conviértelo en una lección de examen al final del temario, con las mismas preguntas, respuestas correctas y mínimo para aprobar. Si no lo conviertes, sigue funcionando igual que siempre.</p>
+      <p><Info size={15} aria-hidden="true" /> <strong>Recomendado: conviértelo en una lección de examen.</strong></p>
+      <p>Se crea al final del temario con las mismas preguntas, respuestas correctas y mínimo para aprobar, y ahí tienes todas las reglas. Mientras no lo conviertas, sigue funcionando igual para los alumnos.</p>
       <div className="ef-aviso-acciones">
         <button
           type="button"

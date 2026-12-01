@@ -574,7 +574,13 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
         <p className="eval-estado espera"><CalendarClock size={18} /> Se abre el {textoFechaHora(fechas.abre)}.</p>
       )}
       {fechas.estado === 'cerrada' && !aprobado && !enviada && (
-        <p className="eval-estado mal"><CalendarClock size={18} /> Cerró el {textoFechaHora(fechas.cierra)}. Ya no se reciben respuestas.</p>
+        // Si el administrador lo cerró con "Cerrar ahora" ya no es obligatorio:
+        // aviso neutro, no en rojo, porque no le afecta al alumno.
+        leccion.obligatoria === false ? (
+          <p className="eval-estado espera"><CalendarClock size={18} /> Cerró el {textoFechaHora(fechas.cierra)}. Ya no se reciben respuestas; no afecta tu avance del curso.</p>
+        ) : (
+          <p className="eval-estado mal"><CalendarClock size={18} /> Cerró el {textoFechaHora(fechas.cierra)}. Ya no se reciben respuestas.</p>
+        )
       )}
 
       {aprobado && (
