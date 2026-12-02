@@ -165,7 +165,18 @@
   document.addEventListener('fullscreenchange', () => {
     btnPantalla.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
   });
-  document.querySelectorAll('[data-imprimir]').forEach((b) => b.addEventListener('click', () => window.print()));
+  // "Descargar PDF" baja el PDF ya hecho (HCE-Presentacion.pdf: una hoja
+  // horizontal por diapositiva, tomada a 1920x1080). Imprimir desde el
+  // navegador lo dejaba vertical, con el diseño de celular y sin fondos.
+  // Si cambia el brochure, hay que volver a generar el PDF (CONTINUACION-CODEX.md).
+  document.querySelectorAll('[data-imprimir]').forEach((b) => b.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = '/brochure/HCE-Presentacion.pdf';
+    a.download = 'HCE-Presentacion.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }));
 
   // ---- Cifras que cuentan ---------------------------------------------------
   function contar(diapo) {

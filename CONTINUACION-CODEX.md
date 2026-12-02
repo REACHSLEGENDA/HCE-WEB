@@ -1088,3 +1088,6 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   hoja horizontal. Textos de src/data/programas.js y seo.js: si cambian allá, cambiarlos aquí.
 - 1 dic (noche): telón que se abre completo (no tapa Índice/PDF), fotos de sedes con alto según la pantalla
   y aliados sin tarjetas: logos grandes que flotan, con paralaje (data-prof) y multiply sobre fondo claro.
+- PDF del brochure: public/brochure/HCE-Presentacion.pdf (16 hojas 1920x1080, capturas reales). "Descargar PDF"
+  lo baja (antes window.print lo dejaba vertical, con diseño de celular y sin fondos). Si cambia el brochure:
+  regenerarlo con scripts/brochure-pdf.mjs (instrucciones dentro) y revisar las JPG con DIAPOS=<carpeta>.
