@@ -1077,3 +1077,14 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   de inscripción), una vez por curso y correo. SQL: supabase/correo-bienvenida.sql. Nursing: casilla "Este es el
   curso de ECMO Nursing" + inscribirPorPago (nursing-register.js solo si Stripe confirma sesión pagada de Nursing
   y del mismo correo; cobros-seguimiento.js al acreditarse OXXO/SPEI).
+
+## 34. 1 dic 2026 — Claude, falta subir
+- Brochure interactivo como PRESENTACIÓN: public/brochure (index.html, brochure.css, brochure.js, img/),
+  página estática fuera de la app en healthcareexp.com/brochure. 16 diapositivas: portada con la firma animada
+  del home (capas de /assets/componentes/marca) y telón, manifiesto, quiénes somos, qué hacemos, cifras,
+  Diploma de París, ECMO Nursing, ECMO SIM, in situ, facultad, fundadora, sedes, galería, Portal, aliados y
+  contacto (QR a WhatsApp: img/qr-whatsapp.svg). Navegación: flechas, rueda, deslizar, índice, #n en la URL.
+  El tubo de abajo se llena de sangre (venosa hasta data-oxigenador). PDF = window.print, una diapositiva por
+  hoja horizontal. Textos de src/data/programas.js y seo.js: si cambian allá, cambiarlos aquí.
+- 1 dic (noche): telón que se abre completo (no tapa Índice/PDF), fotos de sedes con alto según la pantalla
+  y aliados sin tarjetas: logos grandes que flotan, con paralaje (data-prof) y multiply sobre fondo claro.

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HCE – Healthcare Training Experience | Presentación</title>
+<meta name="description" content="Presentación de HCE – Healthcare Training Experience: programas de ECMO, simulación clínica, capacitación para hospitales y el Portal HCE.">
+<link rel="canonical" href="https://healthcareexp.com/brochure/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HCE – Healthcare Training Experience">
+<meta property="og:description" content="Formamos a los equipos que sostienen la vida: ECMO, cuidados críticos y simulación clínica en Latinoamérica.">
+<meta property="og:image" content="https://healthcareexp.com/brochure/img/scl-1.webp">
+<meta property="og:url" content="https://healthcareexp.com/brochure/">
+<meta name="theme-color" content="#050d18">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brochure/brochure.css">
+</head>
+<body class="intro">
+<!--
+  Presentación interactiva de HCE (1 dic 2026, pedido de la Dra. Trejo).
+  Página estática fuera de la app: healthcareexp.com/brochure
+  - Una diapositiva por pantalla; se avanza con flechas, rueda, deslizando o
+    con los botones. #3 en la dirección abre la diapositiva 3.
+  - La barra de abajo es un tubo de ECMO que se llena de sangre: venosa hasta
+    la diapositiva con data-oxigenador, arterial después.
+  - Animaciones en brochure.css; navegación en brochure.js.
+  - Textos tomados de la web (src/data/programas.js y seo.js): si cambian allá,
+    cámbialos aquí. Fotos en public/brochure/img (galerías de HCE).
+  - "Descargar en PDF" imprime una diapositiva por hoja, horizontal.
+-->
+<div class="telon" aria-hidden="true"><span></span><span></span></div>
+<div class="grano" aria-hidden="true"></div>
+
+<header class="cromo">
+  <a class="cromo-logo" href="https://healthcareexp.com/" aria-label="Ir a healthcareexp.com">
+    <img src="/assets/componentes/firma-hce.png" alt="HCE – Healthcare Training Experience" width="500" height="317">
+  </a>
+  <div class="cromo-acciones">
+    <button type="button" class="chip" data-abrir-indice aria-expanded="false" aria-controls="indice">Índice</button>
+    <button type="button" class="chip" data-pantalla-completa>Pantalla completa</button>
+    <button type="button" class="chip chip-claro" data-imprimir>Descargar PDF</button>
+  </div>
+</header>
+
+<main class="presentacion" aria-roledescription="presentación" aria-label="Presentación de HCE">
+
+  <!-- 1. Portada --------------------------------------------------------- -->
+  <section class="diapo diapo-portada" data-titulo="Inicio" aria-roledescription="diapositiva">
+    <div class="portada-luz" aria-hidden="true"></div>
+    <div class="portada-centro">
+      <div class="firma">
+        <div class="firma-marca" role="img" aria-label="hce">
+          <img class="firma-capa firma-capa--cian" src="/assets/componentes/marca/cian.webp" alt="" width="500" height="286">
+          <img class="firma-capa firma-capa--azul-tallo" src="/assets/componentes/marca/azul-tallo.webp" alt="" width="500" height="286">
+          <img class="firma-capa firma-capa--tealoscuro" src="/assets/componentes/marca/tealoscuro.webp" alt="" width="500" height="286">
+          <img class="firma-capa firma-capa--azul-cuerpo" src="/assets/componentes/marca/azul-cuerpo.webp" alt="" width="500" height="286">
+          <img class="firma-capa firma-capa--verde" src="/assets/componentes/marca/verde.webp" alt="" width="500" height="286">
+          <img class="firma-capa firma-capa--rojo" src="/assets/componentes/marca/rojo.webp" alt="" width="500" height="286">
+          <img class="firma-capa firma-capa--naranja" src="/assets/componentes/marca/naranja.webp" alt="" width="500" height="286">
+        </div>
+        <p class="firma-nombre"><span class="firma-nombre-texto">Healthcare Training Experience</span><span class="firma-pluma" aria-hidden="true"></span></p>
+      </div>
+      <svg class="portada-tubo" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 20 C 160 4, 300 36, 500 20 S 840 4, 1000 20" pathLength="1"/>
+      </svg>
+      <h1 class="oculto">HCE – Healthcare Training Experience</h1>
+      <button type="button" class="comenzar" data-siguiente>
+        Haz clic para comenzar
+        <span class="tecla" aria-hidden="true">→</span>
+      </button>
+      <p class="pista">Después avanza con las flechas del teclado o deslizando.</p>
+    </div>
+  </section>
+
+  <!-- 2. Manifiesto ------------------------------------------------------- -->
+  <section class="diapo diapo-manifiesto" data-titulo="Nuestra misión" aria-roledescription="diapositiva">
+    <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure/img/scl-1.webp" alt=""></div>
+    <div class="cine-velo cine-velo-centro" aria-hidden="true"></div>
+    <div class="marco manifiesto">
+      <h2 class="titulo titulo-gigante"><span class="l"><span>Formamos a los equipos</span></span> <span class="l"><span>que sostienen la vida.</span></span></h2>
+      <p class="parrafo" data-e>Educación médica continua en ECMO, cuidados críticos y simulación clínica para profesionales de la salud de Latinoamérica.</p>
+    </div>
+  </section>
+
+  <!-- 3. Quiénes somos --------------------------------------------------- -->
+  <section class="diapo diapo-foto" data-titulo="Quiénes somos" aria-roledescription="diapositiva">
+    <div class="cine" aria-hidden="true">
+      <img class="cine-fondo" src="/brochure/img/scl-3.webp" alt="">
+    </div>
+    <div class="cine-velo" aria-hidden="true"></div>
+    <div class="marco marco-izq">
+      <p class="kicker" data-e>Quiénes somos</p>
+      <h2 class="titulo"><span class="l"><span>Una academia</span></span> <span class="l"><span>hecha desde la</span></span> <span class="l"><span>terapia intensiva.</span></span></h2>
+      <p class="parrafo" data-e>HCE – Healthcare Training Experience es una organización de educación médica continua especializada en ECMO, cuidados críticos y simulación clínica para profesionales de la salud de Latinoamérica.</p>
+      <p class="parrafo" data-e>Desarrollamos programas propios de alta especialización y colaboramos con instituciones, colegios y sociedades médicas de la región en salud cardiovascular, neumología y procuración y donación de órganos y tejidos.</p>
+    </div>
+    <figure class="pie-foto" data-e>Conferencia de ECMO en Santiago de Chile, octubre de 2025.</figure>
+  </section>
+
+  <!-- 3. Qué hacemos ----------------------------------------------------- -->
+  <section class="diapo diapo-clara" data-titulo="Qué hacemos" aria-roledescription="diapositiva">
+    <div class="marco">
+      <p class="kicker" data-e>Qué hacemos</p>
+      <h2 class="titulo"><span class="l"><span>Del aula a la cama del paciente,</span></span> <span class="l"><span>en cuatro frentes.</span></span></h2>
+      <ul class="frentes">
+        <li data-e>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 18 24 8l20 10-20 10z"/><path d="M12 22v10c0 3 6 6 12 6s12-3 12-6V22"/><path d="M44 18v12"/></svg>
+          <h3>Programas internacionales</h3>
+          <p>Diplomas y cursos de ECMO para médicos, enfermería y perfusión, con profesores de Francia y de Latinoamérica.</p>
+        </li>
+        <li data-e>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30h8l4-12 6 20 5-14 3 6h10"/><circle cx="24" cy="24" r="20"/></svg>
+          <h3>Simulación clínica</h3>
+          <p>Circuitos reales, maniquíes de alta fidelidad y el simulador virtual ECMO SIM para practicar sin riesgo.</p>
+        </li>
+        <li data-e>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V12h20v30"/><path d="M28 20h12v22"/><path d="M4 42h40"/><path d="M18 18v8M14 22h8"/><path d="M14 34h8M32 28h4M32 34h4"/></svg>
+          <h3>Capacitación en tu hospital</h3>
+          <p>Entrenamientos in situ a la medida de tu unidad: de la teoría a la simulación, con tu propio equipo.</p>
+        </li>
+        <li data-e>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="24" rx="3"/><path d="M2 38h44"/><path d="M20 16l8 4-8 4z"/></svg>
+          <h3>Portal HCE</h3>
+          <p>Aula virtual con lecciones, exámenes, certificados verificables con QR y seguimiento de avance.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. En cifras ------------------------------------------------------- -->
+  <section class="diapo diapo-cifras" data-titulo="En cifras" aria-roledescription="diapositiva">
+    <div class="marco">
+      <p class="kicker" data-e>HCE en cifras</p>
+      <h2 class="titulo"><span class="l"><span>Entrenando en ECMO</span></span> <span class="l"><span>en toda la región.</span></span></h2>
+      <dl class="cifras">
+        <div data-e><dt>países con entrenamientos presenciales</dt><dd data-contar="3">3</dd><p>México, Ecuador y Chile.</p></div>
+        <div data-e><dt>sedes de entrenamiento</dt><dd data-contar="4">4</dd><p>Guayaquil, el INC y el INER en la Ciudad de México y Santiago de Chile.</p></div>
+        <div data-e><dt>expertos internacionales</dt><dd data-contar="19">19</dd><p>En la fase virtual del ECMO Nursing Care Course.</p></div>
+        <div data-e><dt>programas</dt><dd data-contar="4">4</dd><p>Diploma de París, ECMO Nursing, ECMO SIM y capacitación en hospitales.</p></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 5. Paris Diploma --------------------------------------------------- -->
+  <section class="diapo diapo-programa" data-titulo="Paris International Diploma in ECMO" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div class="composicion" aria-hidden="false">
+        <img class="comp-a" data-prof="18" data-e src="/assets/componentes/expparis.webp" alt="Cartel del Paris International Diploma in ECMO: certificación teórica y Paris ECMO Simulation Course, certificación práctica" width="800" height="800">
+        <figure class="comp-b" data-prof="34" data-e>
+          <img src="/brochure/img/inc-1.webp" alt="La Dra. Jenifer Trejo con los profesores del diploma en el Instituto Nacional de Cardiología" width="800" height="680">
+        </figure>
+      </div>
+      <div class="ficha-programa">
+        <p class="kicker" data-e>Programa insignia</p>
+        <h2 class="titulo titulo-mediano"><span class="l"><span>Paris International</span></span> <span class="l"><span>Diploma in ECMO</span></span></h2>
+        <p class="parrafo" data-e>Formación avanzada en ECMO con el equipo del Hospital Pitié-Salpêtrière de París, uno de los centros de referencia en ECMO del mundo.</p>
+        <ol class="pasos">
+          <li data-e><strong>Step 1, certificación teórica.</strong> Indicaciones, canulación, manejo del circuito, destete y ECPR.</li>
+          <li data-e><strong>Step 2, certificación práctica.</strong> Simulación clínica de alta fidelidad con circuitos y escenarios reales.</li>
+        </ol>
+        <dl class="datos" data-e>
+          <div><dt>Profesores</dt><dd>Prof. Alain Combes y Prof. Matthieu Schmidt</dd></div>
+          <div><dt>Próxima generación</dt><dd>Del 8 al 11 de noviembre de 2027</dd></div>
+          <div><dt>Para quién</dt><dd>Médicos especialistas, residentes, enfermería y otros profesionales</dd></div>
+        </dl>
+        <a class="boton" data-e href="https://healthcareexp.com/paris-diploma-ecmo">Conocer el diploma</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ECMO Nursing ---------------------------------------------------- -->
+  <section class="diapo diapo-programa diapo-invertida" data-titulo="ECMO Nursing Care Course" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div class="ficha-programa">
+        <p class="kicker" data-e>Para enfermería</p>
+        <h2 class="titulo titulo-mediano"><span class="l"><span>ECMO Nursing</span></span> <span class="l"><span>Care Course</span></span></h2>
+        <p class="parrafo" data-e>El primer curso de ECMO diseñado por y para enfermería: vigilancia del circuito, monitoreo del paciente, cuidado de las cánulas, protocolos y respuesta a emergencias.</p>
+        <ol class="pasos">
+          <li data-e><strong>Fase virtual de 2 meses.</strong> Clases en vivo y a tu ritmo con 19 expertos internacionales.</li>
+          <li data-e><strong>Fase presencial.</strong> Simulación clínica con circuito y paciente simulado.</li>
+        </ol>
+        <dl class="datos" data-e>
+          <div><dt>Inicio</dt><dd>22 de febrero de 2027, 3.ª edición</dd></div>
+          <div><dt>Aval</dt><dd>FLECI</dd></div>
+          <div><dt>Para quién</dt><dd>Enfermería en cuidados intensivos</dd></div>
+        </dl>
+        <div class="botones" data-e>
+          <a class="boton" href="https://healthcareexp.com/inscripciones-ecmo-nursing">Inscribirme</a>
+          <a class="boton boton-contorno" href="https://healthcareexp.com/ecmo-nursing-care">Ver el programa</a>
+        </div>
+      </div>
+      <div class="composicion">
+        <figure class="comp-b comp-grande" data-prof="22" data-e>
+          <img src="/brochure/img/gye-1.webp" alt="Enfermeras muestran sus constancias del ECMO Nursing Care Course en Guayaquil" width="1400" height="1190">
+        </figure>
+        <img class="comp-sello" data-prof="40" data-e src="/assets/componentes/expnur.webp" alt="Logotipo del ECMO Nursing Care Course" width="800" height="800">
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ECMO SIM -------------------------------------------------------- -->
+  <section class="diapo diapo-sim" data-titulo="ECMO SIM" aria-roledescription="diapositiva" data-oxigenador>
+    <div class="marco dividido">
+      <div class="composicion">
+        <figure class="monitor" data-prof="14" data-e>
+          <img src="/brochure/img/sim-3d.webp" alt="Terapia intensiva en 3D del simulador ECMO SIM con un paciente en ECMO y sus constantes" width="822" height="632">
+        </figure>
+        <figure class="comp-flotante" data-prof="36" data-e>
+          <img src="/brochure/img/jen-sim.webp" alt="La Dra. Jenifer Trejo presenta ECMO SIM en una pantalla" width="800" height="680">
+        </figure>
+      </div>
+      <div class="ficha-programa">
+        <p class="kicker" data-e>Simulador virtual</p>
+        <h2 class="titulo titulo-mediano"><span class="l"><span>ECMO SIM</span></span></h2>
+        <p class="parrafo" data-e>Una terapia intensiva en 3D con un paciente en ECMO cuyas constantes reaccionan a cada decisión. Se practica como un videojuego, desde la computadora o la tableta.</p>
+        <ul class="puntos">
+          <li data-e>Escenarios de ECMO veno-arterial y veno-venoso.</li>
+          <li data-e>Emergencias del circuito para decidir sin riesgo.</li>
+          <li data-e>Desarrollado por Prático Santé, de Francia. La Dra. Trejo es su embajadora para Latinoamérica.</li>
+        </ul>
+        <a class="boton" data-e href="https://healthcareexp.com/simulador-ecmo-sim">Conocer ECMO SIM</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Capacitación en hospitales ------------------------------------- -->
+  <section class="diapo diapo-hospital" data-titulo="Capacitación en tu hospital" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div class="ficha-programa">
+        <p class="kicker" data-e>Entrenamientos hospitalarios in situ</p>
+        <h2 class="titulo titulo-mediano"><span class="l"><span>Llevamos el</span></span> <span class="l"><span>entrenamiento</span></span> <span class="l"><span>a tu hospital.</span></span></h2>
+        <p class="parrafo" data-e>Entrenamos a tu equipo según las necesidades de tu unidad, con tus propios equipos y protocolos.</p>
+        <ul class="puntos">
+          <li data-e>Entrenamientos de ECMO: de la teoría a la simulación clínica.</li>
+          <li data-e>Contrapulsación intraaórtica.</li>
+          <li data-e>Conferencias institucionales.</li>
+          <li data-e>El simulador ECMO SIM en tu hospital.</li>
+          <li data-e>Un portal para tu entrenamiento, con bibliografía científica y seguimiento de avance.</li>
+        </ul>
+        <a class="boton" data-e href="https://wa.me/525659271906?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20capacitaci%C3%B3n%20en%20ECMO%20para%20mi%20hospital" target="_blank" rel="noopener">Pedir una propuesta</a>
+      </div>
+      <div class="mosaico-flotante">
+        <figure data-prof="16" data-e><img src="/brochure/img/iner-2.webp" alt="Manos revisando el circuito de ECMO durante una práctica en el INER" width="800" height="680"></figure>
+        <figure data-prof="30" data-e><img src="/brochure/img/scl-2.webp" alt="Equipo alrededor de un paciente simulado en ECMO en Santiago de Chile" width="1400" height="1190"></figure>
+        <figure data-prof="24" data-e><img src="/brochure/img/iner-3.webp" alt="Práctica de canulación sobre un maniquí de simulación" width="800" height="680"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Facultad -------------------------------------------------------- -->
+  <section class="diapo diapo-clara" data-titulo="Facultad internacional" aria-roledescription="diapositiva">
+    <div class="marco">
+      <p class="kicker" data-e>Facultad internacional</p>
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Profesores del Pitié-Salpêtrière</span></span> <span class="l"><span>y de Prático Santé.</span></span></h2>
+      <ul class="facultad">
+        <li data-e><img src="/assets/componentes/Alain-Combes.jpg" alt="Prof. Alain Combes" loading="lazy"><h3>Prof. Alain Combes</h3><p>Director del Paris International Diploma in ECMO. Hospital Pitié-Salpêtrière, París.</p></li>
+        <li data-e><img src="/assets/componentes/Alain-Combes.png" alt="Prof. Matthieu Schmidt" loading="lazy"><h3>Prof. Matthieu Schmidt</h3><p>Presidente científico del diploma. Hospital Pitié-Salpêtrière, París.</p></li>
+        <li data-e><img src="/assets/componentes/WhatsApp-Image-2024-04-09-at-11.02.32-10-1.jpeg" alt="Enf. Hugo Guillou" loading="lazy"><h3>Enf. Hugo Guillou</h3><p>CEO de Prático Santé, creadores de ECMO SIM. Francia.</p></li>
+        <li data-e><img src="/assets/componentes/WhatsApp-Image-2024-04-09-at-11.02.32-7-1.jpeg" alt="Enf. Emric Besnard" loading="lazy"><h3>Enf. Emric Besnard</h3><p>Presidente de Prático Santé. Francia.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10. Fundadora ------------------------------------------------------ -->
+  <section class="diapo diapo-fundadora" data-titulo="Fundadora" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div class="retrato" data-e>
+        <img src="/assets/aboutus/jenifer-trejo.webp" alt="Dra. Jenifer Trejo Guerra" width="900" height="1348" loading="lazy">
+      </div>
+      <div class="ficha-programa">
+        <p class="kicker" data-e>Fundadora y CEO</p>
+        <h2 class="titulo titulo-mediano"><span class="l"><span>Dra. Jenifer</span></span> <span class="l"><span>Trejo Guerra</span></span></h2>
+        <p class="parrafo" data-e>Médico cirujano por la Universidad Panamericana, especializada en ECMO y simulación clínica. Embajadora de ECMO SIM de Prático Santé para Latinoamérica.</p>
+        <ul class="credenciales">
+          <li data-e>Certificación ECMO avalada por ELSO, EuroELSO y ELSO Norteamérica.</li>
+          <li data-e>Diplomado en ECMO por el Hôpital Pitié-Salpêtrière, París.</li>
+          <li data-e>Certificación europea en simulación clínica, EuSim Level 1.</li>
+          <li data-e>Diplomado en Educación de Profesionales de la Salud, UAQ y FLASIC.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Sedes ---------------------------------------------------------- -->
+  <section class="diapo diapo-sedes" data-titulo="Dónde hemos entrenado" aria-roledescription="diapositiva">
+    <div class="marco">
+      <p class="kicker" data-e>Dónde hemos entrenado</p>
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Cuatro sedes, tres países.</span></span></h2>
+      <div class="ruta" role="group" aria-label="Elegir sede" data-e>
+        <button type="button" data-sede="gye" aria-pressed="true"><span class="ruta-punto"></span><strong>Guayaquil</strong><span>Ecuador, agosto de 2024</span></button>
+        <button type="button" data-sede="inc" aria-pressed="false"><span class="ruta-punto"></span><strong>Ciudad de México</strong><span>INC, septiembre de 2024</span></button>
+        <button type="button" data-sede="iner" aria-pressed="false"><span class="ruta-punto"></span><strong>Ciudad de México</strong><span>INER, marzo de 2025</span></button>
+        <button type="button" data-sede="scl" aria-pressed="false"><span class="ruta-punto"></span><strong>Santiago</strong><span>Chile, octubre de 2025</span></button>
+      </div>
+      <div class="sede" data-sede="inc" hidden>
+        <p class="sede-dato">Paris International Diploma in ECMO en el Instituto Nacional de Cardiología.</p>
+        <div class="tira">
+          <button type="button" class="foto"><img src="/brochure/img/inc-2.webp" alt="Auditorio lleno durante el Diploma de París en ECMO" width="800" height="680" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/inc-3.webp" alt="Instructor explica el monitor del simulador de ECMO" width="800" height="680" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/inc-4.webp" alt="Mesa de profesores durante una sesión del diploma" width="800" height="680" loading="lazy"></button>
+        </div>
+      </div>
+      <div class="sede" data-sede="iner" hidden>
+        <p class="sede-dato">Step 2 de simulación en el Instituto Nacional de Enfermedades Respiratorias.</p>
+        <div class="tira">
+          <button type="button" class="foto"><img src="/brochure/img/iner-1.webp" alt="Manos de un instructor ajustando la bomba de un circuito de ECMO" width="800" height="680" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/iner-4.webp" alt="Entrega de constancias al terminar la simulación" width="800" height="680" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/iner-5.webp" alt="Simulación de un paciente intubado en ECMO" width="800" height="680" loading="lazy"></button>
+        </div>
+      </div>
+      <div class="sede" data-sede="gye">
+        <p class="sede-dato">ECMO Nursing Care Course en Guayaquil, agosto de 2024.</p>
+        <div class="tira">
+          <button type="button" class="foto"><img src="/brochure/img/gye-2.webp" alt="Generación del ECMO Nursing Care Course en el escenario" width="1400" height="1190" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/gye-3.webp" alt="Práctica en grupo pequeño con equipo de ECMO" width="1400" height="1190" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/gye-4.webp" alt="Instructor muestra el oxigenador del circuito a enfermería" width="1400" height="1190" loading="lazy"></button>
+        </div>
+      </div>
+      <div class="sede" data-sede="scl" hidden>
+        <p class="sede-dato">Entrenamiento en ECMO en Santiago de Chile.</p>
+        <div class="tira">
+          <button type="button" class="foto"><img src="/brochure/img/scl-1.webp" alt="Práctica de canulación en un maniquí de simulación" width="1400" height="1190" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/scl-4.webp" alt="Instructora frente a la consola de ECMO y el monitor del simulador" width="1400" height="1190" loading="lazy"></button>
+          <button type="button" class="foto"><img src="/brochure/img/scl-3.webp" alt="Conferencia en un auditorio de Santiago de Chile" width="1400" height="1190" loading="lazy"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Galería -------------------------------------------------------- -->
+  <section class="diapo diapo-galeria" data-titulo="Así se vive un entrenamiento" aria-roledescription="diapositiva">
+    <div class="galeria" aria-live="off">
+      <figure class="cuadro activo"><img class="cine-fondo" src="/brochure/img/scl-1.webp" alt=""><img class="cuadro-foto" src="/brochure/img/scl-1.webp" alt="Práctica de canulación en un maniquí, Santiago de Chile" loading="lazy"><figcaption>Práctica de canulación, Santiago de Chile.</figcaption></figure>
+      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/iner-1.webp" alt=""><img class="cuadro-foto" src="/brochure/img/iner-1.webp" alt="Instructor ajusta la bomba del circuito, INER" loading="lazy"><figcaption>Manejo de la bomba del circuito, INER.</figcaption></figure>
+      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gye-4.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gye-4.webp" alt="Instructor muestra el oxigenador a enfermería, Guayaquil" loading="lazy"><figcaption>El oxigenador explicado a enfermería, Guayaquil, agosto de 2024.</figcaption></figure>
+      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/inc-2.webp" alt=""><img class="cuadro-foto" src="/brochure/img/inc-2.webp" alt="Auditorio del Diploma de París, INC" loading="lazy"><figcaption>Diploma de París en el Instituto Nacional de Cardiología.</figcaption></figure>
+      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/scl-2.webp" alt=""><img class="cuadro-foto" src="/brochure/img/scl-2.webp" alt="Equipo alrededor de un paciente simulado" loading="lazy"><figcaption>Escenario de simulación en equipo, Santiago de Chile.</figcaption></figure>
+      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gye-1.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gye-1.webp" alt="Generación del ECMO Nursing Care Course con sus constancias" loading="lazy"><figcaption>Generación del ECMO Nursing Care Course, Guayaquil, agosto de 2024.</figcaption></figure>
+    </div>
+    <div class="galeria-texto">
+      <p class="kicker" data-e>Así se vive un entrenamiento HCE</p>
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Manos en el circuito</span></span> <span class="l"><span>desde el primer día.</span></span></h2>
+    </div>
+  </section>
+
+  <!-- 13. Portal HCE ----------------------------------------------------- -->
+  <section class="diapo diapo-clara" data-titulo="Portal HCE" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div class="ficha-programa">
+        <p class="kicker" data-e>Portal HCE</p>
+        <h2 class="titulo titulo-mediano"><span class="l"><span>Cada entrenamiento</span></span> <span class="l"><span>sigue en el portal.</span></span></h2>
+        <p class="parrafo" data-e>Cada alumno tiene su aula virtual en healthcareexp.com, en la computadora o en el celular como app.</p>
+        <ul class="puntos">
+          <li data-e>Lecciones en video, lecturas y PDF con la bibliografía del curso.</li>
+          <li data-e>Exámenes, encuestas y seguimiento de avance para el alumno y el hospital.</li>
+          <li data-e>Certificados con folio y QR que cualquiera puede verificar en línea.</li>
+          <li data-e>Insignias, puntos y niveles que motivan a terminar.</li>
+          <li data-e>Mensajes con el equipo académico, sesiones en vivo y tutoriales en video.</li>
+        </ul>
+        <a class="boton" data-e href="https://healthcareexp.com/login">Entrar al Portal HCE</a>
+      </div>
+      <div class="vitrina">
+        <div class="ventana" data-prof="12" data-e>
+          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>healthcareexp.com/dashboard</p></div>
+          <div class="ventana-pantallas">
+            <img class="pantalla activa" data-pantalla="inicio" src="/brochure/img/portal/inicio.webp" alt="Inicio del portal: el curso que sigue, las próximas clases en vivo y los pendientes" width="1525" height="609" loading="lazy">
+            <img class="pantalla" data-pantalla="cursos" src="/brochure/img/portal/mis-cursos.webp" alt="Mis cursos: el avance de cada curso y el acceso a su aula" width="1215" height="735" loading="lazy">
+            <img class="pantalla" data-pantalla="logros" src="/brochure/img/portal/logros.webp" alt="Logros: insignias, puntos y nivel del alumno" width="1513" height="412" loading="lazy">
+            <img class="pantalla" data-pantalla="tutoriales" src="/brochure/img/portal/tutoriales.webp" alt="Tutoriales en video dentro del portal" width="1036" height="593" loading="lazy">
+          </div>
+        </div>
+        <img class="disp-celular" data-prof="30" data-e src="/assets/componentes/portal-aula-celular.webp" alt="Aula del Portal HCE en el celular" width="496" height="640" loading="lazy">
+        <div class="vitrina-botones" role="group" aria-label="Ver pantallas del portal" data-e>
+          <button type="button" data-ver="inicio" aria-pressed="true">Inicio</button>
+          <button type="button" data-ver="cursos" aria-pressed="false">Mis cursos</button>
+          <button type="button" data-ver="logros" aria-pressed="false">Logros</button>
+          <button type="button" data-ver="tutoriales" aria-pressed="false">Tutoriales</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Aliados -------------------------------------------------------- -->
+  <section class="diapo diapo-clara" data-titulo="Aliados y avales" aria-roledescription="diapositiva">
+    <div class="marco">
+      <p class="kicker" data-e>Aliados y avales</p>
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Trabajamos con las instituciones</span></span> <span class="l"><span>que mueven la medicina crítica.</span></span></h2>
+      <ul class="logos">
+        <li data-e><img data-prof="10" src="/assets/logo-cenatra.svg" alt="Salud, CENATRA: Centro Nacional de Trasplantes" loading="lazy"></li>
+        <li data-e><img data-prof="22" src="/assets/componentes/fleci.jpeg" alt="FLECI" loading="lazy"></li>
+        <li data-e><img data-prof="16" src="/assets/componentes/alat.png" alt="ALAT" loading="lazy"></li>
+        <li data-e><img data-prof="28" src="/assets/componentes/logo.webp" alt="ELSO" loading="lazy"></li>
+        <li data-e><img data-prof="12" src="/assets/componentes/534.webp" alt="Prático Santé" loading="lazy"></li>
+        <li data-e><img data-prof="24" src="/assets/paginas/65-1.png" alt="ECMO SIM" loading="lazy"></li>
+        <li data-e><img data-prof="18" src="/assets/componentes/sdfgf.webp" alt="Institución aliada" loading="lazy"></li>
+        <li data-e><img data-prof="30" src="/assets/componentes/ecmo-couj.webp" alt="Institución aliada" loading="lazy"></li>
+        <li data-e><img data-prof="14" src="/assets/componentes/56.webp" alt="Institución aliada" loading="lazy"></li>
+        <li data-e><img data-prof="26" src="/assets/componentes/SS.webp" alt="Institución aliada" loading="lazy"></li>
+        <li data-e><img data-prof="20" src="/assets/componentes/images.webp" alt="Institución aliada" loading="lazy"></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 15. Contacto ------------------------------------------------------- -->
+  <section class="diapo diapo-contacto" data-titulo="Contacto" aria-roledescription="diapositiva">
+    <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure/img/gye-2.webp" alt=""></div>
+    <div class="cine-velo cine-velo-fuerte" aria-hidden="true"></div>
+    <div class="marco dividido">
+      <div>
+        <p class="kicker" data-e>Hablemos</p>
+        <h2 class="titulo"><span class="l"><span>Llevemos ECMO</span></span> <span class="l"><span>a tu equipo.</span></span></h2>
+        <p class="parrafo" data-e>Cuéntanos qué necesita tu hospital o tu equipo y te enviamos una propuesta.</p>
+        <ul class="canales">
+          <li data-e><a href="https://wa.me/525659271906" target="_blank" rel="noopener"><span>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
+          <li data-e><a href="mailto:academia@healthcareexp.com"><span>Correo</span><strong>academia@healthcareexp.com</strong></a></li>
+          <li data-e><a href="https://healthcareexp.com/"><span>Página web</span><strong>healthcareexp.com</strong></a></li>
+        </ul>
+      </div>
+      <figure class="qr" data-e>
+        <img src="/brochure/img/qr-whatsapp.svg" alt="Código QR para escribirnos por WhatsApp" width="240" height="240">
+        <figcaption>Escanéalo para escribirnos por WhatsApp.</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<nav class="controles" aria-label="Navegación de la presentación">
+  <button type="button" class="flecha" data-anterior aria-label="Diapositiva anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="tubo" aria-hidden="true">
+    <span class="tubo-sangre"></span>
+  </div>
+  <p class="contador" aria-live="polite"><span data-actual>1</span> / <span data-total>15</span></p>
+  <button type="button" class="flecha" data-siguiente aria-label="Diapositiva siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+
+<div class="indice" id="indice" hidden>
+  <div class="indice-caja" role="dialog" aria-modal="true" aria-label="Índice de la presentación">
+    <div class="indice-cabeza">
+      <p>Índice</p>
+      <button type="button" class="chip" data-cerrar-indice>Cerrar</button>
+    </div>
+    <ol class="indice-lista"></ol>
+  </div>
+</div>
+
+<dialog class="visor" aria-label="Foto ampliada">
+  <img src="" alt="">
+  <p class="visor-pie"></p>
+  <button type="button" class="visor-cerrar">Cerrar</button>
+</dialog>
+
+<script src="/brochure/brochure.js" defer></script>
+</body>
+</html>
