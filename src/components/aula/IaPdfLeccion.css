@@ -1,0 +1,25 @@
+/* IA en las lecciones con PDF (IaPdfLeccion.jsx). */
+.ia-pdf { display: grid; gap: 12px; margin-top: 14px; }
+.ia-pdf-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ia-pdf-etiqueta { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; font-size: .85rem; font-weight: 700; color: var(--text-muted, #64748b); }
+.ia-pdf-etiqueta svg { color: #8b5cf6; }
+.ia-pdf-botones button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 1px solid var(--border-color, #d8e0e7); border-radius: 999px; background: var(--bg-main, #fff); color: var(--text-dark, #0f172a); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; transition: border-color .2s, background .2s; }
+.ia-pdf-botones button:hover:not(:disabled) { border-color: #8b5cf6; }
+.ia-pdf-botones button[aria-pressed="true"] { border-color: #8b5cf6; background: rgba(139, 92, 246, .1); }
+.ia-pdf-botones button:disabled { opacity: .6; cursor: progress; }
+.ia-pdf-panel { padding: 18px 20px; border: 1px solid var(--border-color, #d8e0e7); border-left: 4px solid #8b5cf6; border-radius: 14px; background: var(--bg-main, #fff); color: var(--text-dark, #0f172a); }
+.ia-pdf-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.ia-pdf-cabeza h3 { margin: 0; font-size: 1.05rem; }
+.ia-pdf-cerrar { display: inline-flex; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.ia-pdf-espera { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: var(--text-muted, #64748b); }
+.ia-pdf-espera svg { flex: none; margin-top: 2px; color: #8b5cf6; }
+.ia-pdf-girando { animation: ia-pdf-girar 1s linear infinite; }
+@keyframes ia-pdf-girar { to { transform: rotate(360deg); } }
+.ia-pdf-error { margin: 0; color: #dc2626; font-weight: 600; }
+.ia-pdf-texto { max-height: 70vh; overflow-y: auto; padding-right: 6px; }
+.ia-pdf-aviso { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border-color, #d8e0e7); font-size: .8rem; color: var(--text-muted, #64748b); }
+@media (max-width: 600px) {
+  .ia-pdf-botones button { flex: 1 1 100%; justify-content: center; }
+  .ia-pdf-panel { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ia-pdf-girando { animation: none; } }

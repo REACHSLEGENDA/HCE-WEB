@@ -221,17 +221,17 @@ const TODAS_LAS_PAGINAS = [
     ],
   },
   {
-    ruta: '/para-hospitales',
-    titulo: 'Capacitación en ECMO para tu hospital | HCE',
-    descripcion: 'Entrenamos a tu equipo en ECMO según las necesidades de tu hospital: simulación, el simulador ECMO SIM y un portal con bibliografía científica y seguimiento de avance.',
+    ruta: '/entrenamiento-en-sitio',
+    titulo: 'Entrenamiento en ECMO en sitio para hospitales e instituciones | HCE',
+    descripcion: 'Entrenamiento en ECMO en tu hospital, clínica, universidad o institución: teoría, simulación clínica, práctica en tu equipo de ECMO, contrapulsación, el simulador ECMO SIM y un portal con seguimiento de avance.',
     imagen: OG('hce.jpg'),
     prioridad: 0.7,
     h1: HOSPITALES_H1,
     texto: { respuesta: HOSPITALES_TEXTO },
     archivos: ['src/pages/Consultas.jsx'],
     schema: (p) => [
-      { '@type': 'Service', name: p.h1, serviceType: 'Capacitación médica para hospitales', provider: proveedor, areaServed: 'Latinoamérica', url: `${SITIO}${p.ruta}` },
-      migas([{ nombre: 'Para hospitales', ruta: p.ruta }]),
+      { '@type': 'Service', name: p.h1, serviceType: 'Entrenamiento médico en sitio para hospitales e instituciones de salud', provider: proveedor, areaServed: 'Latinoamérica', url: `${SITIO}${p.ruta}` },
+      migas([{ nombre: 'Entrenamiento en sitio', ruta: p.ruta }]),
     ],
   },
   {

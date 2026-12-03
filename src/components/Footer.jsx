@@ -32,7 +32,7 @@ const Footer = () => {
               <li><Link to="/programas"><ChevronRight size={12} /> Programas</Link></li>
               {CONSULTAS_PUBLICAS && <li><Link to="/consultas"><ChevronRight size={12} /> Consultas de ECMO</Link></li>}
               <li><Link to="/preguntas-frecuentes"><ChevronRight size={12} /> Preguntas frecuentes</Link></li>
-              <li><Link to="/para-hospitales"><ChevronRight size={12} /> Para hospitales</Link></li>
+              <li><Link to="/entrenamiento-en-sitio"><ChevronRight size={12} /> Entrenamiento en sitio</Link></li>
               <li><Link to="/aviso-de-privacidad"><ChevronRight size={12} /> Privacidad</Link></li>
             </ul>
           </div>

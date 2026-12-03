@@ -69,6 +69,13 @@
   status = 301
   force = true
 
+# "Para hospitales" pasó a "Entrenamiento en sitio" (2 dic 2026).
+[[redirects]]
+  from = "/para-hospitales"
+  to = "/entrenamiento-en-sitio"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/guias"
   to = "/consultas"

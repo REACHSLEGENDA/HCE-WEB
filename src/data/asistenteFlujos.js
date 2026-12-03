@@ -395,7 +395,7 @@ export const FLUJOS = {
 
   // ── Inscripción Paris ────────────────────────────────────────────────────────
   inscripcion_paris: {
-    text: 'Las inscripciones de la generación 2026 ya cerraron. La próxima generación es del **8 al 11 de noviembre de 2027** y las inscripciones se abren próximamente.\n\nSi quieres que te avisemos, un asesor te aparta el aviso sin compromiso.',
+    text: 'Las inscripciones de la generación 2026 ya cerraron. La próxima generación es del **8 al 11 de noviembre de 2027** y las inscripciones se abren próximamente.\n\nSi quieres que te avisemos, escríbenos y un asesor te avisa en cuanto abran.',
     buttons: [
       { label: 'Hablar con un asesor',   next: 'contacto' },
       { label: 'Inicio',                 next: 'home_portal' },

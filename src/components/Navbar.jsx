@@ -136,7 +136,7 @@ const Navbar = () => {
               <li><Link to="/programas" onClick={() => toggleNav(false)}><Award size={18} /> Todos los programas</Link></li>
               <li><Link to="/ecmo-nursing-care" onClick={() => toggleNav(false)}><NurseCap size={18} /> ECMO Nursing Care</Link></li>
               <li><Link to="/paris-diploma-ecmo" onClick={() => toggleNav(false)}><Award size={18} /> Paris Diploma ECMO</Link></li>
-              <li><Link to="/para-hospitales" onClick={() => toggleNav(false)}><Building2 size={18} /> Para hospitales</Link></li>
+              <li><Link to="/entrenamiento-en-sitio" onClick={() => toggleNav(false)}><Building2 size={18} /> Entrenamiento en sitio</Link></li>
             </ul>
           </div>
 

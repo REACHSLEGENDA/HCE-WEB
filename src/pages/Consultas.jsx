@@ -46,7 +46,7 @@ const ENLACES_PROGRAMA = [
   ['Diploma Internacional de París en ECMO', '/paris-diploma-ecmo'],
   ['Diploma de París', '/paris-diploma-ecmo'],
   ['ECMO SIM', '/simulador-ecmo-sim'],
-  ['página Para hospitales', '/para-hospitales'],
+  ['página Entrenamiento en sitio', '/entrenamiento-en-sitio'],
 ];
 const PATRON_ENLACES = new RegExp(`(${ENLACES_PROGRAMA.map(([nombre]) => nombre).join('|')})`, 'g');
 function conEnlaces(texto) {
@@ -69,6 +69,18 @@ const HOSPITALES = {
 const programaDe = (id) => (id === 'hospitales' ? HOSPITALES : PROGRAMAS.find((p) => p.id === id) || null);
 
 function TarjetaPrograma({ p, etiqueta = 'Ver programa' }) {
+  if (p.ruta === '#propuesta') {
+    return (
+      <a href={`${WHATSAPP}?text=${encodeURIComponent(`Hola, me interesa el ${p.nombre}.`)}`} target="_blank" rel="noopener noreferrer" className="cs-poster">
+        <img src={p.poster} alt={`${p.nombre} — HCE`} width="800" height="680" loading="lazy" />
+        <span className="cs-poster-texto">
+          <strong>{p.nombre}</strong>
+          <span>{p.distintivo}</span>
+          <em>{etiqueta} <ArrowRight size={14} aria-hidden="true" /></em>
+        </span>
+      </a>
+    );
+  }
   return (
     <Link to={p.ruta} className="cs-poster">
       <img src={p.poster} alt={`${p.nombre} — HCE`} width="800" height="800" loading="lazy" />
@@ -105,14 +117,15 @@ function Preguntas({ faqs }) {
   );
 }
 
-function BandaFinal({ etiqueta = 'Equipo académico HCE', titulo, boton = 'Escríbenos por WhatsApp', enlace = WHATSAPP }) {
+function BandaFinal({ etiqueta = '', titulo, texto = '', boton = 'Escríbenos por WhatsApp', enlace = WHATSAPP }) {
   const externo = enlace.startsWith('http');
   return (
     <section className="cs-banda">
       <div className="cs-contenedor cs-banda-int">
         <div>
-          <p className="cs-eyebrow cs-eyebrow--claro">{etiqueta}</p>
+          {etiqueta && <p className="cs-eyebrow cs-eyebrow--claro">{etiqueta}</p>}
           <h2>{titulo}</h2>
+          {texto && <p className="cs-banda-texto">{texto}</p>}
         </div>
         {externo
           ? <a className="cs-boton-cian" href={enlace} target="_blank" rel="noopener noreferrer">{boton} <ArrowRight size={16} /></a>
@@ -385,7 +398,6 @@ function Ficha({ c }) {
           {p && (
             <section className="cs-cta-final cs-cta-final--poster">
               <div>
-                <p className="cs-eyebrow cs-eyebrow--claro">Equipo académico HCE</p>
                 <h2>{c.ctaIntermedio}</h2>
                 <div className="cs-cta-botones">
                   <Link to={p.ruta} className="cs-boton-cian">Ver {p.nombre} <ArrowRight size={16} /></Link>
@@ -510,7 +522,7 @@ export function PreguntasFrecuentes() {
               <div className="cs-faq-contacto">
                 <MessageCircle size={26} aria-hidden="true" />
                 <h2>¿Aún tienes dudas?</h2>
-                <p>Te orientamos sin compromiso sobre programas, fechas y pagos.</p>
+                <p>Te ayudamos con programas, fechas, formas de pago y factura.</p>
                 <a className="cs-boton-cian" href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp <ArrowRight size={16} /></a>
                 <a className="cs-faq-correo" href="mailto:academia@healthcareexp.com"><Mail size={15} aria-hidden="true" /> academia@healthcareexp.com</a>
               </div>
@@ -522,7 +534,7 @@ export function PreguntasFrecuentes() {
             </aside>
           </div>
         </section>
-        <BandaFinal titulo="¿No encontraste tu respuesta? Te orientamos sin compromiso." />
+        <BandaFinal titulo="¿No encontraste tu respuesta?" texto="Escríbenos por WhatsApp y te ayudamos con programas, fechas, formas de pago y factura." />
       </main>
       <Footer />
     </div>
@@ -615,17 +627,27 @@ export function Programas() {
   );
 }
 
-// ---- Para hospitales ------------------------------------------------------------------
+// ---- Entrenamiento en sitio (antes "Para hospitales") -----------------------------------
+
+// Tercera opción de "Elige por dónde empezar" (2 dic): la capacitación práctica en el
+// equipo de ECMO de la institución, más breve y accesible que un diplomado.
+const ENTRENAMIENTO_EQUIPO = {
+  id: 'equipo',
+  nombre: 'Entrenamiento en tu equipo de ECMO',
+  ruta: '#propuesta',
+  poster: '/brochure/img/iner-1.webp',
+  distintivo: 'Práctica en la consola que usa tu unidad: montaje del circuito, alarmas y emergencias. Más breve y accesible, ideal para instituciones que inician o renuevan su equipo.',
+};
 
 export function ParaHospitales() {
   useSEO({
-    title: 'Capacitación en ECMO para tu hospital',
-    description: 'Entrenamos a tu equipo en ECMO según las necesidades de tu hospital: simulación, el simulador ECMO SIM y un portal con bibliografía científica y seguimiento de avance.',
+    title: 'Entrenamiento en ECMO en sitio para hospitales e instituciones',
+    description: 'Entrenamiento en ECMO en tu hospital, clínica, universidad o institución: teoría, simulación clínica, práctica en tu equipo de ECMO, contrapulsación, el simulador ECMO SIM y un portal con seguimiento de avance.',
   });
   const servicios = [
     { icono: Users, titulo: 'Equipos ECMO nuevos', texto: 'Formación para médicos, enfermería y perfusión que arrancan un programa de ECMO: bases, protocolos y trabajo en equipo.' },
     { icono: MonitorPlay, titulo: 'Simulación con ECMO SIM', texto: 'Nuestro simulador virtual ECMO SIM permite un entrenamiento inmersivo, adaptable a sesiones individuales o dinámicas de equipo. Con una capacidad técnica probada, hemos realizado simulaciones masivas y coordinadas con hasta 200 profesionales en tiempo real.' },
-    { icono: Building2, titulo: 'Capacitación a la medida', texto: 'Programas según las necesidades de tu hospital: temas, fechas y número de participantes.' },
+    { icono: Building2, titulo: 'Capacitación a la medida', texto: 'Programas según las necesidades de tu institución: temas, fechas, sede y número de participantes.' },
     { icono: GraduationCap, titulo: 'Portal propio para tu institución', texto: 'Tus profesionales entran a un portal con sus cursos, bibliografía científica y reportes de avance.' },
   ];
   return (
@@ -634,15 +656,15 @@ export function ParaHospitales() {
       <main>
         <section className="cs-hero">
           <div className="cs-contenedor">
-            <Migas pasos={[{ nombre: 'Para hospitales' }]} />
+            <Migas pasos={[{ nombre: 'Entrenamiento en sitio' }]} />
             <div className="cs-hero-grid">
               <div>
-                <p className="cs-eyebrow">Hospitales e instituciones</p>
+                <p className="cs-eyebrow">Hospitales, clínicas, universidades y equipos de salud</p>
                 <h1>{HOSPITALES_H1}</h1>
                 <p className="cs-lead">{HOSPITALES_TEXTO}</p>
                 <div className="cs-cta-botones">
-                  <a className="cs-boton-azul" href={`${WHATSAPP}?text=${encodeURIComponent('Hola, me interesa capacitación en ECMO para mi hospital.')}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> Hablar con HCE</a>
-                  <a className="cs-boton-linea" href="mailto:academia@healthcareexp.com?subject=Capacitaci%C3%B3n%20para%20hospital">academia@healthcareexp.com</a>
+                  <a className="cs-boton-azul" href={`${WHATSAPP}?text=${encodeURIComponent('Hola, me interesa un entrenamiento en ECMO en sitio para mi institución.')}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> Hablar con HCE</a>
+                  <a className="cs-boton-linea" href="mailto:academia@healthcareexp.com?subject=Entrenamiento%20en%20sitio">academia@healthcareexp.com</a>
                 </div>
               </div>
               <figure className="cs-hero-foto">
@@ -668,10 +690,11 @@ export function ParaHospitales() {
               })}
             </div>
             <div className="cs-indice-cabeza cs-indice-cabeza--sub">
-              <div><p className="cs-eyebrow">Programas que llevamos a tu hospital</p><h2>Elige por dónde empezar</h2></div>
+              <div><p className="cs-eyebrow">Programas que llevamos a tu institución</p><h2>Elige por dónde empezar</h2></div>
             </div>
             <div className="cs-posters">
               {PROGRAMAS.map((p) => <TarjetaPrograma key={p.id} p={p} />)}
+              <TarjetaPrograma p={ENTRENAMIENTO_EQUIPO} etiqueta="Pedir propuesta" />
             </div>
             {CONSULTAS_PUBLICAS && (
               <div className="cs-cta-medio cs-cta-medio--ancho">
@@ -681,7 +704,12 @@ export function ParaHospitales() {
             )}
           </div>
         </section>
-        <BandaFinal titulo="Cuéntanos de tu equipo y armamos la propuesta." />
+        <BandaFinal
+          titulo="Recibe una propuesta para entrenar a tu equipo."
+          texto="Dinos cuántas personas son, qué equipo de ECMO usan y en qué fechas les conviene. Te enviamos el temario, la duración y el costo del entrenamiento en sitio."
+          boton="Pedir propuesta por WhatsApp"
+          enlace={`${WHATSAPP}?text=${encodeURIComponent('Hola, quiero una propuesta de entrenamiento en ECMO en sitio. Somos __ personas, usamos el equipo __ y nos interesan las fechas __.')}`}
+        />
       </main>
       <Footer />
     </div>

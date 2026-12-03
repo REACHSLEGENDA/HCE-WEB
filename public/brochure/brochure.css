@@ -116,7 +116,7 @@ body.atras .diapo { --dx: -5%; }
 .diapo.activa [data-e] { animation: entra 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms + 320ms); }
 @keyframes entra { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 /* Títulos: cada línea sale de una ranura. */
-.titulo .l { display: block; overflow: hidden; padding: .04em 0 .1em; margin-bottom: -.08em; }
+.titulo .l { display: block; overflow: hidden; padding: .02em 0 .08em; }
 .titulo .l > span { display: inline-block; }
 .diapo:not(.activa):not(.saliendo) .titulo .l > span { transform: translateY(110%); }
 .diapo.activa .titulo .l > span { animation: linea 1.1s var(--ease) both; animation-delay: calc(var(--li, 0) * 110ms + 180ms); }
@@ -129,7 +129,7 @@ body.atras .diapo { --dx: -5%; }
 .kicker { display: inline-flex; align-items: center; gap: 10px; margin-bottom: clamp(10px, 1.8vh, 18px); font-weight: 700; font-size: .95rem; color: var(--arterial-2); }
 .kicker::before { content: ''; width: 28px; height: 3px; border-radius: 3px; background: currentColor; }
 .diapo-clara .kicker { color: var(--arterial); }
-.titulo { font-weight: 900; font-variation-settings: 'wdth' 120; line-height: .98; letter-spacing: -.02em; font-size: clamp(2.1rem, min(5.2vw, 9.5vh), 5.2rem); }
+.titulo { font-weight: 800; font-variation-settings: 'wdth' 100; line-height: 1.08; letter-spacing: -.012em; font-size: clamp(2.1rem, min(5.2vw, 9.5vh), 5.2rem); }
 .titulo-mediano { font-size: clamp(1.8rem, min(3.6vw, 6.4vh), 3.6rem); }
 .parrafo { margin-top: clamp(12px, 2.2vh, 22px); max-width: 58ch; color: var(--texto-oscuro); font-size: 1.08em; }
 .diapo-clara .parrafo { color: var(--gris); }
@@ -215,7 +215,7 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
 .frentes li::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--venosa), var(--arterial)); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
 .frentes li:hover::after { transform: scaleX(1); }
 .frentes svg { width: 44px; height: 44px; fill: none; stroke: var(--arterial); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.frentes h3 { margin-top: 18px; font-size: 1.18rem; font-variation-settings: 'wdth' 110; line-height: 1.15; }
+.frentes h3 { margin-top: 18px; font-size: 1.18rem; line-height: 1.25; }
 .frentes p { margin-top: 10px; color: var(--gris); font-size: .95em; }
 
 /* ---- 4. Cifras ---------------------------------------------------------- */
@@ -223,7 +223,7 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
 .cifras > div { display: flex; flex-direction: column; padding-top: 22px; border-top: 2px solid rgba(255, 255, 255, .14); position: relative; }
 .cifras > div::before { content: ''; position: absolute; top: -2px; left: 0; width: 0; height: 2px; background: var(--arterial); transition: width 1.4s var(--ease) .6s; }
 .diapo.activa .cifras > div::before { width: 100%; }
-.cifras dd { order: -1; font-weight: 900; font-variation-settings: 'wdth' 125; font-size: clamp(3.6rem, 9vw, 8.5rem); line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff 30%, #ffb3bd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cifras dd { order: -1; font-weight: 800; font-variation-settings: 'wdth' 100; font-size: clamp(3.6rem, 9vw, 8.5rem); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff 30%, #ffb3bd); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .cifras dt { margin-top: 12px; font-weight: 800; font-size: 1.05rem; }
 .cifras p { margin-top: 6px; color: var(--niebla); font-size: .92em; }
 
@@ -279,7 +279,7 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
 .facultad li { border-radius: var(--radio); background: var(--papel); overflow: hidden; box-shadow: 0 24px 50px -30px rgba(11, 30, 51, .4); }
 .facultad img { width: 100%; aspect-ratio: 1; max-height: 34vh; object-fit: cover; object-position: 50% 18%; background: #dfe7ee; transition: transform .8s var(--ease); }
 .facultad li:hover img { transform: scale(1.05); }
-.facultad h3 { padding: 16px 18px 0; font-size: 1.1rem; font-variation-settings: 'wdth' 108; }
+.facultad h3 { padding: 16px 18px 0; font-size: 1.1rem; }
 .facultad p { padding: 6px 18px 18px; color: var(--gris); font-size: .9em; }
 
 /* ---- Fundadora ---------------------------------------------------------- */

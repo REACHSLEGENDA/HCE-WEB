@@ -36,7 +36,7 @@ export const PROGRAMAS_CTA = {
   paris: { nombre: 'Paris International Diploma in ECMO', enlace: '/paris-diploma-ecmo' },
   nursing: { nombre: 'ECMO Nursing Care Course', enlace: '/ecmo-nursing-care' },
   sim: { nombre: 'ECMO SIM', enlace: '/simulador-ecmo-sim' },
-  hospitales: { nombre: 'Capacitación para hospitales', enlace: '/para-hospitales' },
+  hospitales: { nombre: 'Entrenamiento en sitio', enlace: '/entrenamiento-en-sitio' },
 };
 
 const TODAS = [
@@ -369,7 +369,7 @@ const TODAS = [
     faqs: [
       { pregunta: '¿Existe un simulador de ECMO virtual?', respuesta: 'Sí. ECMO SIM es un simulador clínico 100% virtual que HCE trae a Latinoamérica.' },
       { pregunta: '¿La simulación cuenta para certificarme?', respuesta: 'Las certificaciones piden un curso de simulación elegible. Revisa con ELSO qué cursos cuentan.' },
-      { pregunta: '¿Los hospitales pueden entrenar a su equipo con simulación?', respuesta: 'Sí. HCE ofrece capacitación para equipos de hospital; escríbenos desde la página Para hospitales.' },
+      { pregunta: '¿Los hospitales pueden entrenar a su equipo con simulación?', respuesta: 'Sí. HCE ofrece capacitación para equipos de hospital; escríbenos desde la página Entrenamiento en sitio.' },
     ],
     fuentes: [ELSO_CURSOS, ELSO_CERT],
     imagen: { src: '/consultas/simulacion-ecmo.webp', alt: 'Práctica de simulación con el circuito de ECMO en el INER', pie: 'Simulación del Step 2 · HCE, INER 2025' },
@@ -905,7 +905,7 @@ const TODAS = [
     relacionadas: ['que-es-ecmo', 'simulacion-ecmo', 'ecpr'],
     faqs: [
       { pregunta: '¿Cuánto tiempo toma formar a un equipo?', respuesta: 'Depende del punto de partida del hospital; normalmente combina un curso teórico, simulación y un periodo de práctica supervisada.' },
-      { pregunta: '¿HCE capacita a hospitales?', respuesta: 'Sí. Escríbenos desde la página Para hospitales y armamos una propuesta para tu equipo.' },
+      { pregunta: '¿HCE capacita a hospitales?', respuesta: 'Sí. Escríbenos desde la página Entrenamiento en sitio y te enviamos una propuesta para tu equipo.' },
     ],
     fuentes: [ELSO_GUIAS, ELSO_CURSOS],
     imagen: { src: '/consultas/programa-ecmo-hospital.webp', alt: 'Equipo de salud en una sesión de entrenamiento de ECMO', pie: 'Entrenamiento de equipos · HCE, INER 2025' },
@@ -1176,7 +1176,7 @@ export const consultaPorSlug = (slug) => CONSULTAS.find((c) => c.slug === slug) 
 // `tema`: pestaña donde aparece ('programas' o 'pagos'); `consulta`: slug de la
 // consulta que la explica a fondo (la página pone el enlace).
 export const FAQ_PROGRAMAS = [
-  { tema: 'programas', pregunta: '¿Qué es HCE – Healthcare Training Experience?', respuesta: 'Es una organización de educación médica continua especializada en ECMO, cuidados críticos y simulación clínica para profesionales de la salud de Latinoamérica. Imparte el Paris International Diploma in ECMO, el ECMO Nursing Care Course y entrenamientos con el simulador ECMO SIM.' },
+  { tema: 'programas', pregunta: '¿Qué es HCE – Healthcare Training Experience?', respuesta: 'Es una organización mexicana de educación médica continua especializada en ECMO, cuidados críticos, perfusión y simulación clínica para médicos, residentes, enfermería, perfusionistas e instituciones de salud de México y Latinoamérica. Imparte el Paris International Diploma in ECMO, el ECMO Nursing Care Course, el simulador ECMO SIM y entrenamientos en sitio.' },
   { tema: 'programas', pregunta: '¿Cuándo inicia la próxima generación del Diploma de París?', respuesta: 'La próxima generación será del 8 al 11 de noviembre de 2027. Las inscripciones abren próximamente y la sede se anunciará más adelante.' },
   { tema: 'programas', pregunta: '¿Quién puede inscribirse al Diploma de París en ECMO?', respuesta: 'Médicos especialistas, médicos residentes, enfermería y otros profesionales de la salud. Al inscribirte eliges tu perfil.' },
   // ECMO Nursing Care Course (3.ª edición): fecha y precio desde src/data/nursing.js.
@@ -1185,7 +1185,7 @@ export const FAQ_PROGRAMAS = [
   { tema: 'pagos', pregunta: '¿Recibo un documento al terminar?', respuesta: 'Sí. En el portal recibes tu certificado en PDF con folio y código QR, que cualquier hospital puede verificar en healthcareexp.com/verificar.' },
   { tema: 'programas', pregunta: '¿Estos cursos cuentan para la certificación ELSO?', respuesta: 'El Diploma de París sigue el esquema teórico + simulación que piden las certificaciones, pero la elegibilidad la confirma ELSO. Escríbenos y te decimos qué constancias recibes.', consulta: 'certificacion-ecmo' },
   { tema: 'pagos', pregunta: '¿Emiten factura?', respuesta: 'Sí, factura CFDI 4.0. Se solicita en healthcareexp.com/facturacion; el recibo de pago trae un botón con los datos ya llenos.' },
-  { tema: 'programas', pregunta: '¿Los hospitales pueden contratar capacitación para su equipo?', respuesta: 'Sí. Ofrecemos programas para equipos de hospital y el simulador ECMO SIM. Escríbenos desde la página Para hospitales.', consulta: 'programa-ecmo-hospital' },
+  { tema: 'programas', pregunta: '¿Los hospitales pueden contratar capacitación para su equipo?', respuesta: 'Sí. Ofrecemos programas para equipos de hospital y el simulador ECMO SIM. Escríbenos desde la página Entrenamiento en sitio.', consulta: 'programa-ecmo-hospital' },
   { tema: 'pagos', pregunta: '¿Cómo los contacto?', respuesta: 'Por WhatsApp al +52 56 5927 1906 o por correo a academia@healthcareexp.com.' },
 ];
 

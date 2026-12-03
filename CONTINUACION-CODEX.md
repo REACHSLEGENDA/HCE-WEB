@@ -1091,3 +1091,31 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - PDF del brochure: public/brochure/HCE-Presentacion.pdf (16 hojas 1920x1080, capturas reales). "Descargar PDF"
   lo baja (antes window.print lo dejaba vertical, con diseño de celular y sin fondos). Si cambia el brochure:
   regenerarlo con scripts/brochure-pdf.mjs (instrucciones dentro) y revisar las JPG con DIAPOS=<carpeta>.
+- Brochure: títulos sin la versión expandida de Archivo (Jen: "está como aplastado el texto"): wdth 100,
+  peso 800, interlineado 1.08.
+
+## 35. 2 dic 2026 — Claude, SUBIDO
+- IA fase 1 (traducir y resumir PDF de lecciones), APAGADA hasta que exista ANTHROPIC_API_KEY en Netlify:
+  _ia.js (Claude Opus 5.5, streaming, PDF en base64, fallbacks: 'default' con beta
+  server-side-fallback-2026-07-01, tope mensual IA_TOPE_MENSUAL_USD = 20), ia-pdf.js (estado, permisos,
+  caché y lanza la función de fondo firmada con HMAC de la llave de servicio), ia-pdf-background.js (hasta
+  15 min), IaPdfLeccion.jsx en Classroom (lecciones tipo pdf). SQL: supabase/ia-pdf.sql (tabla
+  ia_resultados, una fila por lección + tipo + PDF). Dependencia nueva: @anthropic-ai/sdk.
+- Para encenderla: correr supabase/ia-pdf.sql, guardar ANTHROPIC_API_KEY en Netlify (y opcional
+  IA_TOPE_MENSUAL_USD) y volver a publicar. Poner también el límite de gasto en console.anthropic.com.
+
+## 36. 3 dic 2026 — Claude, SUBIDO (revisión de la web)
+- "Para hospitales" -> "Entrenamiento en sitio": ruta /entrenamiento-en-sitio (301 desde /para-hospitales en
+  netlify.toml y Navigate en App.jsx), H1/texto en programas.js, SEO en seo.js, menú, pie, llms.txt, asistente.
+  Cuarta tarjeta "Entrenamiento en tu equipo de ECMO" (ENTRENAMIENTO_EQUIPO en Consultas.jsx, va a WhatsApp).
+- Sin "sin compromiso" ni la etiqueta "Equipo académico HCE"; BandaFinal acepta `texto` y su título ya no va
+  en mayúsculas. Cierre de entrenamiento en sitio: "Recibe una propuesta para entrenar a tu equipo".
+- DEFINICION_HCE más amplia (público e instituciones) en programas.js, llms.txt y la FAQ "¿Qué es HCE?".
+- ECMO SIM en celular (EcmoSim.css): logo del hero completo, cifras sin desbordar (columnas minmax(0,1fr)),
+  espacios y títulos ajustados; sin scroll horizontal de 320 a 768 px.
+- Testimonios con nombre real: supabase/testimonios-nombres.sql (función security definer
+  testimonios_publicos: nombre, país, profesión y especialidad; sin correo ni ids) + src/lib/testimonios.js
+  con respaldo a la lectura de antes; "Alumno de HCE" si el perfil no tiene nombre. El paso 2 del SQL
+  (quitar la lectura pública de testimonials) va comentado: correrlo solo después de publicar.
+- Testimonios: también el hospital o institución (profiles.institucion) en testimonios_publicos; el SQL hace
+  drop function antes de crearla porque cambió lo que devuelve.

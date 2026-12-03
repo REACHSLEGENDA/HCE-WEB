@@ -2,14 +2,19 @@
 // Solo datos confirmados en el sitio; lo que falta se dice como "consulta".
 // `imagen`: foto del programa; `poster`: la tarjeta con su logo (la misma del inicio).
 
-export const DEFINICION_HCE = 'HCE – Healthcare Training Experience es una organización de educación médica continua especializada en ECMO, cuidados críticos y simulación clínica para profesionales de la salud de Latinoamérica.';
+// Definición más amplia (2 dic, revisión de SEO): nombra a todo el público
+// (residentes, enfermería, perfusión, equipos e instituciones) y todas las
+// formas de aprender, para no limitar el posicionamiento a pocas palabras.
+export const DEFINICION_HCE = 'HCE – Healthcare Training Experience es una organización mexicana de educación médica continua especializada en ECMO (oxigenación por membrana extracorpórea), cuidados críticos, perfusión y simulación clínica. Forma a médicos especialistas, residentes, enfermería, perfusionistas y equipos multidisciplinarios de hospitales, clínicas, universidades e instituciones de salud de México y Latinoamérica, con diplomados internacionales, cursos en línea, el simulador ECMO SIM y entrenamientos en sitio.';
 
-// Encabezado y texto de /programas y /para-hospitales (los usan la página y el
+// Encabezado y texto de /programas y /entrenamiento-en-sitio (los usan la página y el
 // HTML estático de src/data/seo.js, así no se desfasan).
 export const PROGRAMAS_H1 = 'Líderes en Cursos de ECMO y Alianzas Académicas en México y Latinoamérica';
 export const PROGRAMAS_TEXTO = 'En HCE – Healthcare Training Experience desarrollamos programas propios de alta especialización en ECMO, cuidados críticos y simulación clínica. Como academia comprometida con la vanguardia médica, unimos fuerzas mediante colaboraciones científicas en salud cardiovascular, neumología, procuración y donación de órganos y tejidos, entre otras, junto a reconocidas instituciones, colegios y sociedades médicas de la región.';
-export const HOSPITALES_H1 = 'Capacitación en ECMO para tu Hospital';
-export const HOSPITALES_TEXTO = 'Entrenamos a tu equipo en ECMO según las necesidades de tu hospital, realizamos simulación, llevamos nuestro simulador ECMO SIM y creamos un portal para tu entrenamiento con bibliografía científica y seguimiento de avance.';
+// "Para hospitales" pasó a "Entrenamiento en sitio" (2 dic): el nombre anterior
+// dejaba fuera a clínicas, universidades y equipos que no son de un hospital.
+export const HOSPITALES_H1 = 'Entrenamiento en ECMO en sitio para hospitales e instituciones';
+export const HOSPITALES_TEXTO = 'Llevamos el entrenamiento en ECMO a tu hospital, clínica, universidad o institución de salud: de la teoría a la simulación clínica, capacitación práctica en el equipo de ECMO que usa tu unidad, contrapulsación y conferencias institucionales. Llevamos nuestro simulador ECMO SIM y creamos un portal para tu entrenamiento con bibliografía científica y seguimiento de avance.';
 
 export const PROGRAMAS = [
   {

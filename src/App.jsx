@@ -304,7 +304,9 @@ function App() {
               <Route path="/consultas/:slug" element={<ConsultasBorrador><Consultas /></ConsultasBorrador>} />
               <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes />} />
               <Route path="/programas" element={<ProgramasHub />} />
-              <Route path="/para-hospitales" element={<ParaHospitales />} />
+              <Route path="/entrenamiento-en-sitio" element={<ParaHospitales />} />
+              {/* Nombre anterior (2 dic): netlify.toml ya redirige con 301; esto cubre la navegación interna. */}
+              <Route path="/para-hospitales" element={<Navigate to="/entrenamiento-en-sitio" replace />} />
 
               {/* Comodín: va al final porque React Router evalúa en orden y
                   esta ruta coincide con todo lo que no encajó antes. */}

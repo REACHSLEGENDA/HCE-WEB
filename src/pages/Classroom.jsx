@@ -56,6 +56,7 @@ import NavegacionLecciones from '../components/aula/NavegacionLecciones';
 import AutoCompletarLeccion from '../components/aula/AutoCompletarLeccion';
 import AvisoMarcarLeccion from '../components/aula/AvisoMarcarLeccion';
 import VisorPdf from '../components/aula/VisorPdf';
+import IaPdfLeccion from '../components/aula/IaPdfLeccion';
 import VisorArchivoAula from '../components/aula/VisorArchivoAula';
 import { seVeEnAula } from '../lib/visorAula';
 import { emitirCertificado, generarImagenCertificado, descargarArchivo } from '../lib/certificados';
@@ -2294,6 +2295,8 @@ const Classroom = () => {
                         {leccionActual.contenido?.archivo_path ? 'Abriendo el documento…' : 'Esta lección todavía no tiene documento.'}
                       </div>
                     )}
+                    {/* IA: traducir y resumir el PDF (solo si la IA está activada). */}
+                    {materialUrl && <IaPdfLeccion key={`ia-${leccionActual.id}`} leccionId={leccionActual.id} />}
                     {/* Artículos: referencia y preguntas de repaso, igual que en la lectura. */}
                     <FuentesLeccion fuentes={leccionActual.contenido?.fuentes} />
                     <RepasoLeccion key={leccionActual.id} preguntas={leccionActual.contenido?.repaso} />

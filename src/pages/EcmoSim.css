@@ -491,9 +491,11 @@
   border-bottom: 1px solid rgba(196,154,30,0.05);
 }
 
+/* minmax(0, 1fr): sin el 0, la columna crece hasta el ancho mínimo de su
+   contenido (la fila de cifras) y en el celular empuja todo fuera de la pantalla. */
 .sim-players-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4rem;
   align-items: center;
 }
@@ -609,25 +611,82 @@
   .sim-feature-box { grid-template-columns: 1fr; gap: 2rem; }
   .sim-feature-box.reverse { direction: ltr; }
   .sim-modes-wrapper { grid-template-columns: 1fr 1fr; }
-  .sim-players-grid { grid-template-columns: 1fr; text-align: center; }
+  .sim-players-grid { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .sim-stats { justify-content: center; }
+  .sim-float-img { margin: 0 auto; display: block; }
   .sim-glitch { font-size: 4rem; }
 }
 
 @media (max-width: 768px) {
   .sim-title { font-size: 3.2rem; }
-  .sim-h2 { font-size: 2.2rem; }
+  .sim-h2 { font-size: clamp(1.9rem, 8.5vw, 2.2rem); letter-spacing: -1px; line-height: 1.08; }
   .sim-modes-wrapper { grid-template-columns: 1fr; }
   .sim-shorts-wrapper { grid-template-columns: 1fr 1fr; gap: 1rem; }
   .btn-gaming { min-width: unset; width: 100%; justify-content: center; }
   .btn-gaming.mega { font-size: 0.95rem; padding: 1.2rem; }
+  .btn-gaming-outline { min-width: unset; width: 100%; max-width: 360px; padding: 0.9rem 1.25rem; }
   .sim-subtitle { font-size: 0.98rem; }
+
+  /* Menos aire vertical: 8rem por sección es demasiado en el celular. */
+  .sim-features, .sim-cinema, .sim-modes, .sim-players { padding: 4.5rem 0; }
+  .sim-final-cta { padding: 5.5rem 0; }
+  .sim-section-header { margin-bottom: 2.5rem; }
+  .sim-section-header p { font-size: 1rem; }
+  .sim-feature-grid { gap: 3.5rem; }
+  .sim-f-content h3 { font-size: 1.6rem; }
+  .sim-f-content p { font-size: 1rem; line-height: 1.8; }
+  .sim-modes-wrapper { margin-top: 2rem; }
+  .sim-mode-info p { min-height: 0; }
+
+  /* Hero: la imagen de fondo trae el logo "EcmoSim" a la derecha. Con "cover"
+     en una pantalla vertical el logo quedaba cortado ("Ecm") y encimado al
+     texto; aquí se escala para que el logo completo quede como franja arriba
+     y el texto empieza debajo, sobre un degradado oscuro. */
+  .sim-hero {
+    min-height: 0;
+    align-items: flex-start;
+    background-color: var(--bg-deep);
+    background-size: 240vw auto;
+    background-position: 87% calc(76px - 33vw);
+    padding-top: calc(96px + 34vw);
+    padding-bottom: 3.5rem;
+  }
+  .sim-hero::before {
+    background: linear-gradient(to bottom,
+      rgba(11,15,20,0.45) 0,
+      transparent 70px,
+      transparent calc(76px + 30vw),
+      rgba(11,15,20,0.9) calc(96px + 40vw),
+      var(--bg-deep) calc(96px + 50vw));
+  }
+  .sim-hero::after {
+    mask-image: radial-gradient(ellipse at center bottom, black 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at center bottom, black 10%, transparent 70%);
+  }
+  .sim-subtitle { margin-bottom: 2rem; line-height: 1.8; }
+  .sim-badge { letter-spacing: 2px; margin-bottom: 1.2rem; }
+
+  /* Cifras: tres columnas iguales que se encogen con la pantalla. */
+  .sim-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .sim-stat-num { font-size: clamp(1.5rem, 8vw, 2.6rem); }
+  .sim-stat-label { letter-spacing: 1.5px; font-size: 0.62rem; }
+  .sim-float-img { max-width: min(100%, 360px); }
+  .sim-glitch { font-size: clamp(2.6rem, 14vw, 4rem); margin-bottom: 1.25rem; }
+  .sim-final-box h3 { font-size: 1.3rem; }
+  .sim-final-box p { font-size: 1rem; margin-bottom: 2rem; }
 }
 
 @media (max-width: 480px) {
   .sim-shorts-wrapper { grid-template-columns: 1fr; max-width: 280px; }
-  .sim-title { font-size: 2.6rem; }
-  .sim-hero { min-height: 80vh; }
+  .sim-title { font-size: clamp(2.2rem, 12vw, 2.6rem); }
+  .btn-gaming { padding: 1rem 1.25rem; letter-spacing: 2px; }
+  .btn-gaming.mega { padding: 1.1rem 1rem; letter-spacing: 1.5px; font-size: 0.88rem; }
+  .sim-h3-sub { font-size: 1.15rem; }
 }
 
 /* ── MODAL ────────────────────────────────────────── */

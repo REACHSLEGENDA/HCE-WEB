@@ -26,6 +26,7 @@ import { useNotification } from '../context/NotificationContext';
 import { supabase } from '../lib/supabase';
 import { getSafeAvatarUrl } from '../lib/avatar';
 import { getFlagUrl } from '../data/countries';
+import { AUTOR_SIN_NOMBRE, autorDeTestimonio, cargarTestimonios, detalleProfesional, esTestimonioPropio, nombrePublico } from '../lib/testimonios';
 import './Comunidad.css';
 
 const NurseCap = ({ size = 24, ...props }) => (
@@ -129,38 +130,6 @@ const guardarRespaldo = (categoryId, lista) => {
   } catch { /* sin acceso a localStorage */ }
 };
 
-const areRolesRedundant = (degree, cargo) => {
-  if (!degree || !cargo) return false;
-  
-  const normalize = (str) => {
-    return str
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/\/[a-z]/g, "")
-      .trim();
-  };
-
-  const d = normalize(degree);
-  const c = normalize(cargo);
-
-  if (d === c) return true;
-  if (d.includes(c) || c.includes(d)) return true;
-
-  const roots = ["enfermer", "medic", "terapeut", "fisioterapeut", "estudiant"];
-  for (const root of roots) {
-    if (d.includes(root) && c.includes(root)) {
-      return true;
-    }
-  }
-
-  if (d.length >= 5 && c.length >= 5 && d.substring(0, 5) === c.substring(0, 5)) {
-    return true;
-  }
-
-  return false;
-};
-
 const Comunidad = () => {
   useSEO({
     title: 'Testimonios y Comunidad HCE',
@@ -237,29 +206,9 @@ const Comunidad = () => {
   const fetchTestimonials = useCallback(async (category) => {
     setTestimonialsLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('testimonials')
-        .select(`
-          id,
-          user_id,
-          experience,
-          content,
-          rating,
-          image_url,
-          created_at,
-          profiles:user_id (
-            nombre_completo,
-            avatar_url,
-            pais,
-            grado,
-            cargo,
-            institucion
-          )
-        `)
-        .in('experience', experienciasDe(category))
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
+      // Nombre, país y profesión del autor vía testimonios_publicos; si esa
+      // función aún no existe, lee la tabla como antes.
+      const data = await cargarTestimonios(supabase, experienciasDe(category));
 
       // Filter default seed testimonials for this category
       const categoryDefaults = defaultsDe(category);
@@ -278,9 +227,11 @@ const Comunidad = () => {
     }
   }, []);
 
+  // También al iniciar o cerrar sesión: `es_mio` (borrar el propio) depende de quién mira.
+  const userId = user?.id;
   useEffect(() => {
     fetchTestimonials(forumCategory);
-  }, [forumCategory, fetchTestimonials]);
+  }, [forumCategory, fetchTestimonials, userId]);
 
   const handleAddComment = async (e) => {
     e.preventDefault();
@@ -320,12 +271,11 @@ const Comunidad = () => {
         image_url: testimonialImages.length > 0 ? JSON.stringify(testimonialImages) : null,
         created_at: new Date().toISOString(),
         profiles: {
-          nombre_completo: profile?.nombre_completo || user?.user_metadata?.nombre_completo || user?.email,
+          nombre_completo: profile?.nombre_completo || user?.user_metadata?.nombre_completo || '',
           avatar_url: currentUserAvatarUrl,
           pais: profile?.pais || user?.user_metadata?.pais,
           grado: profile?.grado || user?.user_metadata?.grado,
-          cargo: profile?.cargo || user?.user_metadata?.cargo,
-          institucion: profile?.institucion || user?.user_metadata?.institucion
+          especialidad: profile?.especialidad || user?.user_metadata?.especialidad
         }
       };
 
@@ -347,7 +297,7 @@ const Comunidad = () => {
   const handleDeleteComment = async (commentId) => {
     const comment = testimonials.find(item => item.id === commentId);
     if (comment) {
-      const isOwnComment = user && comment.user_id === user.id;
+      const isOwnComment = esTestimonioPropio(comment, user?.id);
       const isAdmin = profile && profile.rol === 'admin';
       const isWithin5Minutes = comment.created_at ? (new Date().getTime() - safeNewDate(comment.created_at).getTime()) / (1000 * 60) <= 5 : true;
       
@@ -456,20 +406,21 @@ const Comunidad = () => {
                 ) : (
                   <div className="forum-testimonials-list">
                     {testimonials.map(item => {
-                      const author = item.profiles || {};
-                      const authorName = author.nombre_completo || 'Usuario HCE';
-                      const authorAvatar = getSafeAvatarUrl(author.avatar_url);
-                      const authorCountry = author.pais;
-                      const authorDegree = author.grado || 'Estudiante';
-                      const authorCargo = author.cargo;
-                      const authorInst = author.institucion;
-                      
-                      const showCargo = authorCargo && !areRolesRedundant(authorDegree, authorCargo);
+                      // Solo nombre, país y profesión/especialidad: sin correo,
+                      // teléfono ni id. Sin profesión registrada no se inventa una.
+                      const autor = autorDeTestimonio(item);
+                      const authorName = autor.nombre;
+                      const authorCountry = autor.pais;
                       const flagUrl = getFlagUrl(authorCountry);
-                      
+
                       // Verification for Delete Authorization:
                       // Authors can delete their own comments only within 5 minutes of creation. Admins can delete any comment anytime.
-                      const isOwnComment = user && item.user_id === user.id;
+                      const isOwnComment = esTestimonioPropio(item, user?.id);
+                      // La foto no se publica (su dirección lleva el id de la
+                      // cuenta); quien escribió sí ve la suya.
+                      const authorAvatar = isOwnComment
+                        ? getSafeAvatarUrl(item.profiles?.avatar_url, currentUserAvatarUrl)
+                        : getSafeAvatarUrl(item.profiles?.avatar_url);
                       const isAdmin = profile && profile.rol === 'admin';
                       const isWithin5Minutes = item.created_at ? (new Date().getTime() - safeNewDate(item.created_at).getTime()) / (1000 * 60) <= 5 : true;
                       const canDelete = (isOwnComment && isWithin5Minutes) || isAdmin;
@@ -495,16 +446,12 @@ const Comunidad = () => {
                                     </span>
                                   )}
                                 </div>
-                                <div className="forum-author-subdetails">
-                                  <span className="forum-author-degree">{authorDegree}</span>
-                                  {(showCargo || authorInst) && (
-                                    <span className="forum-author-divider">•</span>
-                                  )}
-                                  <span className="forum-author-role">
-                                    {showCargo ? `${authorCargo}` : ''}
-                                    {showCargo && authorInst ? `, ${authorInst}` : (authorInst || '')}
-                                  </span>
-                                </div>
+                                {(autor.detalle || autor.institucion) && (
+                                  <div className="forum-author-subdetails">
+                                    {autor.detalle && <span className="forum-author-degree">{autor.detalle}</span>}
+                                    {autor.institucion && <span className="forum-author-institucion">{autor.institucion}</span>}
+                                  </div>
+                                )}
                               </div>
                             </div>
 
@@ -648,7 +595,7 @@ const Comunidad = () => {
                           )}
                         </div>
                         <div className="hint-text">
-                          Publicarás como <strong>{profile?.nombre_completo || 'Usuario HCE'}</strong> de <strong>{profile?.pais || 'País no registrado'}</strong> ({profile?.grado || 'Profesión no registrada'}). 
+                          Publicarás como <strong>{nombrePublico(profile?.nombre_completo) || AUTOR_SIN_NOMBRE}</strong> de <strong>{profile?.pais || 'País no registrado'}</strong>{profile?.institucion ? <>, <strong>{profile.institucion}</strong></> : null} ({detalleProfesional(profile?.grado, profile?.especialidad) || 'Profesión no registrada'}).
                           <Link to="/dashboard" className="hint-link"> Editar perfil</Link>
                         </div>
                       </div>

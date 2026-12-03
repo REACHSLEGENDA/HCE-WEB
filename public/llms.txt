@@ -1,6 +1,6 @@
 # HCE – Healthcare Training Experience
 
-> HCE – Healthcare Training Experience es una organización de educación médica continua especializada en ECMO, cuidados críticos y simulación clínica para profesionales de la salud de Latinoamérica. Fundada por la Dra. Jenifer Trejo Guerra, con sede en México. No confundir con "HCE Healthcare Edition" de Dual Code (Canadá).
+> HCE – Healthcare Training Experience es una organización mexicana de educación médica continua especializada en ECMO (oxigenación por membrana extracorpórea), cuidados críticos, perfusión y simulación clínica. Forma a médicos especialistas, residentes, enfermería, perfusionistas y equipos multidisciplinarios de hospitales, clínicas, universidades e instituciones de salud de México y Latinoamérica, con diplomados internacionales, cursos en línea, el simulador ECMO SIM y entrenamientos en sitio. Fundada por la Dra. Jenifer Trejo Guerra, con sede en México. No confundir con "HCE Healthcare Edition" de Dual Code (Canadá).
 
 Datos actualizados al 17 de noviembre de 2026. Sitio oficial: https://healthcareexp.com
 
@@ -9,7 +9,7 @@ Datos actualizados al 17 de noviembre de 2026. Sitio oficial: https://healthcare
 - [ECMO Nursing Care Course](https://healthcareexp.com/ecmo-nursing-care): el primer curso de ECMO diseñado por y para enfermería en cuidados intensivos, con aval de la FLECI (Federación Latinoamericana de Enfermería de Cuidados Intensivos). Monitoreo del paciente y del circuito, cuidado de las cánulas, protocolos y respuesta a emergencias. 3.ª edición con inscripciones abiertas: la fase virtual (2 meses, clases en vivo y grabadas, 19 expertos de Latinoamérica y España) inicia el 22 de febrero de 2027, seguida de una fase práctica de simulación. Precio Buen Fin: $4,000 MXN o USD 200 (regular $5,000 MXN o USD 250). Inscripción: https://healthcareexp.com/inscripciones-ecmo-nursing
 - [ECMO SIM](https://healthcareexp.com/simulador-ecmo-sim): simulador clínico de ECMO 100% virtual (terapia intensiva en 3D con un paciente en ECMO cuyas constantes reaccionan a cada decisión) para profesionales y hospitales.
 - [Todos los programas (comparativa)](https://healthcareexp.com/programas)
-- [Capacitación en ECMO para hospitales](https://healthcareexp.com/para-hospitales)
+- [Entrenamiento en ECMO en sitio para hospitales e instituciones](https://healthcareexp.com/entrenamiento-en-sitio)
 
 ## Consultas (guías clínicas con fuentes)
 Contenido educativo general para profesionales de la salud, con fuentes oficiales (ELSO, SEMICYUC y otras). No es consejo médico ni indica dosis.
@@ -70,7 +70,7 @@ $5,000 MXN o USD 250. Se puede agregar el simulador ECMO SIM por 4 meses. Pago e
 Sí. ECMO SIM es un simulador clínico 100% virtual que HCE ofrece en Latinoamérica: https://healthcareexp.com/simulador-ecmo-sim
 
 **¿HCE capacita a equipos de hospital?**
-Sí. Ofrece formación para equipos ECMO nuevos, simulación con ECMO SIM, capacitación a la medida y un portal con la marca de la institución: https://healthcareexp.com/para-hospitales
+Sí. Ofrece formación para equipos ECMO nuevos, simulación con ECMO SIM, capacitación a la medida y un portal con la marca de la institución: https://healthcareexp.com/entrenamiento-en-sitio
 
 **¿Cómo verifico un certificado de HCE?**
 Cada certificado tiene folio y código QR; se verifica en https://healthcareexp.com/verificar
