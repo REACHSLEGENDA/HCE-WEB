@@ -416,11 +416,11 @@ const Comunidad = () => {
                       // Verification for Delete Authorization:
                       // Authors can delete their own comments only within 5 minutes of creation. Admins can delete any comment anytime.
                       const isOwnComment = esTestimonioPropio(item, user?.id);
-                      // La foto no se publica (su dirección lleva el id de la
-                      // cuenta); quien escribió sí ve la suya.
+                      // Foto de perfil del autor (testimonios_publicos.autor_foto);
+                      // quien escribió ve además la suya aunque no venga.
                       const authorAvatar = isOwnComment
-                        ? getSafeAvatarUrl(item.profiles?.avatar_url, currentUserAvatarUrl)
-                        : getSafeAvatarUrl(item.profiles?.avatar_url);
+                        ? getSafeAvatarUrl(autor.foto, currentUserAvatarUrl)
+                        : getSafeAvatarUrl(autor.foto);
                       const isAdmin = profile && profile.rol === 'admin';
                       const isWithin5Minutes = item.created_at ? (new Date().getTime() - safeNewDate(item.created_at).getTime()) / (1000 * 60) <= 5 : true;
                       const canDelete = (isOwnComment && isWithin5Minutes) || isAdmin;
@@ -431,7 +431,7 @@ const Comunidad = () => {
                             <div className="forum-author-meta">
                               <div className="forum-author-avatar-circle">
                                 {authorAvatar ? (
-                                  <img src={authorAvatar} alt="Foto de perfil" />
+                                  <img src={authorAvatar} alt={`Foto de ${authorName}`} loading="lazy" />
                                 ) : (
                                   authorName.charAt(0).toUpperCase()
                                 )}

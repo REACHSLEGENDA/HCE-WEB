@@ -8,9 +8,11 @@
 --
 -- Solución: una función security definer que devuelve los testimonios con
 -- SOLO lo que se publica de su autor: nombre completo, país, hospital o
--- institución, profesión y especialidad (3 dic: la Dra. Trejo pidió que el
--- hospital sea público). No devuelve correo, teléfono, id de usuario ni foto
--- (la dirección de la foto lleva el id de la cuenta). `es_mio` solo dice si el
+-- institución, profesión, especialidad y foto de perfil (3 dic: la Dra. Trejo
+-- pidió que el hospital y la foto sean públicos; la dirección de la foto lleva
+-- el id de la cuenta, que no permite entrar a ella). No devuelve correo,
+-- teléfono ni el id como campo. Solo fotos subidas (https), no las viejas en
+-- base64. `es_mio` solo dice si el
 -- testimonio es de quien está mirando, para que pueda borrarlo.
 --
 -- Se eligió la función y no copiar el nombre en cada testimonio porque así no
@@ -39,6 +41,7 @@ returns table (
   autor_institucion text,
   autor_profesion text,
   autor_especialidad text,
+  autor_foto text,
   es_mio boolean
 )
 language sql
@@ -58,6 +61,7 @@ as $$
     nullif(btrim(p.institucion), ''),
     nullif(btrim(p.grado), ''),
     nullif(btrim(p.especialidad), ''),
+    case when p.avatar_url ~ '^https://' then p.avatar_url end,
     coalesce(t.user_id = auth.uid(), false)
   from public.testimonials t
   left join public.profiles p on p.id = t.user_id

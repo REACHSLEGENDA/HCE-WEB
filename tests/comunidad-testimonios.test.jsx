@@ -90,7 +90,7 @@ describe('Comentarios de la Comunidad', () => {
     estado.rpc = {
       data: [
         fila({ id: '1', autor_nombre: 'María Javiera García Inostrosa', autor_pais: 'Chile', autor_profesion: 'Enfermero/a', autor_especialidad: 'Cuidados intensivos' }),
-        fila({ id: '2', autor_nombre: 'Lucas Zelada', autor_pais: 'Argentina', autor_institucion: 'Hospital de Clínicas', autor_profesion: 'Médico Especialista' }),
+        fila({ id: '2', autor_nombre: 'Lucas Zelada', autor_pais: 'Argentina', autor_institucion: 'Hospital de Clínicas', autor_profesion: 'Médico Especialista', autor_foto: 'https://foto.test/lucas.webp' }),
         fila({ id: '3' }),
       ],
       error: null,
@@ -101,6 +101,7 @@ describe('Comentarios de la Comunidad', () => {
     expect(screen.getByText('Enfermero/a · Cuidados intensivos')).toBeTruthy();
     expect(screen.getByText('Lucas Zelada')).toBeTruthy();
     expect(screen.getByText('Hospital de Clínicas')).toBeTruthy();
+    expect(screen.getByAltText('Foto de Lucas Zelada').getAttribute('src')).toBe('https://foto.test/lucas.webp');
     expect(screen.getByText('Chile')).toBeTruthy();
     expect(screen.getByText(AUTOR_SIN_NOMBRE)).toBeTruthy();
     expect(screen.queryByText('Usuario HCE')).toBeNull();

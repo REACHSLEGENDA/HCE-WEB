@@ -1119,3 +1119,5 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   (quitar la lectura pública de testimonials) va comentado: correrlo solo después de publicar.
 - Testimonios: también el hospital o institución (profiles.institucion) en testimonios_publicos; el SQL hace
   drop function antes de crearla porque cambió lo que devuelve.
+- 3 dic: testimonios también con foto de perfil (autor_foto en testimonios_publicos, solo https; Jen la pidió
+  pública). SUBIDO; volver a correr supabase/testimonios-nombres.sql.

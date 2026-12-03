@@ -52,6 +52,8 @@ export function autorDeTestimonio(item) {
     tieneNombre: Boolean(nombre),
     pais: String(item?.autor_pais ?? perfil.pais ?? '').trim(),
     institucion: String(item?.autor_institucion ?? perfil.institucion ?? '').trim(),
+    // Foto de perfil (3 dic, pedido de la Dra. Trejo): solo direcciones https.
+    foto: /^https:\/\//.test(String(item?.autor_foto ?? perfil.avatar_url ?? '')) ? String(item?.autor_foto ?? perfil.avatar_url) : '',
     detalle: detalleProfesional(item?.autor_profesion ?? perfil.grado, item?.autor_especialidad ?? perfil.especialidad),
   };
 }
