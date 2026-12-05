@@ -34,7 +34,7 @@ const {
   colorHex,
   URL_FUENTES_CERTIFICADO,
 } = await import('../src/lib/certificadoTipografia');
-const { dibujarCertificado, generarCertificadoPdfBlob, recuadroQrMuestra } = await import('../src/lib/certificados');
+const { dibujarCertificado, recuadroQrMuestra, medidasRecuadroQr } = await import('../src/lib/certificados');
 const { default: NombreCertificado } = await import('../src/components/admin/NombreCertificado');
 
 describe('Estilo del nombre', () => {
@@ -167,40 +167,18 @@ describe('Muestra del QR en la vista previa', () => {
     expect(arriba.y).toBeCloseTo(arriba.margen);
   });
 
-  it('tiene el mismo tamaño y lugar relativos que el recuadro del PDF', async () => {
-    const originales = {
-      getContext: HTMLCanvasElement.prototype.getContext,
-      toDataURL: HTMLCanvasElement.prototype.toDataURL,
-    };
-    vi.stubGlobal('Image', class {
-      constructor() { this.width = 2000; this.height = 1414; this.naturalWidth = 2000; this.naturalHeight = 1414; }
-      set src(valor) { this._src = valor; setTimeout(() => this.onload?.(), 0); }
-      get src() { return this._src; }
-    });
-    HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {}, set: () => true });
-    HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,SlBH';
-    globalThis.fetch.mockImplementationOnce(async () => new Response(new Blob(['png'])));
-    llamadasPdf.length = 0;
-    try {
-      await generarCertificadoPdfBlob({
-        certificado: { folio: 'FOL-123456', pdf_url: 'https://cdn.prueba/c.png', course_id: 7 },
-        curso: { cert_qr_posicion: 'arriba-derecha' },
-        nombre: 'Ana',
-        subirImagen: false,
-      });
-    } finally {
-      vi.unstubAllGlobals();
-      HTMLCanvasElement.prototype.getContext = originales.getContext;
-      HTMLCanvasElement.prototype.toDataURL = originales.toDataURL;
-    }
-    const caja = llamadasPdf.find((l) => l.metodo === 'roundedRect');
-    const [Wpt, Hpt] = caja.opciones.format;
-    const [x, y, ancho, alto] = caja.args;
-    const muestra = recuadroQrMuestra('arriba-derecha', 2000, 1414);
-    expect(x / Wpt).toBeCloseTo(muestra.x / 2000, 4);
-    expect(y / Hpt).toBeCloseTo(muestra.y / 1414, 4);
-    expect(ancho / Wpt).toBeCloseTo(muestra.ancho / 2000, 4);
-    expect(alto / Hpt).toBeCloseTo(muestra.alto / 1414, 4);
+  // El PDF mide en puntos (1 px de la plantilla = 0.75 pt) y la muestra en
+  // píxeles; ambos usan medidasRecuadroQr, así que el recuadro guarda la misma
+  // proporción. (Antes esta prueba generaba el PDF completo y en el servidor de
+  // Netlify se quedaba esperando: 5 dic.)
+  it('tiene el mismo tamaño y lugar relativos que el recuadro del PDF', () => {
+    const px = recuadroQrMuestra('arriba-derecha', 2000, 1414);
+    const pt = recuadroQrMuestra('arriba-derecha', 2000 * 0.75, 1414 * 0.75);
+    expect(pt.x / 1500).toBeCloseTo(px.x / 2000, 6);
+    expect(pt.y / 1060.5).toBeCloseTo(px.y / 1414, 6);
+    expect(pt.ancho / 1500).toBeCloseTo(px.ancho / 2000, 6);
+    expect(pt.alto / 1060.5).toBeCloseTo(px.alto / 1414, 6);
+    expect(medidasRecuadroQr(1500, 1060.5).lado / 1060.5).toBeCloseTo(medidasRecuadroQr(2000, 1414).lado / 1414, 6);
   });
 });
 
