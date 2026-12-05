@@ -1221,7 +1221,7 @@
   color: #ffffff !important;
 }
 
-.leccion-btn-principal:disabled { opacity: 0.55; cursor: not-allowed; }
+.leccion-btn-principal:disabled, .leccion-btn-principal[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .leccion-avance-curso { color: var(--aula-muted, #94a3b8); }
 
 /* ---- Temario lateral ---- */
@@ -1290,6 +1290,8 @@
 .temario-item:hover:not(:disabled) { background: var(--aula-suave, #f1f5f9); }
 .temario-item:focus-visible { outline: 2px solid #00bcd4; outline-offset: 1px; }
 .temario-item:disabled { cursor: not-allowed; opacity: 0.6; }
+/* Bloqueada pero tocable: abre "Lo que te falta" (AvisoFaltantes). */
+.temario-item[aria-disabled="true"] { cursor: help; opacity: 0.7; }
 
 .temario-item--actual {
   background: rgba(0, 188, 212, 0.08);

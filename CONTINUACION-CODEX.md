@@ -1143,3 +1143,8 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   conservan el estilo viejo (pdf_url).
 - Lecciones: "Obligatoria" con texto nuevo y casilla "Requisito para el certificado" (escribe cert_examenes /
   cert_encuestas / cert_lecciones; null -> lista explícita de las obligatorias).
+
+## 40. 5 dic 2026 — Claude, SUBIDO
+- "Lo que te falta" (AvisoFaltantes.jsx + pendientesAntes en lecciones.js): en el aula, tocar una lección
+  bloqueada (curso en orden), el examen final antiguo o "Tomar examen final" sin haber terminado abre una
+  ventana con las lecciones obligatorias pendientes y botón para ir a cada una (antes: botón desactivado).

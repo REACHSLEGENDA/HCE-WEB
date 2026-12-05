@@ -34,6 +34,7 @@ import {
   formatoArchivo,
   leccionesConContenido,
   leccionesBloqueadas,
+  pendientesAntes,
   TIPOS_DEL_SERVIDOR,
   enlaceTemporalDescarga,
   nombreDescarga,
@@ -55,6 +56,7 @@ import GuardarCursoSinConexion from '../components/aula/GuardarCursoSinConexion'
 import NavegacionLecciones from '../components/aula/NavegacionLecciones';
 import AutoCompletarLeccion from '../components/aula/AutoCompletarLeccion';
 import AvisoMarcarLeccion from '../components/aula/AvisoMarcarLeccion';
+import AvisoFaltantes from '../components/aula/AvisoFaltantes';
 import VisorPdf from '../components/aula/VisorPdf';
 import IaPdfLeccion from '../components/aula/IaPdfLeccion';
 import VisorArchivoAula from '../components/aula/VisorArchivoAula';
@@ -472,6 +474,8 @@ const Classroom = () => {
   };
   // Aviso breve al completar una lección o terminar todas: { tipo, ... }.
   const [avisoAula, setAvisoAula] = useState(null);
+  // "Lo que te falta" (5 dic): { titulo, pendientes } al tocar algo que todavía no se abre.
+  const [faltantes, setFaltantes] = useState(null);
 
   // Sección ("Módulo I") a la que pertenece cada lección, para el temario.
   const seccionDe = {};
@@ -496,6 +500,10 @@ const Classroom = () => {
     if (permitirNavegacionAula()) navigate(ruta);
   };
   const abrirExamenFinal = () => {
+    if (!examenDisponible && !esAdmin) {
+      setFaltantes({ titulo: 'Para presentar el examen final', pendientes: pendientesAntes(lecciones, progresoLec, null, watchPercent) });
+      return;
+    }
     if (!permitirNavegacionAula()) return;
     setShowExam(true);
     setTemarioAbierto(false);
@@ -505,7 +513,11 @@ const Classroom = () => {
   // conjunto `bloqueadas` de este render todavía no lo sabe).
   const irALeccion = (leccionId, { desbloqueada = false } = {}) => {
     if (!desbloqueada && bloqueadas.has(leccionId)) {
-      showToast('Esta lección se abre al terminar la anterior.', 'info');
+      const destino = lecciones.find((l) => l.id === leccionId);
+      setFaltantes({
+        titulo: destino ? `Para abrir "${destino.titulo}"` : 'Para abrir esta lección',
+        pendientes: pendientesAntes(lecciones, progresoLec, leccionId, watchPercent),
+      });
       return;
     }
     if (!permitirNavegacionAula()) return;
@@ -1836,7 +1848,7 @@ const Classroom = () => {
           type="button"
           className={`temario-item${actual ? ' temario-item--actual' : ''}${hecha ? ' temario-item--hecha' : ''}${bloqueada ? ' temario-item--bloqueada' : ''}`}
           aria-current={actual ? 'step' : undefined}
-          disabled={bloqueada}
+          aria-disabled={bloqueada || undefined}
           onClick={() => irALeccion(l.id)}
         >
           <span className="temario-icono">
@@ -1844,7 +1856,7 @@ const Classroom = () => {
           </span>
           <span className="temario-texto">
             <span className="temario-titulo">{numeroDe(l.id)}. {l.titulo}</span>
-            {bloqueada && <span className="temario-meta temario-meta--bloqueada">Termina la lección anterior para abrirla</span>}
+            {bloqueada && <span className="temario-meta temario-meta--bloqueada">Toca para ver qué te falta</span>}
             <span className="temario-meta">
               {actual ? <strong className="temario-aqui">Estás aquí · </strong> : null}
               {TIPOS_LECCION[l.tipo]}
@@ -1928,14 +1940,14 @@ const Classroom = () => {
             <button
               type="button"
               className={`temario-item temario-item--examen${showExam ? ' temario-item--actual' : ''}`}
-              disabled={!examenDisponible && !esAdmin}
+              aria-disabled={(!examenDisponible && !esAdmin) || undefined}
               onClick={abrirExamenFinal}
             >
               <span className="temario-icono">{examenDisponible ? <Award size={16} /> : <Lock size={16} />}</span>
               <span className="temario-texto">
                 <span className="temario-titulo">Examen final</span>
                 <span className="temario-meta">
-                  {examenDisponible ? 'Disponible' : 'Se abre al completar las lecciones'}
+                  {examenDisponible ? 'Disponible' : 'Toca para ver qué te falta'}
                 </span>
               </span>
             </button>
@@ -1969,7 +1981,7 @@ const Classroom = () => {
   ) : (
     <button
       type="button"
-      disabled={!examenDisponible}
+      aria-disabled={!examenDisponible || undefined}
       onClick={abrirExamenFinal}
       className={`back-btn leccion-btn-principal ${clase}`}
       title={examenDisponible ? '' : 'Completa las lecciones para presentar el examen'}
@@ -2170,6 +2182,15 @@ const Classroom = () => {
       )}
 
       {archivoVisto && <VisorArchivoAula archivo={archivoVisto} onCerrar={cerrarArchivoVisto} />}
+
+      {faltantes && (
+        <AvisoFaltantes
+          titulo={faltantes.titulo}
+          pendientes={faltantes.pendientes}
+          onIr={(id) => { setFaltantes(null); irALeccion(id); }}
+          onCerrar={() => setFaltantes(null)}
+        />
+      )}
 
       {avisoMarcar && (
         <AvisoMarcarLeccion

@@ -198,6 +198,21 @@ export function leccionesBloqueadas(lecciones, progreso, ordenAvance, porcentaje
   return bloqueadas;
 }
 
+/**
+ * Lecciones obligatorias sin completar que van antes de hastaId (o todas, si
+ * no se da): lo que el alumno tiene que terminar para abrirla. Para el aviso
+ * "Lo que te falta" del aula (AvisoFaltantes.jsx).
+ */
+export function pendientesAntes(lecciones, progreso, hastaId = null, porcentajeImplicito = 0) {
+  const pendientes = [];
+  for (const l of leccionesConContenido(lecciones || [])) {
+    if (hastaId != null && l.id === hastaId) break;
+    const hecha = l.implicita ? porcentajeImplicito >= UMBRAL_VIDEO : !!progreso?.[l.id]?.completada;
+    if (l.obligatoria !== false && !hecha) pendientes.push(l);
+  }
+  return pendientes;
+}
+
 // Enlace temporal (una hora) a un archivo privado. Solo lo obtiene quien tiene
 // permiso según las políticas del bucket.
 export async function enlaceTemporal(bucket, ruta) {
