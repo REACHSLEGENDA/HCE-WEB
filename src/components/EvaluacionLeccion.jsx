@@ -1,6 +1,7 @@
 import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { CheckCircle, XCircle, RotateCcw, ClipboardCheck, Clock, ChevronLeft, ChevronRight, ListChecks, CalendarClock, Lightbulb } from 'lucide-react';
 import TextoLeccion from './TextoLeccion';
+import EscalaDiez from './EscalaDiez';
 import { cargarEvaluacion, cargarMisIntentos, enviarEvaluacion, barajar, ESCALA_BASE } from '../lib/evaluaciones';
 import { ordenarOpciones, indicesVisibles, columnasEmparejar, estadoFechas, textoFechaHora } from '../lib/evaluacionesLogica';
 import './EvaluacionLeccion.css';
@@ -163,7 +164,7 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
     // Con un clic (opción única o escala), al quedar todo contestado pasa solo a
     // la pantalla de envío. En varias respuestas o texto libre no, para no
     // cortarle la respuesta a medias.
-    if (['opcion', 'escala'].includes(p.tipo) && !revisando && preguntas.every((x) => !x.obligatoria || contestada(x, siguientes[x.id]))) {
+    if (['opcion', 'escala', 'escala10'].includes(p.tipo) && !revisando && preguntas.every((x) => !x.obligatoria || contestada(x, siguientes[x.id]))) {
       setTimeout(() => {
         if (enviandoRef.current) return;
         guardarBorrador({ respuestas: siguientes, revisando: true });
@@ -398,6 +399,14 @@ export default function EvaluacionLeccion({ leccion, userId, esAdmin, notificar,
               );
             })() : pregunta.tipo === 'abierta' ? (
               <textarea rows="5" value={valor || ''} onChange={(e) => responder(pregunta, e.target.value)} placeholder="Escribe tu respuesta" maxLength={5000} aria-label={`Respuesta a la pregunta ${i + 1}`} />
+            ) : pregunta.tipo === 'escala10' ? (
+              <EscalaDiez
+                nombre={`p-${pregunta.id}`}
+                valor={valor}
+                opciones={pregunta.opciones}
+                onElegir={(n) => responder(pregunta, n)}
+                etiqueta={`Pregunta ${i + 1}: del 0 al 10`}
+              />
             ) : pregunta.tipo === 'escala' ? (
               <div className="eval-escala">
                 {etiquetas.map((etiqueta, j) => (

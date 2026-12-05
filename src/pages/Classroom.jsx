@@ -810,6 +810,10 @@ const Classroom = () => {
           certificado_x: c.certificado_x,
           certificado_y: c.certificado_y,
           certificado_font_size: c.certificado_font_size,
+          // Letra del nombre (certificado-tipografia.sql); sin la migración, la de siempre.
+          certificado_fuente: c.certificado_fuente,
+          certificado_color: c.certificado_color,
+          certificado_peso: c.certificado_peso,
           minAprobacion: c.min_aprobacion,
           activo: c.activo,
           category_id: c.category_id,

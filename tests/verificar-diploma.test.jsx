@@ -96,6 +96,9 @@ describe('certificado-verificar: diploma', () => {
       certificado_x: 800,
       certificado_y: 600,
       certificado_font_size: 52,
+      certificado_fuente: null,
+      certificado_color: null,
+      certificado_peso: null,
       cert_qr_posicion: 'arriba-izquierda',
     });
     expect(r).not.toHaveProperty('user_id');
@@ -113,7 +116,8 @@ describe('certificado-verificar: diploma', () => {
     expect(r.titular).toBe('Ana López');
     expect(r.diploma).toEqual({
       imagen: null, course_id: 7, certificado_template_url: null, certificado_x: null,
-      certificado_y: null, certificado_font_size: null, cert_qr_posicion: 'abajo-derecha',
+      certificado_y: null, certificado_font_size: null, certificado_fuente: null, certificado_color: null,
+      certificado_peso: null, cert_qr_posicion: 'abajo-derecha',
     });
   });
 
@@ -135,6 +139,9 @@ const DIPLOMA = {
   certificado_x: 800,
   certificado_y: 600,
   certificado_font_size: 52,
+  certificado_fuente: 'Playfair Display',
+  certificado_color: '#B08D57',
+  certificado_peso: 'normal',
   cert_qr_posicion: 'abajo-derecha',
 };
 
@@ -178,6 +185,8 @@ describe('Página de verificación: diploma', () => {
     expect(subirImagen).toBe(false);
     expect(certificado).toEqual({ folio: 'FOL-000123', pdf_url: DIPLOMA.imagen, course_id: 7 });
     expect(curso).toMatchObject({ id: 7, certificado_template_url: DIPLOMA.certificado_template_url, certificado_x: 800, cert_qr_posicion: 'abajo-derecha' });
+    // La letra del nombre viaja también, para dibujar el diploma igual que en el portal.
+    expect(curso).toMatchObject({ certificado_fuente: 'Playfair Display', certificado_color: '#B08D57', certificado_peso: 'normal' });
     expect(nombre).toBe('Ana López');
   });
 

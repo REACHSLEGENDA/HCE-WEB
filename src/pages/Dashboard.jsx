@@ -354,11 +354,15 @@ const Dashboard = () => {
   const fetchMyCertificates = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const { data, error } = await supabase
+      const consulta = (columnasCurso) => supabase
         .from('certificates')
-        .select('*, courses(title, certificado_template_url, certificado_x, certificado_y, certificado_font_size)')
+        .select(`*, courses(${columnasCurso})`)
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
+      const plantilla = 'title, certificado_template_url, certificado_x, certificado_y, certificado_font_size';
+      let { data, error } = await consulta(`${plantilla}, certificado_fuente, certificado_color, certificado_peso`);
+      // Sin supabase/certificado-tipografia.sql: el certificado sale con la letra de siempre.
+      if (error && ['42703', 'PGRST204'].includes(error.code)) ({ data, error } = await consulta(plantilla));
       if (error) throw error;
       setMyCertificates(data || []);
       setErrorCertificados('');

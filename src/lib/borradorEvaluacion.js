@@ -57,6 +57,7 @@ export function validarBorradorEvaluacion(borrador, datos, intentosPrevios, tipo
     const valida = p.tipo === 'opcion' ? opcionValida(v)
       : p.tipo === 'multiple' ? Array.isArray(v) && v.every(opcionValida) && new Set(v).size === v.length
         : p.tipo === 'escala' ? Number.isInteger(v) && v >= 1 && v <= (p.opciones?.length || 5)
+          : p.tipo === 'escala10' ? Number.isInteger(v) && v >= 0 && v <= 10
           : p.tipo === 'emparejar' ? Array.isArray(v) && v.length === (columnas.izquierda || []).length && v.every(derechaValida)
             : p.tipo === 'abierta' && typeof v === 'string';
     if (!valida) return null;

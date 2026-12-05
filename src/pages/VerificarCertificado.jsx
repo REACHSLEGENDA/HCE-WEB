@@ -74,6 +74,10 @@ function Diploma({ cert }) {
           certificado_x: diploma.certificado_x,
           certificado_y: diploma.certificado_y,
           certificado_font_size: diploma.certificado_font_size,
+          // Letra del nombre; una respuesta vieja no los trae y sale la de siempre.
+          certificado_fuente: diploma.certificado_fuente,
+          certificado_color: diploma.certificado_color,
+          certificado_peso: diploma.certificado_peso,
           cert_qr_posicion: diploma.cert_qr_posicion,
         },
         nombre: cert.titular || '',

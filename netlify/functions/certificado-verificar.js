@@ -39,6 +39,15 @@ const SIN_VIGENCIA = 'folio, created_at, pdf_url, course_id, profiles:user_id (n
 // Plantilla del curso para dibujar el diploma (mismas columnas que usa
 // dibujarCertificado de src/lib/certificados.js).
 const COLUMNAS_PLANTILLA = 'certificado_template_url, certificado_x, certificado_y, certificado_font_size';
+// Letra, color y grosor del nombre (supabase/certificado-tipografia.sql). Si
+// aún no existen, se lee solo lo anterior y el diploma sale con la de siempre.
+const COLUMNAS_TIPOGRAFIA = 'certificado_fuente, certificado_color, certificado_peso';
+
+/** Texto corto o null: la página solo acepta valores que sabe dibujar. */
+const textoCorto = (valor, max = 60) => {
+  const texto = String(valor ?? '').trim();
+  return texto && texto.length <= max ? texto : null;
+};
 
 const POSICIONES_QR = ['abajo-derecha', 'abajo-izquierda', 'arriba-derecha', 'arriba-izquierda'];
 
@@ -79,13 +88,18 @@ async function plantillaDelCurso(db, courseId) {
     certificado_x: null,
     certificado_y: null,
     certificado_font_size: null,
+    certificado_fuente: null,
+    certificado_color: null,
+    certificado_peso: null,
     cert_qr_posicion: 'abajo-derecha',
   };
   if (courseId == null) return plantilla;
 
+  const leerCurso = (columnas) => db.from('courses').select(columnas).eq('id', courseId).maybeSingle()
+    .then((r) => r, (err) => ({ error: err }));
   const [curso, reglas] = await Promise.all([
-    db.from('courses').select(COLUMNAS_PLANTILLA).eq('id', courseId).maybeSingle()
-      .then((r) => r, (err) => ({ error: err })),
+    leerCurso(`${COLUMNAS_PLANTILLA}, ${COLUMNAS_TIPOGRAFIA}`)
+      .then((r) => (esEsquemaFaltante(r.error) ? leerCurso(COLUMNAS_PLANTILLA) : r)),
     // La esquina del QR vive en curso_reglas (certificados-requisitos.sql).
     db.from('curso_reglas').select('cert_qr_posicion').eq('course_id', courseId).maybeSingle()
       .then((r) => r, (err) => ({ error: err })),
@@ -98,6 +112,9 @@ async function plantillaDelCurso(db, courseId) {
     plantilla.certificado_x = numero(curso.data.certificado_x);
     plantilla.certificado_y = numero(curso.data.certificado_y);
     plantilla.certificado_font_size = numero(curso.data.certificado_font_size);
+    plantilla.certificado_fuente = textoCorto(curso.data.certificado_fuente);
+    plantilla.certificado_color = /^#[0-9a-f]{6}$/i.test(curso.data.certificado_color || '') ? curso.data.certificado_color : null;
+    plantilla.certificado_peso = ['normal', 'bold'].includes(curso.data.certificado_peso) ? curso.data.certificado_peso : null;
   }
 
   if (reglas.error) {

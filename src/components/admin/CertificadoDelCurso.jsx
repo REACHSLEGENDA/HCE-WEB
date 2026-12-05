@@ -10,8 +10,11 @@ import './RequisitosCertificado.css';
  * edita en Reglas → Certificado). Si no lo entrega, la plantilla (children)
  * se oculta. Un curso nuevo, sin guardar, muestra la plantilla. Si lo
  * entrega, también el respaldo en ZIP de los certificados emitidos.
+ *
+ * `children` puede ser una función: recibe `{ posicionQr }` (la esquina del
+ * QR guardada en Reglas) para que la vista previa de la plantilla lo muestre.
  */
-export default function CertificadoDelCurso({ courseId, preguntas = 0, recarga, onIrReglas, children }) {
+export default function CertificadoDelCurso({ courseId, preguntas = 0, recarga, onIrReglas, children: hijos }) {
   const [estado, setEstado] = useState({ cargando: !!courseId, reglas: null, lecciones: [] });
 
   useEffect(() => {
@@ -26,12 +29,15 @@ export default function CertificadoDelCurso({ courseId, preguntas = 0, recarga, 
     return () => { vigente = false; };
   }, [courseId, recarga]);
 
+  const posicionQr = POSICIONES_QR[estado.reglas?.cert_qr_posicion] ? estado.reglas.cert_qr_posicion : 'abajo-derecha';
+  const children = typeof hijos === 'function' ? hijos({ posicionQr }) : hijos;
+
   if (!courseId) return children;
   if (estado.cargando) return <><p className="lms-cargando">Revisando si el curso entrega certificado…</p>{children}</>;
 
   const entrega = estado.reglas?.entrega_certificado !== false;
   const requisitos = describirRequisitos(estado.reglas, { lecciones: estado.lecciones, preguntas });
-  const posicion = POSICIONES_QR[estado.reglas?.cert_qr_posicion] || POSICIONES_QR['abajo-derecha'];
+  const posicion = POSICIONES_QR[posicionQr];
 
   return (
     <>

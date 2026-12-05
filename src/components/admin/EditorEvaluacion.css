@@ -131,6 +131,11 @@
 .copiar-eval-texto strong { color: var(--text-dark); font-size: 0.9rem; overflow-wrap: anywhere; }
 .copiar-eval-texto small { color: var(--text-muted); font-size: 0.78rem; overflow-wrap: anywhere; }
 .copiar-eval-lista .btn-crm-action { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; min-height: 36px; }
+/* Escala 0 a 10: resumen en la tarjeta y el número de cada extremo al editar. */
+.eval-escala10-resumen { margin: 10px 0 0 70px; color: var(--text-muted); font-size: 0.84rem; overflow-wrap: anywhere; }
+.eval-escala10-campo .eval-numero { width: 22px; }
+@media (max-width: 560px) { .eval-escala10-resumen { margin-left: 0; } }
+
 @media (max-width: 480px) {
   .copiar-eval-lista li { flex-wrap: wrap; }
   .copiar-eval-lista .btn-crm-action { flex: 1 1 100%; justify-content: center; min-height: 44px; }

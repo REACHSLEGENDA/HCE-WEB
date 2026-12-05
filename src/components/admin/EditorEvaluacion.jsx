@@ -3,6 +3,9 @@ import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, Edit, Plus, Trash2, X, Load
 import {
   TIPOS_PREGUNTA,
   ESCALA_BASE,
+  ESCALA10_BASE,
+  ESCALA10_MAX_ETIQUETA,
+  etiquetasEscala10,
   FALTA_MEJORAS,
   FALTA_EXTRAS,
   cargarEvaluacionAdmin,
@@ -26,9 +29,10 @@ import './EditorEvaluacion.css';
 
 // Preguntas y reglas de un examen o una encuesta de lección.
 
+// La escala 0 a 10 (tipo NPS) también va en exámenes: no cuenta para la nota.
 const TIPOS_POR_EVALUACION = {
-  examen: ['opcion', 'multiple', 'abierta', 'emparejar'],
-  encuesta: ['opcion', 'multiple', 'escala', 'abierta'],
+  examen: ['opcion', 'multiple', 'abierta', 'emparejar', 'escala10'],
+  encuesta: ['opcion', 'multiple', 'escala', 'escala10', 'abierta'],
 };
 
 const MAX_OPCIONES = 10;
@@ -45,7 +49,7 @@ const preguntaVacia = (tipo) => ({
   id: null,
   tipo,
   texto: '',
-  opciones: tipo === 'escala' ? [...ESCALA_BASE] : ['abierta', 'emparejar'].includes(tipo) ? [] : ['', ''],
+  opciones: tipo === 'escala' ? [...ESCALA_BASE] : tipo === 'escala10' ? [...ESCALA10_BASE] : ['abierta', 'emparejar'].includes(tipo) ? [] : ['', ''],
   correctas: [],
   ...(tipo === 'emparejar' ? { pares: [parVacio(), parVacio()] } : {}),
   puntos: 1,
@@ -53,7 +57,13 @@ const preguntaVacia = (tipo) => ({
   explicacion: '',
 });
 
-const ETIQUETA_ROL = { testimonio_comentario: 'Testimonio: comentario', testimonio_permiso: 'Testimonio: permiso' };
+// Escala 0 a 10: las dos etiquetas tal como se escriben (sin recortar espacios
+// mientras se teclea; guardarPregunta las limpia).
+const extremosEscala10 = (opciones) => (Array.isArray(opciones) && opciones.length === 2
+  ? opciones.map((o) => String(o ?? ''))
+  : [...ESCALA10_BASE]);
+
+const ETIQUETA_ROL ={ testimonio_comentario: 'Testimonio: comentario', testimonio_permiso: 'Testimonio: permiso' };
 
 // Copia para editar sin tocar la lista cargada.
 const copiaPregunta = (p) => ({
@@ -257,7 +267,7 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
 
   // IMPORTAR: ImportarPreguntas.jsx (Excel/CSV) se conecta con esta función
   // como onImportar. Recibe una lista de { tipo: 'opcion'|'multiple'|'abierta'
-  // |'emparejar' (y 'escala' en encuestas), texto, opciones: string[],
+  // |'emparejar'|'escala10' (y 'escala' en encuestas), texto, opciones: string[],
   // correctas: number[], pares?: [{ izquierda, derecha }], puntos?,
   // obligatoria? } y las guarda igual que "Guardar pregunta", al final de la
   // lista y en el orden recibido. Lo único distinto: una pregunta de examen
@@ -277,7 +287,8 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
         tipo,
         texto: String(item?.texto ?? '').trim(),
         opciones: ['opcion', 'multiple'].includes(tipo) ? (item.opciones || []).map((o) => String(o ?? '').trim())
-          : tipo === 'escala' ? (item.opciones?.length ? item.opciones.map(String) : [...ESCALA_BASE]) : [],
+          : tipo === 'escala' ? (item.opciones?.length ? item.opciones.map(String) : [...ESCALA_BASE])
+            : tipo === 'escala10' ? etiquetasEscala10(item.opciones) : [],
         correctas: esExamen && ['opcion', 'multiple'].includes(tipo) ? (item.correctas || []).map(Number) : [],
         ...(tipo === 'emparejar' ? { pares: (item.pares || []).map((par) => ({ izquierda: String(par?.izquierda ?? ''), derecha: String(par?.derecha ?? '') })) } : {}),
         puntos: Math.max(1, Number(item?.puntos) || 1),
@@ -735,7 +746,14 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
                                 </li>
                               ))}
                             </ul>
-                          ) : p.tipo !== 'abierta' && (conClave ? (
+                          ) : p.tipo === 'escala10' ? (() => {
+                            const [cero, diez] = etiquetasEscala10(p.opciones);
+                            return (
+                              <p className="eval-escala10-resumen">
+                                Del 0{cero ? ` (${cero})` : ''} al 10{diez ? ` (${diez})` : ''}{esExamen ? ' · no cuenta para la calificación' : ''}
+                              </p>
+                            );
+                          })() : p.tipo !== 'abierta' && (conClave ? (
                             <div className="eval-opciones-marcar" role={p.tipo === 'opcion' ? 'radiogroup' : 'group'} aria-label={`Respuesta correcta de la pregunta ${i + 1}`}>
                               {(p.opciones || []).map((o, j) => {
                                 const correcta = p.correctas.includes(j);
@@ -906,7 +924,37 @@ export default function EditorEvaluacion({ leccion, notificar, confirmar, onCerr
               </div>
             )}
 
-            {!['abierta', 'emparejar'].includes(editando.tipo) && (
+            {editando.tipo === 'escala10' && (
+              <div className="crm-input-group">
+                <span className="reglas-etiqueta" id="escala10-etiqueta">Etiquetas de los extremos <span className="lms-opcional">(opcionales)</span></span>
+                <div className="eval-opciones-edicion" role="group" aria-labelledby="escala10-etiqueta">
+                  {['del 0', 'del 10'].map((extremo, j) => (
+                    <label key={extremo} className="eval-opcion-fila eval-escala10-campo">
+                      <span className="eval-numero">{j === 0 ? 0 : 10}</span>
+                      <input
+                        type="text"
+                        value={extremosEscala10(editando.opciones)[j]}
+                        maxLength={ESCALA10_MAX_ETIQUETA}
+                        aria-label={`Etiqueta ${extremo}`}
+                        placeholder={ESCALA10_BASE[j]}
+                        onChange={(e) => {
+                          const opciones = extremosEscala10(editando.opciones);
+                          opciones[j] = e.target.value;
+                          setEditando({ ...editando, opciones });
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+                <small className="lms-ayuda">
+                  El alumno elige un número del 0 al 10; las etiquetas salen debajo del 0 y del 10. Déjalas vacías para no mostrarlas.
+                  {' '}En el análisis verás el promedio y el NPS (% que dio 9 o 10 menos % que dio de 0 a 6).
+                  {esExamen ? ' No cuenta para la calificación.' : ''}
+                </small>
+              </div>
+            )}
+
+            {!['abierta', 'emparejar', 'escala10'].includes(editando.tipo) && (
               <div className="crm-input-group">
                 <span className="reglas-etiqueta">
                   {editando.tipo === 'escala' ? 'Etiquetas de la escala (1 a 5)'

@@ -135,6 +135,53 @@ export function describirRequisitos(reglas, { lecciones = [], preguntas = 0 } = 
   return lista;
 }
 
+/**
+ * Dónde cuenta una lección como requisito del certificado: los exámenes en
+ * cert_examenes, las encuestas en cert_encuestas y las demás en cert_lecciones.
+ * Una sección no cuenta (null).
+ */
+export function campoCertificado(tipo) {
+  if (tipo === 'seccion') return null;
+  if (tipo === 'examen') return 'cert_examenes';
+  if (tipo === 'encuesta') return 'cert_encuestas';
+  return 'cert_lecciones';
+}
+
+/**
+ * ¿El certificado pide esta lección? Con cert_lecciones en null cuenta la regla
+ * de finalización: las obligatorias (con "porcentaje", ninguna en particular).
+ */
+export function certificadoPideLeccion(reglas, leccion) {
+  const campo = campoCertificado(leccion?.tipo);
+  if (!campo) return false;
+  const lista = idsValidos(reglas?.[campo]);
+  if (campo === 'cert_lecciones' && lista == null) {
+    return (reglas?.regla_finalizacion || 'examen_final') !== 'porcentaje' && leccion.obligatoria !== false;
+  }
+  return (lista || []).includes(Number(leccion.id));
+}
+
+/**
+ * Lo que cambia en las reglas para que el certificado pida (`pedir`) o deje de
+ * pedir esta lección: { [campo]: lista }, o null si ya está así. Si
+ * cert_lecciones es null ("las obligatorias"), se vuelve la lista de las
+ * obligatorias de hoy (de `otras`, las demás lecciones del curso) con o sin
+ * esta, igual que "Solo las que yo elija" en Reglas → Certificado.
+ */
+export function cambioRequisitoCertificado(reglas, leccion, pedir, otras = []) {
+  const campo = campoCertificado(leccion?.tipo);
+  if (!campo || leccion.id == null || certificadoPideLeccion(reglas, leccion) === !!pedir) return null;
+  const id = Number(leccion.id);
+  let lista = idsValidos(reglas?.[campo]);
+  if (lista == null) {
+    lista = campo === 'cert_lecciones'
+      ? otras.filter((l) => l.tipo !== 'seccion' && l.tipo !== 'encuesta' && l.obligatoria !== false).map((l) => Number(l.id))
+      : [];
+  }
+  lista = lista.filter((x) => x !== id);
+  return { [campo]: pedir ? [...lista, id] : lista };
+}
+
 export const ORDENES_AVANCE = {
   libre: 'Libre: el alumno avanza en el orden que quiera',
   secuencial: 'En orden: cada lección se abre al terminar la anterior',

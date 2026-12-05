@@ -103,6 +103,7 @@ import { llamarInscripcion, llamarCuenta, llamarClonar, esTablaFaltante, formato
 import { traerTodo } from '../lib/traerTodo';
 import { tasaFinalizacion } from '../lib/informes';
 import { llamarCertificado } from '../lib/certificados';
+import { columnasTipografia, faltanColumnasTipografia, AVISO_FALTA_SQL_TIPOGRAFIA } from '../lib/certificadoTipografia';
 import { useNotification } from '../context/NotificationContext';
 import { normalizarPais } from '../lib/paises';
 
@@ -321,6 +322,10 @@ const AdminDashboard = () => {
     certificado_x: 300,
     certificado_y: 400,
     certificado_font_size: 40,
+    // Vacío = estilo de siempre (Georgia, negrita, azul marino).
+    certificado_fuente: '',
+    certificado_color: '',
+    certificado_peso: '',
     category_id: '',
     tipo: 'gratis',
     precio_mxn: '',
@@ -1590,6 +1595,9 @@ const AdminDashboard = () => {
           certificado_x: c.certificado_x,
           certificado_y: c.certificado_y,
           certificado_font_size: c.certificado_font_size,
+          certificado_fuente: c.certificado_fuente || '',
+          certificado_color: c.certificado_color || '',
+          certificado_peso: c.certificado_peso || '',
           minAprobacion: c.min_aprobacion,
           activo: c.activo,
           category_id: c.category_id,
@@ -1686,6 +1694,10 @@ const AdminDashboard = () => {
     certificado_x: 300,
     certificado_y: 400,
     certificado_font_size: 40,
+    // Vacío = estilo de siempre (Georgia, negrita, azul marino).
+    certificado_fuente: '',
+    certificado_color: '',
+    certificado_peso: '',
     category_id: '',
     tipo: 'gratis',
     precio_mxn: '',
@@ -1715,6 +1727,9 @@ const AdminDashboard = () => {
       certificado_x: course.certificado_x ?? 300,
       certificado_y: course.certificado_y ?? 400,
       certificado_font_size: course.certificado_font_size ?? 40,
+      certificado_fuente: course.certificado_fuente || '',
+      certificado_color: course.certificado_color || '',
+      certificado_peso: course.certificado_peso || '',
       category_id: course.category_id || '',
       tipo: course.tipo || 'gratis',
       precio_mxn: course.precio_mxn ?? '',
@@ -1966,6 +1981,14 @@ const AdminDashboard = () => {
         const { error: errDirigido } = await supabase.from('courses').update({ dirigido_a: dirigidoA || null }).eq('id', Number(courseId));
         if (errDirigido && !columnaFaltante(errDirigido)) throw errDirigido;
         if (errDirigido && dirigidoA) showToast('Para guardar "Dirigido a" falta correr en Supabase admin-curso-dirigido-a.sql.', 'error');
+
+        // Letra, color y grosor del nombre en el certificado, también aparte
+        // (supabase/certificado-tipografia.sql): sin las columnas, lo demás ya
+        // quedó guardado y solo se avisa.
+        const tipografia = columnasTipografia(courseForm);
+        const { error: errTipografia } = await supabase.from('courses').update(tipografia).eq('id', Number(courseId));
+        if (errTipografia && !faltanColumnasTipografia(errTipografia)) throw errTipografia;
+        if (errTipografia && Object.values(tipografia).some((v) => v != null)) showToast(AVISO_FALTA_SQL_TIPOGRAFIA, 'error', 9000);
       }
 
       // Si el curso nuevo ya existe y algo de abajo falla, reintentar debe

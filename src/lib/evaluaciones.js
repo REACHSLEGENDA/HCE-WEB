@@ -6,7 +6,7 @@
 
 import { supabase } from './supabase';
 import { esTablaFaltante } from './cursos';
-import { TIPOS_PREGUNTA as TIPOS_BASE } from './evaluacionesBase';
+import { TIPOS_PREGUNTA as TIPOS_BASE, ESCALA10_MAX_ETIQUETA, etiquetasEscala10 } from './evaluacionesBase';
 import {
   barajar as barajarLista,
   columnasEmparejar,
@@ -18,7 +18,7 @@ import {
   esColumnaFaltante,
 } from './evaluacionesLogica';
 
-export { ESCALA_BASE } from './evaluacionesBase';
+export { ESCALA_BASE, ESCALA10_BASE, ESCALA10_MAX_ETIQUETA, etiquetasEscala10 } from './evaluacionesBase';
 
 export const TIPOS_PREGUNTA = { ...TIPOS_BASE, emparejar: 'Emparejar' };
 
@@ -48,6 +48,7 @@ const mencionaExtras = (error) => COLUMNAS_EXTRAS.some((c) => (error?.message ||
 /** Mensaje cuando se intenta usar algo nuevo sin correr la migración. */
 export const FALTA_MEJORAS = 'Falta correr en Supabase la migración evaluaciones-mejoras.sql.';
 export const FALTA_EXTRAS = 'Falta correr en Supabase la migración evaluaciones-extras.sql.';
+export const FALTA_ESCALA10 = 'Para usar la escala del 0 al 10 falta correr en Supabase la migración escala-0-10.sql.';
 
 async function token() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -246,16 +247,19 @@ export async function guardarPregunta(leccionId, pregunta) {
     orden: pregunta.orden ?? 0,
     tipo: pregunta.tipo,
     texto: pregunta.texto.trim(),
-    opciones: emparejar ? emparejar.opciones : pregunta.tipo === 'abierta' ? [] : pregunta.opciones.map((o) => String(o).trim()),
+    opciones: emparejar ? emparejar.opciones : pregunta.tipo === 'abierta' ? []
+      : pregunta.tipo === 'escala10' ? etiquetasEscala10(pregunta.opciones).map((o) => o.slice(0, ESCALA10_MAX_ETIQUETA))
+        : pregunta.opciones.map((o) => String(o).trim()),
     puntos: Math.max(1, Number(pregunta.puntos) || 1),
     obligatoria: pregunta.obligatoria !== false,
   };
   // Preguntas del testimonio: el rol se pone al crearlas y no cambia después.
   if (!pregunta.id && pregunta.rol) datos.rol = pregunta.rol;
 
-  // 23514: el tipo 'emparejar' todavía no está permitido en la base.
+  // 23514: el tipo 'emparejar' o 'escala10' todavía no está permitido en la base.
   const sinTipo = (error) => {
     if (emparejar && error?.code === '23514') return new Error('Para usar preguntas de emparejar falta correr en Supabase la migración evaluaciones-mejoras.sql.');
+    if (pregunta.tipo === 'escala10' && error?.code === '23514') return Object.assign(new Error(FALTA_ESCALA10), { code: error.code });
     if (datos.rol && esColumnaFaltante(error)) return new Error(`Para pedir testimonios: ${FALTA_EXTRAS}`);
     if (datos.rol && error?.code === '23505') return new Error('Esta encuesta ya tiene las preguntas del testimonio.');
     return error;

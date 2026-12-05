@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ESCALA_BASE } from '../../lib/evaluaciones';
 import { textoFechaHora } from '../../lib/evaluacionesLogica';
+import EscalaDiez from '../EscalaDiez';
 
 // Vista previa de un examen o encuesta tal como lo contesta el alumno.
 // Se puede contestar para probarlo; nada se guarda.
@@ -85,6 +86,14 @@ export default function VistaAlumnoEvaluacion({ esExamen, config, preguntas }) {
                   </div>
                 ) : p.tipo === 'abierta' ? (
                   <textarea rows="3" className="lms-textarea" value={valor || ''} onChange={(e) => responder(p.id, e.target.value)} placeholder="Escribe tu respuesta" />
+                ) : p.tipo === 'escala10' ? (
+                  <EscalaDiez
+                    nombre={`previa-${p.id}`}
+                    valor={valor}
+                    opciones={p.opciones}
+                    onElegir={(n) => responder(p.id, n)}
+                    etiqueta={`Pregunta ${i + 1}: del 0 al 10`}
+                  />
                 ) : p.tipo === 'escala' ? (
                   <div className="eval-previa-escala">
                     {etiquetas.map((etiqueta, j) => (

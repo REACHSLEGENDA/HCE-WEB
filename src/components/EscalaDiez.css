@@ -1,0 +1,26 @@
+/* Escala del 0 al 10 (EscalaDiez.jsx). Toma los colores del aula y, en la
+   vista previa del administrador, los del panel. Se acomoda al ancho de su
+   caja (no de la pantalla): si no caben los 11, pasan a dos filas. */
+.escala10 { container-type: inline-size; display: flex; flex-direction: column; gap: 6px; }
+.escala10-numeros { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+.escala10-numeros label {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 2px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--aula-borde, var(--border-color, #e2e8f0));
+  color: var(--aula-texto, var(--text-dark, #0f172a));
+  font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.escala10-numeros label:hover { border-color: #80deea; }
+.escala10-numeros label.elegida { border-color: #00bcd4; background: var(--aula-seleccion, rgba(0, 188, 212, 0.12)); }
+.escala10-numeros label:focus-within { outline: 2px solid #00bcd4; outline-offset: 2px; }
+.escala10-numeros input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.escala10-extremos {
+  display: flex; justify-content: space-between; gap: 12px;
+  color: var(--aula-muted, var(--text-muted, #64748b)); font-size: 0.78rem; line-height: 1.3;
+}
+.escala10-extremos span:last-child { text-align: right; }
+
+/* Celular (375 px) o caja angosta: 0-5 arriba y 6-10 abajo, sin scroll. */
+@container (max-width: 520px) {
+  .escala10-numeros { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+}

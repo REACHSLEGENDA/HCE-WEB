@@ -1132,3 +1132,14 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   certificado" (cursoTerminado devolvía false). reglasEfectivas() en src/lib/reglas.js trata esa regla como
   'lecciones' cuando no hay preguntas; Classroom.jsx ya no muestra el examen antiguo vacío. El servidor ya
   ignoraba el examen antiguo sin preguntas. tests/regla-examen-final-vacio.test.js.
+
+## 39. 5 dic 2026 — Claude (multiagente), SUBIDO
+- Escala 0 a 10 (tipo escala10): EscalaDiez.jsx, editor, alumno, vista previa, servidor (0..10, no califica),
+  análisis con promedio y NPS (calcularNps en analisisEvaluacion.js). SQL: supabase/escala-0-10.sql (amplía el
+  check de evaluacion_preguntas.tipo; evaluaciones-mejoras.sql ya lo incluye).
+- Certificado: tipografía, peso y color del nombre (NombreCertificado.jsx, certificadoTipografia.js; columnas
+  courses.certificado_fuente/_color/_peso en supabase/certificado-tipografia.sql) usados en dibujarCertificado,
+  aula, ZIP y /verificar. La vista previa muestra el QR de ejemplo en la esquina de Reglas. Los PNG ya emitidos
+  conservan el estilo viejo (pdf_url).
+- Lecciones: "Obligatoria" con texto nuevo y casilla "Requisito para el certificado" (escribe cert_examenes /
+  cert_encuestas / cert_lecciones; null -> lista explícita de las obligatorias).

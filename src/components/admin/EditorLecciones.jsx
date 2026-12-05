@@ -15,6 +15,7 @@ import { ListaOrdenable, ElementoOrdenable, AsaArrastre } from './Ordenable';
 import { ICONOS_LECCION } from './tiposLeccion';
 import { moverEnLista, cambiosDeOrden, aplicarCambios, seccionDeLeccion } from './ordenLecciones';
 import { cargarSesionesAdmin, guardarSesionAdmin, aInputLocal, llamarSesion, zonaHorariaLocal } from '../../lib/sesiones';
+import { cargarReglasCurso, guardarReglasCurso, certificadoPideLeccion, cambioRequisitoCertificado } from '../../lib/reglas';
 import './AdminLms.css';
 
 // Editor de las lecciones de un curso: agregar, ordenar (arrastrando), editar y
@@ -121,8 +122,15 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
   const preguntando = useRef(false);
   // Mientras se arrastra una sección, sus lecciones se esconden: se mueven con ella.
   const [seccionArrastrada, setSeccionArrastrada] = useState(null);
+  // "Requisito para el certificado": reglas del curso (curso_reglas) leídas al
+  // abrir el formulario. estado: 'cargando' | 'listo' | 'oculto' (sin la
+  // migración) | 'error'. `elegido`: lo que marcó el admin (null = sin tocar).
+  const [cert, setCert] = useState({ estado: 'cargando', reglas: null, elegido: null });
+  const cargaCert = useRef(0);
 
-  const cambiosLeccion = !!editando && firma(editando) !== firma(original);
+  const pideCertAhora = cert.estado === 'listo' && !!editando && certificadoPideLeccion(cert.reglas, editando);
+  const cambioCert = cert.estado === 'listo' && !!editando && editando.tipo !== 'seccion' && cert.elegido !== null && cert.elegido !== pideCertAhora;
+  const cambiosLeccion = !!editando && (firma(editando) !== firma(original) || cambioCert);
   const confirmarFn = useCallback(
     (mensaje, titulo) => (confirmar ? confirmar(mensaje, titulo) : Promise.resolve(window.confirm(mensaje))),
     [confirmar]
@@ -249,6 +257,18 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
 
   // ---- Abrir y cerrar el formulario -------------------------------------------
 
+  // Lee lo que pide hoy el certificado (pudo cambiar en Reglas → Certificado).
+  const cargarCert = async () => {
+    const turno = ++cargaCert.current;
+    setCert({ estado: 'cargando', reglas: null, elegido: null });
+    try {
+      const reglas = await cargarReglasCurso(courseId);
+      if (turno === cargaCert.current) setCert({ estado: reglas ? 'listo' : 'oculto', reglas, elegido: null });
+    } catch {
+      if (turno === cargaCert.current) setCert({ estado: 'error', reglas: null, elegido: null });
+    }
+  };
+
   const abrirEditor = (leccion) => {
     const datos = formularioDe(leccion);
     setEligiendoTipo(false);
@@ -256,6 +276,7 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
     setRecienGuardada(false);
     setOriginal(datos);
     setEditando(datos);
+    void cargarCert();
   };
 
   // Nueva lección del tipo elegido. Si ya había escrito un título (al cambiar de
@@ -268,6 +289,7 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
       ? { ...base, titulo: editando.titulo, descripcion: editando.descripcion, duracion_min: editando.duracion_min }
       : base);
     setEligiendoTipo(false);
+    void cargarCert();
   };
 
   const cerrarEditor = async () => {
@@ -403,7 +425,33 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
         }
       }
 
-      notificar(nueva ? 'Lección agregada.' : 'Lección actualizada.', 'success');
+      // "Requisito para el certificado": se escribe en curso_reglas releyendo
+      // las reglas (para no pisar lo que se cambió en Reglas) y guardándolas
+      // con guardarReglasCurso, como Reglas → Certificado. La lección ya quedó
+      // guardada: si esto falla se avisa y la casilla sigue marcada para reintentar.
+      let certTras = null;
+      let errorCert = '';
+      if (editando.tipo !== 'seccion' && cert.estado === 'listo' && cert.elegido !== null) {
+        let frescas = null;
+        try {
+          frescas = await cargarReglasCurso(courseId);
+          if (!frescas) throw new Error('falta correr en Supabase la migración lms-reglas.sql.');
+          const otras = (lecciones || []).filter((l) => l.id !== leccionId);
+          const cambio = cambioRequisitoCertificado(frescas, { id: leccionId, tipo: editando.tipo, obligatoria: datos.obligatoria }, cert.elegido, otras);
+          if (cambio) await guardarReglasCurso(courseId, { ...frescas, ...cambio });
+          certTras = { estado: 'listo', reglas: { ...frescas, ...(cambio || {}) }, elegido: null };
+        } catch (err) {
+          errorCert = err.message || 'intenta de nuevo.';
+          certTras = { estado: 'listo', reglas: frescas || cert.reglas, elegido: cert.elegido };
+        }
+      }
+
+      if (errorCert) {
+        notificar(`${nueva ? 'Lección agregada' : 'Lección actualizada'}, pero no se pudo cambiar el requisito del certificado: ${errorCert}`, 'error');
+      } else {
+        notificar(nueva ? 'Lección agregada.' : 'Lección actualizada.', 'success');
+      }
+      if (certTras) setCert(certTras);
       const tipoGuardado = editando.tipo;
       const lista = await cargar();
       if (nueva && esEvaluacion(tipoGuardado)) {
@@ -1014,11 +1062,57 @@ export default function EditorLecciones({ courseId, cursos = [], onCambio, notif
             <input type="checkbox" checked={!!editando.obligatoria} onChange={(e) => setEditando({ ...editando, obligatoria: e.target.checked })} />
             <span>
               <strong>{editando.tipo === 'examen' ? 'Obligatorio' : 'Obligatoria'}</strong>
-              <small>{editando.tipo === 'examen' ? 'Hay que aprobarlo para presentar el examen final.' : 'Hay que completarla para presentar el examen final.'}</small>
+              <small>{editando.tipo === 'examen'
+                ? 'Cuenta para el avance y para terminar el curso (en cursos en orden, hay que completarlo para seguir).'
+                : 'Cuenta para el avance y para terminar el curso (en cursos en orden, hay que completarla para seguir).'}</small>
             </span>
           </label>
         )}
+
+        {editando.tipo !== 'seccion' && renderRequisitoCertificado()}
       </div>
+    );
+  }
+
+  // Casilla "Requisito para el certificado" (curso_reglas). Sin la tabla de
+  // reglas no se muestra.
+  function renderRequisitoCertificado() {
+    if (cert.estado === 'oculto') return null;
+    if (cert.estado === 'cargando') return <p className="lms-cargando">Revisando lo que pide el certificado…</p>;
+    if (cert.estado === 'error') {
+      return <small className="lms-ayuda">No se pudo leer lo que pide el certificado. Revísalo en Reglas → Certificado.</small>;
+    }
+    if (cert.reglas.entrega_certificado === false) {
+      return <small className="lms-ayuda">Este curso no entrega certificado. Se cambia en Reglas → Certificado.</small>;
+    }
+    const marcada = cert.elegido ?? pideCertAhora;
+    const porRegla = editando.tipo !== 'examen' && editando.tipo !== 'encuesta' && !Array.isArray(cert.reglas.cert_lecciones);
+    const porcentaje = cert.reglas.regla_finalizacion === 'porcentaje';
+    const detalle = editando.tipo === 'examen'
+      ? 'Hay que aprobar este examen para descargar el certificado.'
+      : editando.tipo === 'encuesta'
+        ? 'Hay que contestar esta encuesta para descargar el certificado.'
+        : 'Hay que completarla para descargar el certificado.';
+    return (
+      <>
+        <label className="lms-check lms-check--tarjeta">
+          {/* Volver a como está guardado deja la casilla "sin tocar" (y siguiendo a Obligatoria). */}
+          <input type="checkbox" checked={marcada} onChange={(e) => setCert((c) => ({ ...c, elegido: e.target.checked === pideCertAhora ? null : e.target.checked }))} />
+          <span>
+            <strong>Requisito para el certificado</strong>
+            <small>{detalle}</small>
+          </span>
+        </label>
+        {porRegla && (
+          <small className="lms-ayuda">
+            {porcentaje
+              ? 'Hoy el certificado pide un porcentaje de las lecciones, no unas en particular.'
+              : 'Hoy el certificado pide las lecciones obligatorias, así que esta casilla sigue a "Obligatoria".'}
+            {' '}Si la cambias, pasa a pedir una lista fija: las obligatorias de hoy, con o sin esta lección.
+          </small>
+        )}
+        <small className="lms-ayuda">Lo que pide el certificado se ve completo en Reglas → Certificado.</small>
+      </>
     );
   }
 }

@@ -1,0 +1,117 @@
+/* Editor del nombre del alumno en el certificado (NombreCertificado.jsx). */
+
+.nc-tipografia {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.nc-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+.nc-campo > label,
+.nc-campo > legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.nc-campo select {
+  width: 100%;
+  padding: 7px 8px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-dark);
+  font: inherit;
+  font-weight: 500;
+}
+.nc-campo small { font-weight: 400; color: var(--text-muted); }
+
+.nc-peso { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; }
+.nc-peso > legend { width: 100%; }
+.nc-peso label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+.nc-peso input { accent-color: var(--primary-cyan); }
+.nc-peso label:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+
+.nc-colores { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nc-muestra {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--bg-main);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border-color);
+  cursor: pointer;
+}
+.nc-muestra.activa { box-shadow: 0 0 0 2px var(--primary-cyan); }
+.nc-muestra:focus-visible { outline: 2px solid var(--primary-cyan); outline-offset: 2px; }
+.nc-otro-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.nc-otro-color input[type="color"] {
+  width: 34px;
+  height: 30px;
+  padding: 0 2px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* La vista previa es el contenedor de medida: 1cqw = 1% de su ancho, que
+   equivale al 1% del ancho de la plantilla. */
+.nc-vista { container-type: inline-size; }
+
+.nc-nombre {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nc-qr {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  background: #ffffff;
+  border-style: solid;
+  border-color: #0e7490;
+  pointer-events: none;
+}
+.nc-qr-codigo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  color: #475569;
+  white-space: normal;
+}
+.nc-qr-codigo img { display: block; width: 100%; height: 100%; }
+.nc-qr strong { font-family: Helvetica, Arial, sans-serif; font-weight: 700; color: #0f172a; }
+.nc-qr span { font-family: Helvetica, Arial, sans-serif; color: #475569; }
+.nc-qr code { font-family: 'Courier New', Courier, monospace; font-weight: 700; color: #0e7490; background: none; padding: 0; }
+
+.nc-nota { margin: 0; font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+
+@media (max-width: 760px) {
+  .nc-tipografia { grid-template-columns: minmax(0, 1fr); }
+}

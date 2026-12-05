@@ -1,5 +1,6 @@
 // Vista de administración: courses. Estado y operaciones permanecen en AdminDashboard.
 import CertificadoDelCurso from '../../components/admin/CertificadoDelCurso';
+import NombreCertificado from '../../components/admin/NombreCertificado';
 import ExamenFinalHeredado from '../../components/admin/ExamenFinalHeredado';
 import { fijarVistaAlumno } from '../../lib/vista';
 
@@ -324,6 +325,7 @@ export default function VistaCursos({ contexto }) {
                               recarga={recargaChecklist}
                               onIrReglas={idCursoEditado ? () => cambiarPestanaCurso('reglas') : undefined}
                             >
+                            {({ posicionQr }) => (<>
                             <div className="form-group-row">
                               <div className="crm-input-group">
                                 <label htmlFor="curso-plantilla-archivo">Subir plantilla (JPG/PNG)</label>
@@ -359,50 +361,14 @@ export default function VistaCursos({ contexto }) {
                               )}
                             </div>
 
-                            <div className="ec-certificado">
-                              <h4>Posición del nombre</h4>
-                              <p>Mueve los controles y mira en la vista previa cómo queda el nombre del alumno.</p>
-                              <div className="ec-deslizadores">
-                                <label>
-                                  <span>Horizontal (X)</span>
-                                  <input type="range" min="0" max={naturalDimensions.width} value={courseForm.certificado_x ?? 300} onChange={(e) => actualizarCurso({ certificado_x: parseInt(e.target.value) || 0 })} />
-                                  <input type="number" aria-label="Posición X en píxeles" value={courseForm.certificado_x ?? 300} onChange={(e) => actualizarCurso({ certificado_x: parseInt(e.target.value) || 0 })} />
-                                </label>
-                                <label>
-                                  <span>Vertical (Y)</span>
-                                  <input type="range" min="0" max={naturalDimensions.height} value={courseForm.certificado_y ?? 400} onChange={(e) => actualizarCurso({ certificado_y: parseInt(e.target.value) || 0 })} />
-                                  <input type="number" aria-label="Posición Y en píxeles" value={courseForm.certificado_y ?? 400} onChange={(e) => actualizarCurso({ certificado_y: parseInt(e.target.value) || 0 })} />
-                                </label>
-                                <label>
-                                  <span>Tamaño de letra</span>
-                                  <input type="range" min="10" max="150" value={courseForm.certificado_font_size || 40} onChange={(e) => actualizarCurso({ certificado_font_size: parseInt(e.target.value) || 0 })} />
-                                  <input type="number" aria-label="Tamaño de letra en píxeles" value={courseForm.certificado_font_size || 40} onChange={(e) => actualizarCurso({ certificado_font_size: parseInt(e.target.value) || 0 })} />
-                                </label>
-                              </div>
-
-                              <div className="ec-certificado-vista">
-                                <img
-                                  src={courseForm.certificado_template_url || 'https://raw.githubusercontent.com/HCEDEV/imagenes/refs/heads/main/Picsart_26-04-22_16-25-51-449.png'}
-                                  alt="Vista previa del certificado"
-                                  onLoad={(e) => {
-                                    setNaturalDimensions({
-                                      width: e.target.naturalWidth || 800,
-                                      height: e.target.naturalHeight || 600
-                                    });
-                                  }}
-                                />
-                                <div
-                                  className="ec-certificado-nombre"
-                                  style={{
-                                    left: `${((courseForm.certificado_x ?? 300) / naturalDimensions.width) * 100}%`,
-                                    top: `${((courseForm.certificado_y ?? 400) / naturalDimensions.height) * 100}%`,
-                                    fontSize: `${((courseForm.certificado_font_size || 40) / naturalDimensions.height) * 350}px`
-                                  }}
-                                >
-                                  Nombre del Alumno
-                                </div>
-                              </div>
-                            </div>
+                            <NombreCertificado
+                              curso={courseForm}
+                              onCambio={actualizarCurso}
+                              dimensiones={naturalDimensions}
+                              onDimensiones={setNaturalDimensions}
+                              posicionQr={posicionQr}
+                            />
+                            </>)}
                             </CertificadoDelCurso>
                           </div>
                         )}

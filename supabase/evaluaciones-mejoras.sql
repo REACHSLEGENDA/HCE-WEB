@@ -27,10 +27,12 @@
 
 -- 1. Tipo de pregunta "Emparejar" ------------------------------------------------
 
+-- 'escala10' (Escala 0 a 10) llegó después con escala-0-10.sql; va aquí también
+-- para que volver a correr este archivo no la deje fuera.
 alter table public.evaluacion_preguntas drop constraint if exists evaluacion_preguntas_tipo_check;
 alter table public.evaluacion_preguntas
   add constraint evaluacion_preguntas_tipo_check
-  check (tipo in ('opcion', 'multiple', 'escala', 'abierta', 'emparejar'));
+  check (tipo in ('opcion', 'multiple', 'escala', 'escala10', 'abierta', 'emparejar'));
 
 
 -- 2. Respuestas en orden aleatorio ------------------------------------------------

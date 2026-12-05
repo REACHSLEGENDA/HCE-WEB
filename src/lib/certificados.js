@@ -8,8 +8,9 @@
 
 import { supabase } from './supabase';
 import { cargarReglasCurso } from './reglas';
+import { estiloNombreCertificado, cargarFuenteCertificado, fuenteCanvas } from './certificadoTipografia';
 
-const PLANTILLA_POR_DEFECTO =
+export const PLANTILLA_POR_DEFECTO =
   'https://raw.githubusercontent.com/HCEDEV/imagenes/refs/heads/main/Picsart_26-04-22_16-25-51-449.png';
 
 /** Llama a la función de certificados con la sesión del usuario. */
@@ -38,17 +39,30 @@ export const emitirCertificado = (courseId) => llamarCertificado('emitir', { cou
 
 /**
  * Dibuja el nombre del alumno sobre la plantilla del curso.
- * `curso` usa los campos de `courses` (certificado_template_url, _x, _y, _font_size).
- * Devuelve un Blob PNG.
+ * `curso` usa los campos de `courses` (certificado_template_url, _x, _y,
+ * _font_size y, si ya existen, _fuente, _color y _peso; ver
+ * src/lib/certificadoTipografia.js). Devuelve un Blob PNG.
  */
 export async function dibujarCertificado({ curso, nombre }) {
+  const fontSize = curso?.certificado_font_size || 40;
+  const texto = nombre || 'Alumno';
+  const estilo = estiloNombreCertificado(curso);
+
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  await new Promise((resolve, reject) => {
-    img.onload = resolve;
-    img.onerror = () => reject(new Error('No se pudo cargar la plantilla del certificado.'));
-    img.src = curso?.certificado_template_url || PLANTILLA_POR_DEFECTO;
-  });
+  // La tipografía se carga mientras baja la plantilla: el canvas no espera a
+  // una fuente web y, si no está lista, dibuja con la de respaldo.
+  const [, fuenteLista] = await Promise.all([
+    new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('No se pudo cargar la plantilla del certificado.'));
+      img.src = curso?.certificado_template_url || PLANTILLA_POR_DEFECTO;
+    }),
+    cargarFuenteCertificado(estilo, fontSize, texto),
+  ]);
+  if (!fuenteLista) {
+    console.warn(`No se pudo cargar la tipografía "${estilo.familia}" del certificado; se usa una parecida (${estilo.fuente.respaldo}).`);
+  }
 
   const canvas = document.createElement('canvas');
   canvas.width = img.width;
@@ -60,13 +74,12 @@ export async function dibujarCertificado({ curso, nombre }) {
 
   const x = curso?.certificado_x ?? (canvas.width / 2);
   const y = curso?.certificado_y ?? (canvas.height / 2);
-  const fontSize = curso?.certificado_font_size || 40;
 
-  ctx.font = `bold ${fontSize}px Georgia, serif`;
-  ctx.fillStyle = '#1B2B3C';
+  ctx.font = fuenteCanvas(estilo, fontSize);
+  ctx.fillStyle = estilo.color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(nombre || 'Alumno', x, y);
+  ctx.fillText(texto, x, y);
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('No se pudo generar la imagen del certificado.');
@@ -151,6 +164,47 @@ export function lugarRecuadroQr(posicion, { W, H, anchoCaja, altoCaja, margen })
     x: izquierda ? margen : W - anchoCaja - margen,
     y: arriba ? margen : H - altoCaja - margen,
   };
+}
+
+export const TITULO_RECUADRO_QR = 'Verifica este certificado';
+export const SITIO_RECUADRO_QR = 'healthcareexp.com/verificar';
+
+/**
+ * Medidas del recuadro del QR para una página de W x H. Todo se mide con `u`
+ * (1% del lado corto) para verse igual en cualquier plantilla; da lo mismo
+ * medir en puntos (PDF) que en píxeles de la plantilla (vista previa).
+ */
+export function medidasRecuadroQr(W, H) {
+  const u = Math.min(W, H) / 100;
+  const m = {
+    u,
+    pad: 1.3 * u,
+    lado: 12.5 * u,
+    tamTitulo: 1.25 * u,
+    tamFolio: 1.25 * u,
+    tamSitio: 0.95 * u,
+    margen: 2.5 * u,
+    radio: 1.2 * u,
+  };
+  m.altoCaja = m.pad + m.lado + 0.9 * u + m.tamTitulo + 0.45 * u + m.tamSitio + 0.55 * u + m.tamFolio + m.pad;
+  return m;
+}
+
+/** Ancho del recuadro: lo más ancho entre el QR, el título y el folio, más el relleno. */
+export const anchoRecuadroQr = (m, anchoTitulo, anchoFolio) => Math.max(m.lado, anchoTitulo, anchoFolio) + m.pad * 2;
+
+/**
+ * Recuadro del QR de muestra para la vista previa del editor, en píxeles de
+ * la plantilla: `{ x, y, ancho, alto, ...medidas }`. Sin jsPDF a la mano, los
+ * anchos del texto salen de las métricas de las fuentes del PDF: el título
+ * en Helvetica negrita mide 11.16 veces su tamaño y "Folio: FOL-000000"
+ * (17 letras de Courier, 0.6 cada una) 10.2 veces.
+ */
+export function recuadroQrMuestra(posicion, W, H) {
+  const m = medidasRecuadroQr(W, H);
+  const ancho = anchoRecuadroQr(m, 11.16 * m.tamTitulo, 10.2 * m.tamFolio);
+  const { x, y } = lugarRecuadroQr(posicion, { W, H, anchoCaja: ancho, altoCaja: m.altoCaja, margen: m.margen });
+  return { ...m, x, y, ancho, alto: m.altoCaja };
 }
 
 /** Lee un Blob de imagen y devuelve `{ img, ancho, alto }` ya cargada. */
@@ -289,32 +343,25 @@ export async function generarCertificadoPdfBlob({ certificado, curso, nombre, su
   doc.addImage(jpeg, 'JPEG', 0, 0, W, H, undefined, 'FAST');
 
   // 4. Recuadro de verificación (abajo a la derecha, o la esquina elegida en
-  // Reglas -> Certificado). Todo se mide
-  // con `u` (1% del lado corto) para verse igual en cualquier plantilla.
-  const u = Math.min(W, H) / 100;
-  const pad = 1.3 * u;
-  const lado = 12.5 * u;
-  const titulo = 'Verifica este certificado';
+  // Reglas -> Certificado). Mismas medidas que la muestra del editor
+  // (medidasRecuadroQr / recuadroQrMuestra).
+  const { u, pad, lado, tamTitulo, tamFolio, tamSitio, margen, radio, altoCaja } = medidasRecuadroQr(W, H);
+  const titulo = TITULO_RECUADRO_QR;
   const textoFolio = `Folio: ${folio}`;
-  const tamTitulo = 1.25 * u;
-  const tamFolio = 1.25 * u;
-  const tamSitio = 0.95 * u;
 
   doc.setFont('helvetica', 'bold').setFontSize(tamTitulo);
   const anchoTitulo = doc.getTextWidth(titulo);
   doc.setFont('courier', 'bold').setFontSize(tamFolio);
   const anchoFolio = doc.getTextWidth(textoFolio);
 
-  const anchoCaja = Math.max(lado, anchoTitulo, anchoFolio) + pad * 2;
-  const altoCaja = pad + lado + 0.9 * u + tamTitulo + 0.45 * u + tamSitio + 0.55 * u + tamFolio + pad;
-  const margen = 2.5 * u;
+  const anchoCaja = anchoRecuadroQr({ lado, pad }, anchoTitulo, anchoFolio);
   const { x, y } = lugarRecuadroQr(posicion, { W, H, anchoCaja, altoCaja, margen });
   const centro = x + anchoCaja / 2;
 
   doc.setFillColor(255, 255, 255);
   doc.setDrawColor(14, 116, 144);
   doc.setLineWidth(Math.max(0.6, 0.18 * u));
-  doc.roundedRect(x, y, anchoCaja, altoCaja, 1.2 * u, 1.2 * u, 'FD');
+  doc.roundedRect(x, y, anchoCaja, altoCaja, radio, radio, 'FD');
 
   const qrX = centro - lado / 2;
   const qrY = y + pad;
@@ -329,7 +376,7 @@ export async function generarCertificadoPdfBlob({ certificado, curso, nombre, su
   renglon += 0.45 * u + tamSitio;
   doc.setTextColor(71, 85, 105);
   doc.setFont('helvetica', 'normal').setFontSize(tamSitio);
-  doc.text('healthcareexp.com/verificar', centro, renglon, { align: 'center' });
+  doc.text(SITIO_RECUADRO_QR, centro, renglon, { align: 'center' });
 
   renglon += 0.55 * u + tamFolio;
   doc.setTextColor(14, 116, 144);

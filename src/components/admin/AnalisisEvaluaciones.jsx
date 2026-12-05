@@ -15,6 +15,9 @@ import {
 // respuestas y hoja "Detalles" con cada alumno).
 
 const pct = (n) => (n == null ? '—' : `${Math.round(n)}%`);
+// NPS con signo: +32, 0, -15.
+const textoNps = (n) => (n == null ? '—' : n > 0 ? `+${n}` : String(n));
+const resumenNps = (nps) => `NPS ${textoNps(nps.nps)}: ${nps.promotores} promotores (9 y 10), ${nps.pasivos} pasivos (7 y 8), ${nps.detractores} detractores (0 a 6)`;
 const tiempo = (seg) => {
   if (seg == null) return '—';
   const m = Math.floor(seg / 60);
@@ -36,7 +39,9 @@ async function exportarExcel({ tituloCurso, leccion, preguntas, analisis, intent
   general.addRow(['Distribución de respuestas', 'Preguntas']).font = { bold: true };
   for (const q of analisis) {
     general.addRow([]);
-    const extra = q.calificable ? ` - ${q.correctas} veces contestado correctamente` : q.promedioEscala != null ? ` - promedio ${q.promedioEscala.toFixed(2)}` : '';
+    const extra = q.calificable ? ` - ${q.correctas} veces contestado correctamente`
+      : q.nps?.total ? ` - promedio ${q.nps.promedio.toFixed(2)} - ${resumenNps(q.nps)}`
+        : q.promedioEscala != null ? ` - promedio ${q.promedioEscala.toFixed(2)}` : '';
     general.addRow(['', `(Q${q.numero}) ${q.texto} (Fue contestado ${q.contestada} veces${extra})`]).font = { bold: true };
     if (q.tipo === 'abierta') {
       q.abiertas.forEach((a) => general.addRow(['', `${a.nombre}: ${a.texto}`]));
@@ -240,10 +245,20 @@ export default function AnalisisEvaluaciones({ tituloCurso, lecciones, intentos,
               <p className="m-analisis-sub">
                 {q.calificable
                   ? `${pct(q.porcentajeCorrectas)} contestaron correctamente · ${q.correctas} de las ${q.contestada} respuestas`
+                  : q.nps?.total
+                    ? `Promedio ${q.nps.promedio.toFixed(1)} de 10 · ${q.contestada} ${q.contestada === 1 ? 'respuesta' : 'respuestas'}`
                   : q.promedioEscala != null
                     ? `Promedio ${q.promedioEscala.toFixed(1)} de ${q.opciones.length} · ${q.contestada} respuestas`
                     : `${q.contestada} ${q.contestada === 1 ? 'respuesta' : 'respuestas'}`}
               </p>
+              {q.nps?.total > 0 && (
+                <dl className="m-analisis-resumen m-analisis-nps"aria-label={`NPS de la pregunta ${q.numero}`}>
+                  <div><dt>NPS</dt><dd>{textoNps(q.nps.nps)}</dd></div>
+                  <div><dt>Promotores (9 y 10)</dt><dd>{q.nps.promotores} · {pct((q.nps.promotores / q.nps.total) * 100)}</dd></div>
+                  <div><dt>Pasivos (7 y 8)</dt><dd>{q.nps.pasivos} · {pct((q.nps.pasivos / q.nps.total) * 100)}</dd></div>
+                  <div><dt>Detractores (0 a 6)</dt><dd>{q.nps.detractores} · {pct((q.nps.detractores / q.nps.total) * 100)}</dd></div>
+                </dl>
+              )}
 
               {q.tipo === 'abierta' ? (
                 <>

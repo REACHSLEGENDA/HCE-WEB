@@ -56,6 +56,12 @@ export function limpiarRespuesta(pregunta, valor) {
     const maximo = opciones || 5;
     return Number.isInteger(n) && n >= 1 && n <= maximo ? n : null;
   }
+  if (pregunta.tipo === 'escala10') {
+    // Del 0 al 10 (tipo NPS). El 0 es una respuesta válida; un texto vacío,
+    // un booleano u otra cosa no. No cuenta para la calificación.
+    const n = typeof valor === 'number' ? valor : typeof valor === 'string' && /^\s*\d{1,2}\s*$/.test(valor) ? Number(valor) : NaN;
+    return Number.isInteger(n) && n >= 0 && n <= 10 ? n : null;
+  }
   const texto = String(valor).trim().slice(0, MAX_TEXTO);
   return texto || null;
 }
@@ -216,7 +222,8 @@ const esSi = (texto) => /^s[ií](?![\p{L}\p{N}])/iu.test(String(texto ?? '').tri
  * tiene las dos preguntas del testimonio (evaluacion_preguntas.rol), una
  * categoría del foro, el alumno escribió un comentario y contestó que sí.
  * "Sí" se reconoce por el texto, no por el lugar: se pueden reacomodar.
- * La calificación (estrellas) sale de las preguntas de escala; sin ellas, 5.
+ * La calificación (estrellas) sale de las preguntas de escala (1 a 5 y 0 a
+ * 10, llevadas a 5); sin ellas, 5.
  */
 export function testimonioDe({ preguntas, limpias, config }) {
   const categoria = String(config?.testimonio_categoria || '').trim();
@@ -228,8 +235,10 @@ export function testimonioDe({ preguntas, limpias, config }) {
   const acepta = Number.isInteger(elegida) && esSi(permiso.opciones?.[elegida]);
   if (!texto || !acepta) return null;
   const escalas = preguntas
-    .filter((p) => p.tipo === 'escala' && Number.isInteger(limpias[p.id]))
-    .map((p) => (limpias[p.id] / (Array.isArray(p.opciones) && p.opciones.length ? p.opciones.length : 5)) * 5);
+    .filter((p) => ['escala', 'escala10'].includes(p.tipo) && Number.isInteger(limpias[p.id]))
+    .map((p) => (p.tipo === 'escala10'
+      ? (limpias[p.id] / 10) * 5
+      : (limpias[p.id] / (Array.isArray(p.opciones) && p.opciones.length ? p.opciones.length : 5)) * 5));
   const rating = escalas.length
     ? Math.min(5, Math.max(1, Math.round(escalas.reduce((a, b) => a + b, 0) / escalas.length)))
     : 5;
