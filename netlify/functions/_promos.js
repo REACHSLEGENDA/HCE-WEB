@@ -36,6 +36,10 @@ const CODIGOS = {
   // Día del Médico (23–25 oct 2026): Step 1 de $10,000 a $8,000 (20%). Debe
   // coincidir con CODIGOS_STEP1 de src/pages/InscripcionesStep1.jsx.
   MEDOCT26: { programas: ['step1'], precioFijo: 8000, vigencia: 'medoct26' },
+  // Grupos de ECMO Nursing (4 dic 2026, Dra. Trejo): 20% sobre el curso, en pesos
+  // y en dólares; sin vencimiento. Se le da al grupo por WhatsApp. Debe
+  // coincidir con applyPromo de src/pages/InscripcionesNursing.jsx.
+  GRUPONURSING: { programas: ['nursing'], porcentaje: 0.20 },
 };
 
 // Descuentos que se aplican sin que el alumno escriba nada. Cada uno con su

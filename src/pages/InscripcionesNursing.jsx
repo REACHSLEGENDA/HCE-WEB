@@ -154,6 +154,11 @@ export default function InscripcionesNursing() {
       // Beca 100% / pago por transferencia — omite pasarela de pago
       setAppliedPromo({ code, discount: 1.0, type: 'free' });
       setApiError('');
+    } else if (code === 'GRUPONURSING') {
+      // Inscripción de grupos (4 dic 2026): 20% sobre el curso. El precio que se
+      // cobra lo decide netlify/functions/_promos.js; esto solo lo muestra.
+      setAppliedPromo({ code, discount: 0.20, type: 'percent' });
+      setApiError('');
     } else {
       setAppliedPromo(null);
       if (promoInput.trim()) setApiError('Código no válido');

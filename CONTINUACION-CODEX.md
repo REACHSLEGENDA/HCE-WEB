@@ -1121,3 +1121,7 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   drop function antes de crearla porque cambió lo que devuelve.
 - 3 dic: testimonios también con foto de perfil (autor_foto en testimonios_publicos, solo https; Jen la pidió
   pública). SUBIDO; volver a correr supabase/testimonios-nombres.sql.
+
+## 37. 4 dic 2026 — Claude, SUBIDO
+- Código de grupos de Nursing: GRUPONURSING (20% sobre el curso, MXN y USD, sin vencimiento, sin meses sin
+  intereses) en CODIGOS de _promos.js y en applyPromo de InscripcionesNursing.jsx. tests/codigo-grupo-nursing.
