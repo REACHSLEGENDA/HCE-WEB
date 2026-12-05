@@ -40,7 +40,7 @@ import {
 } from '../lib/lecciones';
 import EvaluacionLeccion from '../components/EvaluacionLeccion';
 import SesionEnVivo from '../components/SesionEnVivo';
-import { cargarReglasCurso, cargarMiApertura, venceAcceso, cursoTerminado, REGLAS_BASE } from '../lib/reglas';
+import { cargarReglasCurso, cargarMiApertura, venceAcceso, cursoTerminado, reglasEfectivas, REGLAS_BASE } from '../lib/reglas';
 import { leerVistaAlumno, fijarVistaAlumno } from '../lib/vista';
 import { FranjaVistaAlumno } from '../components/CambioVista';
 import { detectarVideo, detectarPagina, midePorcentaje, crearReproductorVimeo, adaptarVideoHtml } from '../lib/videos';
@@ -331,14 +331,16 @@ const Classroom = () => {
   const paginaActual = leccionActual?.tipo === 'web' ? detectarPagina(leccionActual.contenido?.enlace) : null;
   const avanceCurso = avanceDelCurso(lecciones, progresoLec, watchPercent);
   const examenDisponible = lecciones.length > 0 && leccionesCompletas(lecciones, progresoLec, watchPercent);
-  // Si el curso tiene preguntas, el servidor exige aprobar el examen final.
-  const sinExamenFinal = questions.length === 0 && reglasCurso.regla_finalizacion !== 'examen_final';
+  // Solo hay "Examen final" (el antiguo) si el curso tiene sus preguntas; si no,
+  // la regla "examen final" se trata como "lecciones" (reglasEfectivas).
+  const sinExamenFinal = questions.length === 0;
+  const reglasFinales = reglasEfectivas(reglasCurso, questions.length);
   const conContenidoCurso = leccionesConContenido(lecciones);
   const porcentajeLecciones = conContenidoCurso.length
     ? (conContenidoCurso.filter((l) => (l.implicita ? watchPercent >= UMBRAL_VIDEO : progresoLec[l.id]?.completada)).length / conContenidoCurso.length) * 100
     : 0;
   const cursoCumplido = sinExamenFinal && lecciones.length > 0
-    && cursoTerminado(reglasCurso, { leccionesCompletas: examenDisponible, porcentajeLecciones: porcentajeLecciones });
+    && cursoTerminado(reglasFinales, { leccionesCompletas: examenDisponible, porcentajeLecciones: porcentajeLecciones });
 
   // Sin internet: qué lecciones ya están guardadas en este dispositivo.
   const guardadasSinConexion = leccionesGuardadas(materialesSinConexion, course?.id, lecciones);

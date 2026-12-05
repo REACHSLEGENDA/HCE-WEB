@@ -295,6 +295,15 @@ export function venceAcceso(reglas, inscritoEn) {
  * Si el curso ya está terminado según su regla. `avance` es el % de lecciones
  * completadas; `leccionesCompletas` si están todas las obligatorias.
  */
+// Un curso con la regla "examen final" pero SIN preguntas del examen antiguo
+// (5 dic: Entrenamiento Introductorio de Bolivia) se termina con las lecciones:
+// si no, el alumno veía un "Examen final" vacío con candado y nunca le salía
+// "Obtener mi certificado". Lo mismo hace el servidor (certificado-emitir.js).
+export function reglasEfectivas(reglas, preguntasExamenFinal = 0) {
+  if (preguntasExamenFinal > 0 || (reglas?.regla_finalizacion || 'examen_final') !== 'examen_final') return reglas;
+  return { ...reglas, regla_finalizacion: 'lecciones' };
+}
+
 export function cursoTerminado(reglas, { leccionesCompletas, porcentajeLecciones }) {
   if (reglas.regla_finalizacion === 'lecciones') return leccionesCompletas;
   if (reglas.regla_finalizacion === 'porcentaje') return porcentajeLecciones >= (reglas.porcentaje_finalizacion ?? 100);

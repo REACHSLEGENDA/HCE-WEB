@@ -1125,3 +1125,10 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 ## 37. 4 dic 2026 — Claude, SUBIDO
 - Código de grupos de Nursing: GRUPONURSING (20% sobre el curso, MXN y USD, sin vencimiento, sin meses sin
   intereses) en CODIGOS de _promos.js y en applyPromo de InscripcionesNursing.jsx. tests/codigo-grupo-nursing.
+
+## 38. 5 dic 2026 — Claude, SUBIDO (URGENTE)
+- Curso 3 (Entrenamiento Introductorio, Bolivia) tenía regla_finalizacion = 'examen_final' sin preguntas del
+  examen antiguo: el aula mostraba "Examen final" con candado y "Tomar examen final" en vez de "Obtener mi
+  certificado" (cursoTerminado devolvía false). reglasEfectivas() en src/lib/reglas.js trata esa regla como
+  'lecciones' cuando no hay preguntas; Classroom.jsx ya no muestra el examen antiguo vacío. El servidor ya
+  ignoraba el examen antiguo sin preguntas. tests/regla-examen-final-vacio.test.js.
