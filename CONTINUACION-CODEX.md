@@ -1148,3 +1148,8 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - "Lo que te falta" (AvisoFaltantes.jsx + pendientesAntes en lecciones.js): en el aula, tocar una lección
   bloqueada (curso en orden), el examen final antiguo o "Tomar examen final" sin haber terminado abre una
   ventana con las lecciones obligatorias pendientes y botón para ir a cada una (antes: botón desactivado).
+
+## 41. 5 dic 2026 — Claude, SUBIDO
+- Galerías de la más nueva a la más antigua: FECHA_GALERIA en src/pages/Gallery.jsx ordena galleryData
+  (la primera es la que abre); el menú (Navbar) en el mismo orden. Pendiente confirmar si Guayaquil fue
+  ago 2024 (como dice la web) o ago 2025 (como dicen los archivos de las fotos y las consultas).

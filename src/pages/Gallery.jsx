@@ -4,7 +4,17 @@ import { useSearchParams } from 'react-router-dom';
 import { Sparkles, Image as ImageIcon, ArrowRight, ArrowLeft, X, Eye, RefreshCw, Calendar, MapPin, Grid, FolderOpen, Download, PlayCircle } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import galleryData from '../data/galleryData.json';
+import galeriasJson from '../data/galleryData.json';
+
+// Fecha de cada galería (AAAA-MM). Se muestran de la más nueva a la más
+// antigua (5 dic, Dra. Trejo); una galería nueva solo necesita su fecha aquí.
+const FECHA_GALERIA = {
+  'santiago-chile-2025': '2025-10',
+  'cdmx-iner-2025': '2025-03',
+  'cdmx-inc-2024': '2024-09',
+  'ecuador-2024': '2024-08',
+};
+const galleryData = [...galeriasJson].sort((a, b) => (FECHA_GALERIA[b.id] || '').localeCompare(FECHA_GALERIA[a.id] || ''));
 import { useSEO } from '../hooks/useSEO';
 import './Gallery.css';
 
