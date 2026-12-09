@@ -17,6 +17,7 @@ import {
   leccionesCompletadasPorAlumno,
   curvaRetencionDeLeccion,
   matrizDeUnidades,
+  examenesFinales,
   formatoEntero,
   formatoMinutos,
   formatoPorcentaje,
@@ -318,7 +319,7 @@ export default function MetricasCursos({ cursos, perfiles: perfilesBase, abrirCu
     if (!datosVista) return [];
     const soloDelGrupo = datosVista.cursosDelGrupo?.length ? new Set(datosVista.cursosDelGrupo) : null;
     const cursosVista = soloDelGrupo ? cursos.filter((c) => soloDelGrupo.has(Number(c.id))) : cursos;
-    return resumenPorCurso({ cursos: cursosVista, ...datosVista, desde })
+    return resumenPorCurso({ cursos: cursosVista, ...datosVista, examenes: examenesFinales(datosVista), desde })
       .sort((a, b) => b.visitas - a.visitas || b.inscritos - a.inscritos);
   }, [datosVista, cursos, desde]);
 
@@ -527,6 +528,12 @@ function DetalleCurso({ fila, datos, perfiles, desde, minimoAprobacion, conExame
   const inscripciones = useMemo(() => datos.inscripciones.filter((i) => i.course_id === id), [datos, id]);
   const lecciones = useMemo(() => (datos.lecciones || []).filter((l) => Number(l.course_id) === id), [datos, id]);
   const progreso = useMemo(() => (datos.progreso || []).filter((p) => Number(p.course_id) === id), [datos, id]);
+  // Para aprobó y calificación: el examen final antiguo o, si no hay, la última lección de examen.
+  const eventosFinales = useMemo(() => examenesFinales({
+    examenes: eventos,
+    intentosEval: (datos.intentosEval || []).filter((e) => Number(e.course_id) === id),
+    lecciones,
+  }), [eventos, datos, id, lecciones]);
 
   // Con lecciones, la curva de abandono es la de cada video, elegible.
   const videos = lecciones.filter((l) => l.tipo === 'video' && progreso.some((p) => p.leccion_id === l.id));
@@ -557,7 +564,7 @@ function DetalleCurso({ fila, datos, perfiles, desde, minimoAprobacion, conExame
   const caida = mayorCaida(curva);
   const duracionSeg = sesiones.reduce((m, s) => Math.max(m, s.duracion_video_seg || 0), 0) || null;
   const porDispositivo = dispositivos(sesiones);
-  const calificaciones = distribucionCalificaciones(eventos);
+  const calificaciones = distribucionCalificaciones(eventosFinales);
 
   // Nombre de los grupos de cada alumno, para ubicarlo de un vistazo.
   const gruposDe = useMemo(() => {
@@ -570,7 +577,7 @@ function DetalleCurso({ fila, datos, perfiles, desde, minimoAprobacion, conExame
     return mapa;
   }, [datos]);
 
-  const todosLosAlumnos = useMemo(() => porAlumno({ sesiones, eventos, inscripciones, perfiles, certificados, actividad })
+  const todosLosAlumnos = useMemo(() => porAlumno({ sesiones, eventos: eventosFinales, inscripciones, perfiles, certificados, actividad })
     .map((f) => {
       const leccionesHechas = leccionesDe[f.userId] || 0;
       const fila = {
@@ -585,7 +592,7 @@ function DetalleCurso({ fila, datos, perfiles, desde, minimoAprobacion, conExame
       return { ...fila, estado: estadoDe(fila) };
     }),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [sesiones, actividad, eventos, certificados, inscripciones, perfiles, progreso, gruposDe, lecciones, obligatorias]);
+  [sesiones, actividad, eventosFinales, certificados, inscripciones, perfiles, progreso, gruposDe, lecciones, obligatorias]);
 
   const conteoEstados = useMemo(() => {
     const c = Object.fromEntries(ESTADOS.map((e) => [e.id, 0]));

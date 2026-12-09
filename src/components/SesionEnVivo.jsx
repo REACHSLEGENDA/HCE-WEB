@@ -59,11 +59,14 @@ export default function SesionEnVivo({ leccion, curso, esAdmin, notificar, onCom
     }
   };
 
+  // Quien no se registró antes puede entrar igual mientras la reunión no
+  // termine: el mismo botón lo registra y lo manda a Zoom en un solo clic.
   const unirse = async () => {
     // La pestaña se abre en el mismo clic para que el navegador no la bloquee.
     const pestana = window.open('', '_blank');
     setOcupado(true);
     try {
+      if (!estado?.registrado) aplicar(await llamarSesion('registrar', { leccionId: leccion.id }));
       const { url } = await llamarSesion('unirse', { leccionId: leccion.id });
       if (!url) throw new Error('La sesión todavía no tiene reunión.');
       if (pestana) { pestana.opener = null; pestana.location.href = url; } else window.location.href = url;
@@ -105,13 +108,15 @@ export default function SesionEnVivo({ leccion, curso, esAdmin, notificar, onCom
         <p className="sesion-estado pendiente"><Clock size={18} /> La sesión ya debería estar terminando; si sigue en curso, aún puedes entrar.</p>
       ) : terminada && estado.registrado ? (
         <p className="sesion-estado pendiente"><Clock size={18} /> {reporteDemorado ? 'La sesión terminó. Si asististe y no aparece tu asistencia, escríbenos.' : 'La sesión terminó. Estamos esperando el reporte de Zoom para confirmar tu asistencia; puede tardar unas horas.'}</p>
+      ) : cerrada ? (
+        <p className="sesion-estado mal"><XCircle size={18} /> Reunión finalizada. Ya no es posible registrarse ni entrar.</p>
       ) : terminada ? (
-        <p className="sesion-estado mal"><XCircle size={18} /> Esta sesión ya terminó y no te registraste.</p>
+        <p className="sesion-estado pendiente"><Clock size={18} /> La sesión ya debería estar terminando; si sigue en curso, aún puedes entrar.</p>
       ) : null}
 
       {(!cerrada || esAdmin) && (
         <div className="sesion-acciones">
-          {!estado.registrado && terminada && !esAdmin ? null : !estado.registrado ? (
+          {!estado.registrado && !enVentana ? (
             <button type="button" className="back-btn leccion-btn-principal" onClick={registrar} disabled={ocupado}>
               {ocupado ? 'Registrando…' : 'Registrarme a la sesión'}
             </button>
@@ -126,18 +131,21 @@ export default function SesionEnVivo({ leccion, curso, esAdmin, notificar, onCom
               >
                 <Video size={16} /> {ocupado ? 'Abriendo Zoom…' : 'Unirse a la clase'}
               </button>
-              <button
+              {estado.registrado && <button
                 type="button"
                 className="back-btn"
                 onClick={() => descargarIcs({ titulo: leccion.titulo, curso, iniciaEn: estado.iniciaEn, duracionMin: estado.duracionMin, url: window.location.href })}
               >
                 <CalendarPlus size={16} /> Agregar a mi calendario
-              </button>
+              </button>}
             </>
           )}
         </div>
       )}
 
+      {!estado.registrado && !cerrada && !enVentana && !esAdmin && (
+        <p className="sesion-aviso">Puedes registrarte desde ahora o entrar directo con "Unirse a la clase" en cuanto se active, 15 minutos antes.</p>
+      )}
       {estado.registrado && !cerrada && !enVentana && (
         <p className="sesion-aviso">✓ Estás registrado. El botón para entrar se activa 15 minutos antes. Tu enlace es personal: entra siempre desde aquí.</p>
       )}

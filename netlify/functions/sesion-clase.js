@@ -179,7 +179,7 @@ export const handler = async (event) => {
 
     if (accion === 'registrar') {
       if (registro?.join_url) return json(200, estadoActual());
-      if (ahora > v.cierra) return json(409, { error: 'Esta sesión ya terminó.' });
+      if (ahora > v.cierra) return json(409, { error: 'Reunión finalizada. Ya no es posible registrarse.' });
       // Un administrador revisando la clase no se registra de verdad en Zoom.
       if (esAdmin) return json(200, { ...estadoActual({ asistio: false }), registrado: true, simulado: true });
 
@@ -247,7 +247,7 @@ export const handler = async (event) => {
       if (!registro) return json(409, { error: 'Primero regístrate a la sesión.' });
       if (!registro.join_url) return json(409, { error: 'Completa tu registro para obtener el enlace de la sesión.' });
       if (ahora < v.abre) return json(409, { error: 'El acceso se abre 15 minutos antes de la sesión.' });
-      if (ahora > v.cierra) return json(409, { error: 'Esta sesión ya terminó.' });
+      if (ahora > v.cierra) return json(409, { error: 'Reunión finalizada. Ya no es posible entrar.' });
       return json(200, { url: registro.join_url });
     }
 

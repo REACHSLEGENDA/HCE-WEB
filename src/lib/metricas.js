@@ -423,3 +423,33 @@ export function matrizDeUnidades({ lecciones, progreso, entregas = [], examenes 
   filas.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return { columnas, filas };
 }
+
+/**
+ * Exámenes que cuentan para "aprobó" y la calificación. Los cursos nuevos no
+ * usan el examen final antiguo (eventos `examen_enviado`) sino una lección de
+ * examen (p. ej. "Test Diagnóstico Final"): en esos cursos, los intentos de su
+ * última lección de examen se tratan como el examen final. Los cursos que sí
+ * tienen eventos del examen antiguo se quedan igual.
+ */
+export function examenesFinales({ examenes = [], intentosEval = [], lecciones = [] }) {
+  const conExamenAntiguo = new Set(eventosDeExamen(examenes).map((e) => Number(e.course_id)));
+  const ultimaPorCurso = new Map();
+  for (const l of lecciones) {
+    if (l.tipo !== 'examen') continue;
+    const curso = Number(l.course_id);
+    const actual = ultimaPorCurso.get(curso);
+    if (!actual || (l.orden ?? 0) >= (actual.orden ?? 0)) ultimaPorCurso.set(curso, l);
+  }
+  const deLeccion = intentosEval
+    .filter((i) => !conExamenAntiguo.has(Number(i.course_id)) && ultimaPorCurso.get(Number(i.course_id))?.id === i.leccion_id)
+    .filter((i) => i.calificacion != null)
+    .map((i) => ({
+      id: `eval-${i.id}`,
+      user_id: i.user_id,
+      course_id: i.course_id,
+      tipo: 'examen_enviado',
+      creado_en: i.enviado_en,
+      datos: { calificacion: Number(i.calificacion), aprobado: i.aprobado === true, leccion_id: i.leccion_id },
+    }));
+  return deLeccion.length ? [...examenes, ...deLeccion] : examenes;
+}

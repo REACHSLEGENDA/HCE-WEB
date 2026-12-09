@@ -1163,3 +1163,12 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   (silencioso si el servidor dice que falta algo; el botón sigue).
 - Métricas "¿En qué va cada alumno?": estados exclusivos; "Aprobó" pasa a "Aprobó, sin certificado" y el
   texto explica que quien se certificó cuenta solo en Certificado.
+
+## 43. 9 dic 2026 — Claude, SUBIDO
+- Métricas: "Aprobó" y la calificación ahora también salen de la última lección de examen del curso
+  (examenesFinales en src/lib/metricas.js) cuando el curso no usa el examen final antiguo; antes salía 0%.
+- Sesión en vivo: "Unirse a la clase" registra y manda a Zoom en un clic a quien no se registró antes,
+  mientras la sala está abierta (15 min antes hasta 60 min después del fin). Al cerrar: "Reunión
+  finalizada. Ya no es posible registrarse ni entrar." (SesionEnVivo.jsx, sesion-clase.js).
+- Video tutorial de Zoom para Jen (pantallas de ejemplo): entregables/tutorial-zoom-portal-hce.mp4;
+  proyecto HyperFrames en entregables/video-zoom (no se sube).
