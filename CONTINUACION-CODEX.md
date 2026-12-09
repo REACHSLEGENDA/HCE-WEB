@@ -1172,3 +1172,10 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   finalizada. Ya no es posible registrarse ni entrar." (SesionEnVivo.jsx, sesion-clase.js).
 - Video tutorial de Zoom para Jen (pantallas de ejemplo): entregables/tutorial-zoom-portal-hce.mp4;
   proyecto HyperFrames en entregables/video-zoom (no se sube).
+
+## 44. 9 dic 2026 — Claude, SUBIDO
+- Divisiones: portada propia en el subdominio (src/pages/PortalDivision.jsx/.css). En la dirección de una
+  división, "/" ya no salta a /login: muestra logo, color, bienvenida, "Iniciar sesión" y "Crear mi cuenta"
+  (si registro_abierto; abre /login con ?registro=1 en la pestaña de registro). Vista previa en
+  /portal-division?division=slug. Para activar cada subdominio: Netlify → Domain management → alias
+  slug.healthcareexp.com, CNAME en el DNS y https://*.healthcareexp.com/** en Supabase (Redirect URLs).

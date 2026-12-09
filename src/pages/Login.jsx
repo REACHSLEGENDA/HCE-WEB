@@ -69,7 +69,8 @@ const Login = () => {
   const location = useLocation();
 
   // Tabs: 'signin' | 'signup' | 'recovery'
-  const [activeTab, setActiveTab] = useState('signin');
+  // "Crear mi cuenta" en la portada de una división llega con ?registro=1.
+  const [activeTab, setActiveTab] = useState(() => (new URLSearchParams(location.search).get('registro') ? 'signup' : 'signin'));
 
   // Fields - General/Sign In
   const [email, setEmail] = useState('');

@@ -1,0 +1,137 @@
+.pd {
+  --pd-color: #0ea5e9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(900px 480px at 10% -10%, color-mix(in srgb, var(--pd-color) 22%, transparent), transparent 70%),
+    #f5f8fc;
+  color: #0a192f;
+  font-family: inherit;
+}
+
+.pd-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 5vw, 64px);
+  background: #fff;
+  border-top: 5px solid var(--pd-color);
+  box-shadow: 0 1px 0 #d5dfea;
+}
+
+.pd-marca img {
+  display: block;
+  max-height: 48px;
+  max-width: 200px;
+  object-fit: contain;
+}
+
+.pd-marca span {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.pd main {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 96px) clamp(16px, 5vw, 48px) 48px;
+}
+
+.pd-hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.pd-hero p {
+  margin: 0;
+  max-width: 640px;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: #4f5f78;
+}
+
+.pd-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.pd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: 2px solid var(--pd-color);
+  background: var(--pd-color);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.15s ease;
+}
+
+.pd-btn:hover { filter: brightness(0.92); }
+.pd-btn:focus-visible { outline: 3px solid #005fe6; outline-offset: 2px; }
+
+.pd-btn--borde {
+  background: #fff;
+  color: #0a192f;
+}
+
+.pd-btn--suave {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 0.95rem;
+}
+
+.pd-ventajas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(48px, 8vw, 80px);
+}
+
+.pd-ventaja {
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #d5dfea;
+  border-top: 4px solid var(--pd-color);
+}
+
+.pd-ventaja svg { color: var(--pd-color); }
+
+.pd-ventaja h2 {
+  margin: 12px 0 8px;
+  font-size: 1.15rem;
+}
+
+.pd-ventaja p {
+  margin: 0;
+  color: #4f5f78;
+  line-height: 1.55;
+}
+
+.pd-pie {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #4f5f78;
+  border-top: 1px solid #d5dfea;
+  background: #fff;
+}
+
+@media (max-width: 760px) {
+  .pd-ventajas { grid-template-columns: 1fr; }
+  .pd-acciones .pd-btn { flex: 1 1 100%; }
+  .pd-marca img { max-width: 150px; max-height: 40px; }
+}

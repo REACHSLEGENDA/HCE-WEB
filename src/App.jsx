@@ -23,6 +23,7 @@ const ChatBot = lazy(() => conReintento(() => import('./components/ChatBot')));
 const InstallApp = lazy(() => conReintento(() => import('./components/InstallApp')));
 
 const Login = lazy(() => conReintento(() => import('./pages/Login')));
+const PortalDivision = lazy(() => conReintento(() => import('./pages/PortalDivision')));
 const Confirmacion = lazy(() => conReintento(() => import('./pages/Confirmacion')));
 const RestablecerPassword = lazy(() => conReintento(() => import('./pages/RestablecerPassword')));
 
@@ -212,7 +213,7 @@ const LimiteDeErrores = ({ children }) => {
 /* ------------------------------------------------------------------------ */
 
 // En la dirección de una división, el inicio es la entrada a su portal.
-const Inicio = () => (hostDeDivision() ? <Navigate to="/login" replace /> : <Home />);
+const Inicio = () => (hostDeDivision() ? <PortalDivision /> : <Home />);
 
 // Consultas ocultas (src/data/consultas.js, CONSULTAS_PUBLICAS): un
 // administrador con sesión las ve como borrador; los demás van al inicio.
@@ -249,6 +250,8 @@ function App() {
             <Routes>
               <Route path="/" element={<Inicio />} />
               <Route path="/login" element={<Login />} />
+              {/* Vista previa de la portada de una división: /portal-division?division=slug */}
+              <Route path="/portal-division" element={<PortalDivision />} />
               <Route path="/confirmacion" element={<Confirmacion />} />
               <Route path="/restablecer-contrasena" element={<RestablecerPassword />} />
               <Route
