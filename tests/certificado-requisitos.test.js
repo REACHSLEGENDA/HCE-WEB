@@ -327,3 +327,45 @@ describe('Guardar requisitos y convertir el examen final', () => {
     expect(lugarRecuadroQr('arriba-izquierda', medidas)).toEqual({ x: 10, y: 10 });
   });
 });
+
+describe('Pendientes de emisión en Reportes: qué le falta a cada alumno', () => {
+  const cursoConEncuesta = () => {
+    cursoBase();
+    estado.tablas.curso_reglas = [{ course_id: 11, regla_finalizacion: 'lecciones', cert_encuestas: [204], cert_examen_final: false }];
+    estado.tablas.questions = [];
+    estado.tablas.curso_lecciones = LECCIONES.map((l) => ({ ...l, course_id: 11 }));
+    estado.tablas.leccion_progreso = [201, 202, 203].map((id) => ({ user_id: 'alumno', course_id: 11, leccion_id: id, completada: true, porcentaje: 100 }));
+  };
+
+  it('un administrador ve los faltantes del alumno, no los suyos', async () => {
+    cursoConEncuesta();
+    estado.usuario = { id: 'jen' };
+    estado.tablas.profiles.push({ id: 'jen', rol: 'admin' });
+    const req = leer(await pedir({ accion: 'requisitos', courseId: 11, userId: 'alumno' }));
+    expect(req.cumplido).toBe(false);
+    expect(req.faltantes.map((f) => f.estado)).toEqual(['encuestas-pendientes']);
+  });
+
+  it('un alumno no puede revisar a otro: siempre ve lo suyo', async () => {
+    cursoConEncuesta();
+    estado.tablas.profiles.push({ id: 'otro', rol: 'estudiante' });
+    estado.tablas.inscripciones.push({ id: 2, user_id: 'otro', course_id: 11 });
+    estado.usuario = { id: 'otro' };
+    const req = leer(await pedir({ accion: 'requisitos', courseId: 11, userId: 'alumno' }));
+    expect(req.faltantes.map((f) => f.estado)).toContain('lecciones-pendientes');
+  });
+
+  it('los mensajes se leen en tercera persona', async () => {
+    const { enTerceraPersona } = await import('../src/lib/faltantesCertificado.js');
+    expect(enTerceraPersona('Te falta contestar la encuesta “Final”.')).toBe('Le falta contestar la encuesta “Final”.');
+    expect(enTerceraPersona('Primero aprueba el examen final del curso.')).toBe('Le falta aprobar el examen final del curso.');
+    expect(enTerceraPersona('Para el certificado necesitas completar al menos el 80% de las lecciones (llevas 50%).'))
+      .toBe('Para el certificado necesita completar al menos el 80% de las lecciones (lleva 50%).');
+  });
+
+  it('México, Mexico y "méxico " cuentan como un solo país', async () => {
+    const { normalizarPais } = await import('../src/lib/paises.js');
+    const variantes = ['México', 'Mexico', 'méxico ', 'México', 'MEXICO', 'Argentina ', 'argentina', 'Peru', 'Perú'];
+    expect(new Set(variantes.map(normalizarPais))).toEqual(new Set(['México', 'Argentina', 'Perú']));
+  });
+});

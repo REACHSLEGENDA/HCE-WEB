@@ -1620,7 +1620,7 @@ const Classroom = () => {
   // El certificado lo emite el servidor (verifica lecciones, examen y acceso);
   // aquí solo se dibuja la imagen con el nombre del alumno y se sube. Si la
   // imagen falla, el certificado igual queda emitido.
-  const generateCertificate = async () => {
+  const generateCertificate = async ({ silencioso = false } = {}) => {
     if (!course || !user) return null;
     setIsGeneratingCert(true);
     try {
@@ -1646,12 +1646,27 @@ const Classroom = () => {
       return certificado;
     } catch (err) {
       console.error('Error al emitir el certificado:', err.message);
+      // Al emitirlo solo, un faltante (encuesta, examen…) no interrumpe: el
+      // botón sigue ahí y al tocarlo dice qué falta.
+      if (silencioso) return null;
       showAlert(err.message, err.status === 409 ? 'Aún no puedes obtener tu certificado' : 'No se pudo emitir el certificado');
       return null;
     } finally {
       setIsGeneratingCert(false);
     }
   };
+
+  // Si el alumno ya cumplió todo, el certificado sale solo al entrar al curso
+  // (o al completar la última lección), sin tener que tocar el botón.
+  const autoCertificadoRef = useRef(null);
+  useEffect(() => {
+    if (!cursoCumplido || tieneCertificado || esAdmin || isGeneratingCert || !course?.id) return;
+    if (autoCertificadoRef.current === course.id) return;
+    autoCertificadoRef.current = course.id;
+    generateCertificate({ silencioso: true }).then((certificado) => { if (certificado) setShowExam(true); });
+    // generateCertificate cambia en cada render; basta con reaccionar al curso cumplido.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cursoCumplido, tieneCertificado, esAdmin, course?.id]);
 
   const descargaCertificadoRef = useRef(false);
   const handleDownloadCertificate = async () => {

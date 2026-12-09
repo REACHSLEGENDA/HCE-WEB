@@ -1153,3 +1153,13 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - Galerías de la más nueva a la más antigua: FECHA_GALERIA en src/pages/Gallery.jsx ordena galleryData
   (la primera es la que abre); el menú (Navbar) en el mismo orden. Pendiente confirmar si Guayaquil fue
   ago 2024 (como dice la web) o ago 2025 (como dicen los archivos de las fotos y las consultas).
+
+## 42. 9 dic 2026 — Claude, SUBIDO
+- Reportes → Uso de plataforma: países agrupados con normalizarPais (México/Mexico/"México " = uno solo).
+- Reportes → Certificaciones pendientes: columna "¿Qué le falta?" (EstadoCertificadoPendiente.jsx) que pide
+  al servidor los faltantes reales del alumno; certificado-emitir `requisitos` acepta userId si quien pide es
+  admin. Mensajes en tercera persona con enTerceraPersona (src/lib/faltantesCertificado.js).
+- Aula: si el curso no tiene examen final y el alumno ya cumple, el certificado se emite solo al entrar
+  (silencioso si el servidor dice que falta algo; el botón sigue).
+- Métricas "¿En qué va cada alumno?": estados exclusivos; "Aprobó" pasa a "Aprobó, sin certificado" y el
+  texto explica que quien se certificó cuenta solo en Certificado.

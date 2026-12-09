@@ -512,8 +512,10 @@ export const handler = async (event) => {
           .eq('user_id', user.id).eq('course_id', curso.id).maybeSingle();
         if (!inscripcion) return json(403, { error: 'No estás inscrito en este curso.' });
       }
-      const revision = await revisarRequisitos(db, user.id, curso.id);
-      const previo = await certificadoExistente(db, user.id, curso.id);
+      // Un administrador puede revisar qué le falta a un alumno (reportes).
+      const objetivo = perfil?.rol === 'admin' && cuerpo.userId ? String(cuerpo.userId) : user.id;
+      const revision = await revisarRequisitos(db, objetivo, curso.id);
+      const previo = await certificadoExistente(db, objetivo, curso.id);
       return json(200, {
         entrega_certificado: revision.reglas.entrega,
         requisitos: describirRequisitos(revision.reglas, { lecciones: revision.lecciones, preguntas: revision.preguntas }),

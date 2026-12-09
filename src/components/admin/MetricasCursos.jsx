@@ -46,7 +46,7 @@ const ESTADOS = [
   { id: 'sin-empezar', etiqueta: 'Sin empezar', clase: 'apagado' },
   { id: 'cursando', etiqueta: 'Cursando', clase: '' },
   { id: 'reprobo', etiqueta: 'Reprobó', clase: 'aviso' },
-  { id: 'aprobo', etiqueta: 'Aprobó', clase: 'ok' },
+  { id: 'aprobo', etiqueta: 'Aprobó, sin certificado', clase: 'ok' },
   { id: 'certificado', etiqueta: 'Certificado', clase: 'ok' },
 ];
 const ESTADO_POR_ID = Object.fromEntries(ESTADOS.map((e) => [e.id, e]));
@@ -656,7 +656,7 @@ function DetalleCurso({ fila, datos, perfiles, desde, minimoAprobacion, conExame
       {todosLosAlumnos.length > 0 && (
         <Tarjeta
           titulo="¿En qué va cada alumno?"
-          subtitulo="Es acumulado: aprobó, reprobó o se certificó en cualquier momento. Toca un estado para ver solo a esos alumnos en la tabla de abajo."
+          subtitulo="Cada alumno cuenta una sola vez, en el estado más avanzado que alcanzó: quien ya tiene certificado cuenta en Certificado y no en Aprobó. Toca un estado para ver solo a esos alumnos en la tabla de abajo."
           ancha
         >
           <div className="m-estados" role="group" aria-label="Filtrar alumnos por estado">

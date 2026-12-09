@@ -1,4 +1,6 @@
 // Vista de administración: reports. Estado y operaciones permanecen en AdminDashboard.
+import { normalizarPais } from '../../lib/paises';
+import EstadoCertificadoPendiente from '../../components/admin/EstadoCertificadoPendiente';
 export default function VistaReportes({ contexto }) {
   const {
     ABANDONMENT_INACTIVE_DAYS,
@@ -223,7 +225,7 @@ export default function VistaReportes({ contexto }) {
             const countryCounts = {};
 
             studentTrackingList.forEach(s => {
-              const country = s.pais || 'No especificado';
+              const country = normalizarPais(s.pais) || 'No especificado';
               countryCounts[country] = (countryCounts[country] || 0) + 1;
             });
 
@@ -351,6 +353,24 @@ export default function VistaReportes({ contexto }) {
                   .badge-hce.blue {
                     background-color: rgba(59, 130, 246, 0.1);
                     color: #3B82F6;
+                  }
+                  .estado-cert-pendiente {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 6px;
+                    min-width: 200px;
+                    max-width: 360px;
+                  }
+                  .estado-cert-pendiente small,
+                  .estado-cert-pendiente ul {
+                    margin: 0;
+                    font-size: 0.8rem;
+                    line-height: 1.4;
+                    color: var(--text-muted);
+                  }
+                  .estado-cert-pendiente ul {
+                    padding-left: 18px;
                   }
                   .alert-hce-item {
                     background-color: var(--bg-main);
@@ -684,7 +704,7 @@ export default function VistaReportes({ contexto }) {
                                   </td>
                                   <td><strong>{formatDuration(student.activity.session_duration)}</strong></td>
                                   <td>{student.activity.current_action || 'Sin registro'}</td>
-                                  <td>{student.pais || 'No especificado'}</td>
+                                  <td>{normalizarPais(student.pais) || 'No especificado'}</td>
                                 </tr>
                               ))
                             )}
@@ -959,7 +979,7 @@ export default function VistaReportes({ contexto }) {
                             <tr>
                               <th>Alumno</th>
                               <th>Curso</th>
-                              <th>Progreso</th>
+                              <th>¿Qué le falta?</th>
                               <th style={{ textAlign: 'right' }}>Acción</th>
                             </tr>
                           </thead>
@@ -971,14 +991,14 @@ export default function VistaReportes({ contexto }) {
                                 </td>
                               </tr>
                             ) : (
-                              pendingCertificates.map((pending, idx) => (
-                                <tr key={idx}>
+                              pendingCertificates.map((pending) => (
+                                <tr key={`${pending.studentId}_${pending.courseId}`}>
                                   <td>
                                     <strong>{pending.studentName}</strong>
                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{pending.studentEmail}</div>
                                   </td>
                                   <td>{pending.courseTitle}</td>
-                                  <td><span className="badge-hce green">Lecciones completas o examen aprobado</span></td>
+                                  <td><EstadoCertificadoPendiente studentId={pending.studentId} courseId={pending.courseId} /></td>
                                   <td style={{ textAlign: 'right' }}>
                                     <button
                                       className="btn-crm-action solid"
@@ -1156,7 +1176,7 @@ export default function VistaReportes({ contexto }) {
                                       <strong>{student.nombre_completo || student.email}</strong>
                                     </div>
                                   </td>
-                                  <td>{student.pais || 'No especificado'}</td>
+                                  <td>{normalizarPais(student.pais) || 'No especificado'}</td>
                                   <td>{student.enrolled} cursos</td>
                                   <td><span className="badge-hce green">{student.completed} completados</span></td>
                                   <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--primary-cyan)', fontSize: '0.95rem' }}>
