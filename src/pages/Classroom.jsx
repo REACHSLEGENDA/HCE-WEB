@@ -57,6 +57,7 @@ import NavegacionLecciones from '../components/aula/NavegacionLecciones';
 import AutoCompletarLeccion from '../components/aula/AutoCompletarLeccion';
 import AvisoMarcarLeccion from '../components/aula/AvisoMarcarLeccion';
 import AvisoFaltantes from '../components/aula/AvisoFaltantes';
+import RequisitosCertificadoAula from '../components/aula/RequisitosCertificadoAula';
 import VisorPdf from '../components/aula/VisorPdf';
 import IaPdfLeccion from '../components/aula/IaPdfLeccion';
 import VisorArchivoAula from '../components/aula/VisorArchivoAula';
@@ -96,7 +97,8 @@ import {
   Maximize2,
   Minimize2,
   PartyPopper,
-  CloudCheck
+  CloudCheck,
+  ListChecks
 } from 'lucide-react';
 import { useNotification } from '../context/NotificationContext';
 import './Classroom.css';
@@ -498,6 +500,11 @@ const Classroom = () => {
   };
   const irAlPortal = (ruta = '/dashboard') => {
     if (permitirNavegacionAula()) navigate(ruta);
+  };
+  // "¿Qué me falta?" (9 dic): la barra de avance y el botón del certificado
+  // abren la lista de lecciones pendientes y lo que pide el certificado.
+  const abrirAvance = () => {
+    setFaltantes({ avance: true, titulo: `Llevas ${avanceCurso}% del curso`, pendientes: pendientesAntes(lecciones, progresoLec, null, watchPercent) });
   };
   const abrirExamenFinal = () => {
     if (!examenDisponible && !esAdmin) {
@@ -1986,9 +1993,10 @@ const Classroom = () => {
       <button
         type="button"
         className={`back-btn leccion-btn-principal ${clase}`}
-        disabled={!cursoCumplido || isGeneratingCert || esAdmin}
-        onClick={obtenerCertificadoPorRegla}
-        title={cursoCumplido ? '' : 'Completa las lecciones para obtener tu certificado'}
+        disabled={isGeneratingCert || esAdmin}
+        aria-disabled={!cursoCumplido || undefined}
+        onClick={cursoCumplido ? obtenerCertificadoPorRegla : abrirAvance}
+        title={cursoCumplido ? '' : 'Toca para ver qué te falta'}
       >
         <Award size={15} /> {isGeneratingCert ? 'Generando…' : 'Obtener mi certificado'}
       </button>
@@ -2083,19 +2091,26 @@ const Classroom = () => {
         {/* Curso y avance siempre a la vista, sin ocupar la pantalla. */}
         <div className="aula-cabecera-curso">
           <span className="aula-cabecera-titulo" title={course.title}>{course.title}</span>
-          <div className="aula-cabecera-avance">
-            <div
+          <button
+            type="button"
+            className="aula-cabecera-avance"
+            onClick={abrirAvance}
+            aria-label={`Avance del curso: ${avanceCurso}%. Ver qué me falta`}
+            title="Ver qué me falta"
+          >
+            <span
               className="aula-cabecera-barra"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={avanceCurso}
-              aria-label="Avance del curso"
+              aria-hidden="true"
             >
               <span style={{ width: `${avanceCurso}%` }} />
-            </div>
+            </span>
             <span className="aula-cabecera-pct">{avanceCurso}%</span>
-          </div>
+            <span className="aula-cabecera-falta">{avanceCurso >= 100 ? 'Ver detalle' : '¿Qué me falta?'}</span>
+          </button>
         </div>
         <div className="header-right">
           {conNavegacion && (
@@ -2202,9 +2217,19 @@ const Classroom = () => {
         <AvisoFaltantes
           titulo={faltantes.titulo}
           pendientes={faltantes.pendientes}
+          icono={faltantes.avance ? ListChecks : undefined}
+          texto={faltantes.avance && !faltantes.pendientes.length ? 'Ya completaste todas las lecciones obligatorias.' : undefined}
           onIr={(id) => { setFaltantes(null); irALeccion(id); }}
           onCerrar={() => setFaltantes(null)}
-        />
+        >
+          {faltantes.avance && course?.id && (
+            <RequisitosCertificadoAula
+              courseId={course.id}
+              pendientes={faltantes.pendientes.map((l) => l.titulo)}
+              onCertificado={() => { setFaltantes(null); irAlPortal('/dashboard?tab=certificates'); }}
+            />
+          )}
+        </AvisoFaltantes>
       )}
 
       {avisoMarcar && (

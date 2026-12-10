@@ -1179,3 +1179,12 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   (si registro_abierto; abre /login con ?registro=1 en la pestaña de registro). Vista previa en
   /portal-division?division=slug. Para activar cada subdominio: Netlify → Domain management → alias
   slug.healthcareexp.com, CNAME en el DNS y https://*.healthcareexp.com/** en Supabase (Redirect URLs).
+
+## 45. 9 dic 2026 — Claude, SUBIDO
+- Aula: la barra de avance de la cabecera ahora es un botón más grande (12px, % más visible y el texto
+  "¿Qué me falta?"). Al tocarla abre "Llevas X% del curso" (AvisoFaltantes con icono/texto/children) con las
+  lecciones obligatorias pendientes y, abajo, lo que pide el certificado según el servidor
+  (RequisitosCertificadoAula.jsx → certificado-emitir `requisitos`), sin repetir lo que ya está en la lista.
+  Si ya tiene certificado: "Ver mi certificado".
+- El botón "Obtener mi certificado" ya no queda gris sin explicación: si falta algo, abre el mismo panel.
+- Prueba: tests/que-me-falta.test.jsx.

@@ -173,6 +173,25 @@ button.aula-guardar-curso:disabled { opacity: 0.75; cursor: wait; }
 .aviso-faltantes-item svg { flex: none; color: var(--aula-acento, #00838f); }
 .aviso-faltantes-resto { font-size: 0.85rem !important; }
 
+/* Requisitos del certificado dentro de "¿Qué me falta?" (9 dic). */
+.aula-req-cert {
+  display: grid; gap: 6px; width: 100%; margin: 4px 0 6px; padding: 12px 14px; border-radius: 14px;
+  background: var(--aula-suave, #eef3f8); color: var(--aula-texto, #0a192f); font-size: 0.9rem; text-align: left;
+}
+.aula-req-cert-titulo { display: flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+.aula-req-cert-titulo svg { color: #f59e0b; }
+.aula-req-cert ul { display: grid; gap: 4px; margin: 0; padding-left: 20px; line-height: 1.45; }
+.aula-req-cert--cargando { display: flex; align-items: center; gap: 8px; color: var(--aula-muted, #4f5f78); }
+.aula-req-cert-giro { animation: aula-req-giro 1s linear infinite; }
+@keyframes aula-req-giro { to { transform: rotate(360deg); } }
+.aula-req-cert--listo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--aula-positivo, #047857); font-weight: 600; }
+.aula-req-cert--listo svg { flex: none; }
+.aula-req-cert-btn {
+  min-height: 36px; margin-left: auto; padding: 6px 14px; border: 1px solid currentColor; border-radius: 999px;
+  background: none; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) { .aula-req-cert-giro { animation: none; } }
+
 /* ---- Marca "disponible sin internet" en el temario ----------------------- */
 .temario-sin-conexion { display: inline-flex; align-items: center; gap: 3px; color: var(--aula-positivo, #047857); font-weight: 700; white-space: nowrap; }
 .temario-sin-conexion svg { flex-shrink: 0; }

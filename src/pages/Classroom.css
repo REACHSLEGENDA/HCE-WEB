@@ -1477,10 +1477,20 @@
   overflow: hidden; color: var(--aula-texto, #0a192f); font-family: 'Sora', sans-serif; font-size: 0.95rem; font-weight: 700;
   text-overflow: ellipsis; white-space: nowrap;
 }
-.aula-cabecera-avance { display: flex; align-items: center; gap: 10px; }
-.aula-cabecera-barra { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--aula-borde, #d5dfea); }
+/* La barra es un botón (9 dic): más gruesa y al tocarla dice qué falta. */
+.aula-cabecera-avance {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; margin: 0; padding: 4px 6px;
+  border: 1px solid transparent; border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.aula-cabecera-avance:hover { border-color: var(--aula-borde, #d5dfea); background: var(--aula-suave, #eef3f8); }
+.aula-cabecera-avance:focus-visible { outline: 2px solid #4dd0e1; outline-offset: 2px; }
+.aula-cabecera-barra { display: block; flex: 1; height: 12px; overflow: hidden; border-radius: 999px; background: var(--aula-borde, #d5dfea); }
 .aula-cabecera-barra span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #00bcd4, #4dd0e1); transition: width 0.5s ease; }
-.aula-cabecera-pct { min-width: 36px; color: var(--aula-acento, #00838f); font-size: 0.8rem; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.aula-cabecera-pct { min-width: 42px; color: var(--aula-acento, #00838f); font-size: 1rem; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.aula-cabecera-falta {
+  flex: none; color: var(--aula-acento, #00838f); font-size: 0.8rem; font-weight: 700; text-decoration: underline;
+  text-underline-offset: 3px; white-space: nowrap;
+}
 .aula-enfoque-btn.activo { border-color: #00bcd4; background: rgba(0, 188, 212, 0.18); }
 .back-btn:focus-visible { outline: 2px solid #4dd0e1; outline-offset: 2px; }
 

@@ -8,7 +8,8 @@ import './aula.css';
 
 const MAX_VISIBLES = 6;
 
-export default function AvisoFaltantes({ titulo, pendientes = [], onIr, onCerrar }) {
+export default function AvisoFaltantes({ titulo, pendientes = [], onIr, onCerrar, icono = Lock, texto, children }) {
+  const Icono = icono;
   const principalRef = useRef(null);
   const onCerrarRef = useRef(onCerrar);
   useEffect(() => { onCerrarRef.current = onCerrar; }, [onCerrar]);
@@ -32,12 +33,12 @@ export default function AvisoFaltantes({ titulo, pendientes = [], onIr, onCerrar
     <div className="aviso-marcar-fondo" onClick={onCerrar}>
       <div className="aviso-marcar aviso-faltantes" role="dialog" aria-modal="true" aria-labelledby="aviso-faltantes-titulo" aria-describedby="aviso-faltantes-texto" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="aviso-marcar-cerrar" onClick={onCerrar} aria-label="Cerrar"><X size={18} /></button>
-        <Lock size={28} className="aviso-marcar-icono" aria-hidden="true" />
+        <Icono size={28} className="aviso-marcar-icono" aria-hidden="true" />
         <h2 id="aviso-faltantes-titulo">{titulo}</h2>
         <p id="aviso-faltantes-texto">
-          {pendientes.length
+          {texto || (pendientes.length
             ? `${cuantas} por completar. Ábrela, termínala y márcala como completada:`
-            : 'Termina y marca como completadas las lecciones anteriores.'}
+            : 'Termina y marca como completadas las lecciones anteriores.')}
         </p>
         {visibles.length > 0 && (
           <ol className="aviso-faltantes-lista">
@@ -60,6 +61,7 @@ export default function AvisoFaltantes({ titulo, pendientes = [], onIr, onCerrar
           </ol>
         )}
         {resto > 0 && <p className="aviso-faltantes-resto">Y {resto} más.</p>}
+        {children}
         <div className="aviso-marcar-acciones">
           <button ref={visibles.length ? undefined : principalRef} type="button" className="aviso-marcar-btn" onClick={onCerrar}>Entendido</button>
         </div>
