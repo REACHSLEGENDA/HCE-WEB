@@ -1188,3 +1188,21 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   Si ya tiene certificado: "Ver mi certificado".
 - El botón "Obtener mi certificado" ya no queda gris sin explicación: si falta algo, abre el mismo panel.
 - Prueba: tests/que-me-falta.test.jsx.
+
+## 46. 10 dic 2026 — Claude, SUBIDO
+- Brochure (public/brochure) con la lista de cambios de la Dra. Trejo ("Brouchure Digital.docx"):
+  portada sin la raya roja; manifiesto "Entrenamos equipos de alta especialidad."; Quiénes somos con foto
+  nueva (Santiago 2025) y sus textos; Qué hacemos "De la teoría a la práctica clínica." con Programas
+  internacionales, Simulación clínica, Capacitación en hospitales y Programas a la medida (sin Portal);
+  "Entrenamientos de ECMO en toda la región" con 4 ideas en vez de cifras (.cifras-texto); Diploma de París
+  con perfusionistas y Aval ELSO; Facultad movida justo después del diploma; textos nuevos de ECMO Nursing,
+  ECMO SIM e in situ; Fundadora con "Formación en ECMO" (5) y "Simulación clínica" (3).
+- "Dónde hemos entrenado": sin fechas, 8 sedes con bandera (entrenamiento, ciudad y país) y 6 fotos chicas
+  por programa (img/sede-*.webp). Mendoza, Bolivia (CNS), San Salvador (Hospital Bloom) y Panamá (Caja de
+  Seguro Social) sin fotos ni nombre exacto del entrenamiento: CONFIRMAR con Jen y agregar fotos.
+- Galería con fotos 2025 (img/gal-*.webp). Portal: "Nuestro Portal Educativo", sin healthcareexp.com.
+  Instituciones: "Instituciones que han confiado en nosotros", sin ECMO SIM, en el orden de Jen; logos
+  recortados en img/logos/. INC, Clínica Guayaquil, CNS Bolivia y Caja de Seguro Social van con su nombre
+  en texto (.logo-texto) hasta tener el logo. Contacto: "Llevamos la educación médica continua a tu hospital."
+- Fotos sacadas de las galerías sin la franja de logos; a las de Santiago también se les quitó el "hce"
+  blanco de arriba. HCE-Presentacion.pdf regenerado con scripts/brochure-pdf.mjs contra localhost.
