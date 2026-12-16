@@ -4,8 +4,9 @@
 //
 //   recibo        pago completado: recibo con folio y botón "Solicitar
 //                 factura" con concepto, monto y folio ya puestos
-//   carrito       empezó a pagar y no terminó (después de 1 hora): un solo
-//                 correo para retomar su inscripción
+//   carrito       empezó a pagar y no terminó (8 horas después de su último
+//                 intento): un solo correo para retomar su inscripción. ECMO
+//                 Nursing usa el diseño y texto de Jen (_correoCarritoNursing.js)
 //   pago_fallido  igual, pero el banco rechazó la tarjeta: se lo decimos y le
 //                 sugerimos otra tarjeta o la otra moneda
 //   promo         el precio especial de un programa termina en 48 horas: aviso
@@ -31,6 +32,7 @@ import { plantillaHce } from './_notificaciones.js';
 import { correosAvisoAdmin } from './_admins.js';
 import { promoPorTerminar } from './_promos.js';
 import { inscribirPorPago } from './_inscripciones.js';
+import { correoCarritoNursing } from './_correoCarritoNursing.js';
 
 // Aviso automático de fin de promoción APAGADO (1 dic, Dra. Trejo: los correos
 // de promoción hay que diseñarlos bien antes de mandarlos). Para volver a
@@ -40,6 +42,10 @@ const AVISO_FIN_PROMO = false;
 const SITIO = 'https://healthcareexp.com';
 const HORA = 3600 * 1000;
 const MAX_CORREOS = 25; // por ejecución, para no pasar el límite de tiempo
+// Carrito abandonado: el correo sale 8 h después del último intento de pago
+// (16 dic 2026; antes 1 h). Con la tarea cada 15 min llega entre 8 h y 8 h 15.
+const ESPERA_CARRITO = 8 * HORA;
+const VENTANA_CARRITO = 72 * HORA; // intentos más viejos ya no reciben correo
 
 const PROGRAMAS = {
   step1: { nombre: 'Step 1 · Paris International Diploma in ECMO', pagina: '/inscripciones-step1' },
@@ -166,6 +172,9 @@ const botonWhatsApp = `
       </tr></table>`;
 
 function correoCarrito(s, { fallido }) {
+  // ECMO Nursing: diseño y texto propios (Dra. Trejo, 16 dic 2026). El rechazo
+  // de tarjeta sigue con el correo general, que explica qué hacer.
+  if (!fallido && programaDe(s) === 'nursing') return correoCarritoNursing({ nombre: nombreDe(s) });
   const programa = nombrePrograma(s);
   const pagina = `${SITIO}${PROGRAMAS[programaDe(s)].pagina}`;
   const nombre = nombreDe(s);
@@ -250,16 +259,18 @@ export default async () => {
   }
 
   // 2. Carritos abandonados y pagos rechazados (una vez por persona y
-  //    programa cada 7 días).
+  //    programa cada 7 días), ESPERA_CARRITO después de su último intento: si
+  //    volvió a intentar hace poco, se espera a que pasen las 8 h desde ese.
   const pendientes = new Map();
   for (const s of sesiones) {
-    if (pagada(s) || sesionPendiente(s) || ahora - s.created * 1000 < HORA || ahora - s.created * 1000 > 72 * HORA) continue;
+    if (pagada(s) || sesionPendiente(s) || ahora - s.created * 1000 > VENTANA_CARRITO) continue;
     const email = correoDe(s);
     if (!email || pagaron.has(`${email}:${programaDe(s)}`) || porAcreditar.has(`${email}:${programaDe(s)}`)) continue;
     pendientes.set(`${email}:${programaDe(s)}`, s); // queda el intento más reciente
   }
   for (const [par, s] of pendientes) {
     if (enviados >= MAX_CORREOS) break;
+    if (ahora - s.created * 1000 < ESPERA_CARRITO) continue;
     const email = correoDe(s);
     const programa = programaDe(s);
     const { data: previos } = await db.from('cobros_avisos').select('clave')

@@ -171,8 +171,9 @@
   // Si cambia el brochure, hay que volver a generar el PDF (CONTINUACION-CODEX.md).
   document.querySelectorAll('[data-imprimir]').forEach((b) => b.addEventListener('click', () => {
     const a = document.createElement('a');
-    a.href = '/brochure/HCE-Presentacion.pdf';
-    a.download = 'HCE-Presentacion.pdf';
+    // Cada brochure indica su PDF en data-imprimir; el de ECMO es el de siempre.
+    a.href = b.dataset.imprimir || '/brochure/HCE-Presentacion.pdf';
+    a.download = a.href.split('/').pop();
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -209,35 +210,38 @@
   }
   function detenerGaleria() { clearInterval(reloj); reloj = null; }
 
-  // ---- Portal: pantallas reales que se cambian solas o con los botones -----
-  const pantallas = [...document.querySelectorAll('.pantalla')];
-  const botonesPantalla = [...document.querySelectorAll('.vitrina-botones button')];
-  const diapoPortal = document.querySelector('.vitrina')?.closest('.diapo');
-  let relojPortal = null;
-  function verPantalla(nombre) {
-    pantallas.forEach((p) => p.classList.toggle('activa', p.dataset.pantalla === nombre));
-    botonesPantalla.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === nombre)));
-  }
-  botonesPantalla.forEach((b) => b.addEventListener('click', () => {
-    // Quien elige una pantalla la quiere ver: se detiene el cambio automático.
-    clearInterval(relojPortal);
-    relojPortal = null;
-    verPantalla(b.dataset.ver);
-  }));
-  if (diapoPortal && !reducido) {
-    new MutationObserver(() => {
-      const activa = diapoPortal.classList.contains('activa');
-      if (activa && !relojPortal) {
-        relojPortal = setInterval(() => {
-          const i = pantallas.findIndex((p) => p.classList.contains('activa'));
-          verPantalla(pantallas[(i + 1) % pantallas.length].dataset.pantalla);
-        }, 3800);
-      } else if (!activa && relojPortal) {
-        clearInterval(relojPortal);
-        relojPortal = null;
-      }
-    }).observe(diapoPortal, { attributes: true, attributeFilter: ['class'] });
-  }
+  // ---- Vitrinas: pantallas reales que se cambian solas o con los botones ---
+  // Puede haber varias en la página (portal, CNADOT…): cada una con sus botones.
+  document.querySelectorAll('.vitrina').forEach((vitrina) => {
+    const pantallas = [...vitrina.querySelectorAll('.pantalla')];
+    const botonesPantalla = [...vitrina.querySelectorAll('.vitrina-botones button')];
+    const diapoPortal = vitrina.closest('.diapo');
+    let relojPortal = null;
+    function verPantalla(nombre) {
+      pantallas.forEach((p) => p.classList.toggle('activa', p.dataset.pantalla === nombre));
+      botonesPantalla.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === nombre)));
+    }
+    botonesPantalla.forEach((b) => b.addEventListener('click', () => {
+      // Quien elige una pantalla la quiere ver: se detiene el cambio automático.
+      clearInterval(relojPortal);
+      relojPortal = null;
+      verPantalla(b.dataset.ver);
+    }));
+    if (diapoPortal && !reducido && pantallas.length > 1) {
+      new MutationObserver(() => {
+        const activa = diapoPortal.classList.contains('activa');
+        if (activa && !relojPortal) {
+          relojPortal = setInterval(() => {
+            const i = pantallas.findIndex((p) => p.classList.contains('activa'));
+            verPantalla(pantallas[(i + 1) % pantallas.length].dataset.pantalla);
+          }, 3800);
+        } else if (!activa && relojPortal) {
+          clearInterval(relojPortal);
+          relojPortal = null;
+        }
+      }).observe(diapoPortal, { attributes: true, attributeFilter: ['class'] });
+    }
+  });
 
   // ---- Sedes ----------------------------------------------------------------
   const botonesSede = [...document.querySelectorAll('.ruta button')];

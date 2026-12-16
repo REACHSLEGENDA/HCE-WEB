@@ -8,7 +8,7 @@ import Footer from '../components/Footer';
 import ConsentimientoLegal from '../components/ConsentimientoLegal';
 import ConfirmacionInscripcion from '../components/ConfirmacionInscripcion';
 import './Inscripciones.css';
-import { NURSING, precioNursing, blackFridayNursing } from '../data/nursing';
+import { NURSING, precioNursing, promoNursing } from '../data/nursing';
 
 function NurseCap({ size = 24, className = "" }) {
   return (
@@ -31,9 +31,10 @@ const USD_RATE = 18;
 // 13 nov 2026). El cobro lo decide create-nursing-checkout.js, que tiene su
 // propio interruptor BUEN_FIN: cambiar los dos juntos.
 const BUEN_FIN = NURSING.buenFin;
-// Black Friday automático: se calcula al cargar la página (empieza y termina solo).
-const BLACK_FRIDAY = blackFridayNursing();
-const PROMO_ACTIVA = BUEN_FIN || Boolean(BLACK_FRIDAY);
+// Promoción automática (Black Friday, 20% de diciembre): se calcula al cargar
+// la página y empieza y termina sola. El cobro lo decide _promos.js.
+const PROMO_AUTO = promoNursing();
+const PROMO_ACTIVA = BUEN_FIN || Boolean(PROMO_AUTO);
 const PRECIO_REGULAR = NURSING.regular;
 const PRECIO_CURSO = precioNursing();
 // Inscripción para grupos: oculta mientras dure el precio Buen Fin.
@@ -166,17 +167,21 @@ export default function InscripcionesNursing() {
   };
 
   const availableExtras = perfil ? PROFILES[perfil].extras.map((id) => ({ id, ...EXTRA_CATALOG[id] })) : [];
-  const rawBase = perfil ? PRECIO_CURSO.mxn : 0;
   const isFree = appliedPromo?.type === 'free';
-  const baseDiscount = (perfil && appliedPromo && !isFree) ? Math.floor(rawBase * appliedPromo.discount) : 0;
-  const baseMXN = isFree ? 0 : rawBase - baseDiscount;
+  // Un código (p. ej. GRUPONURSING 20%) se calcula sobre el precio regular y no se
+  // suma a la promoción automática: gana el más bajo, igual que en el servidor
+  // (precioConPromo y porcentajePromo de netlify/functions/_promos.js).
+  const conCodigo = (regular, actual) => (appliedPromo && !isFree
+    ? Math.min(actual, Math.floor(regular * (1 - appliedPromo.discount)))
+    : actual);
+  const baseMXN = isFree || !perfil ? 0 : conCodigo(PRECIO_REGULAR.mxn, PRECIO_CURSO.mxn);
   
   const extrasMXN = isFree ? 0 : [...extras].reduce((s, id) => s + EXTRA_CATALOG[id].price, 0);
   const totalMXN = baseMXN + extrasMXN;
   // En USD el curso tiene precio propio; los extras se convierten uno por uno,
   // igual que los cobra el servidor.
   const displayBase = moneda === 'usd'
-    ? (isFree ? 0 : Math.floor(PRECIO_CURSO.usd * (1 - (perfil && appliedPromo ? appliedPromo.discount : 0))))
+    ? (isFree || !perfil ? 0 : conCodigo(PRECIO_REGULAR.usd, PRECIO_CURSO.usd))
     : baseMXN;
   const displayTotal = moneda === 'usd'
     ? displayBase + (isFree ? 0 : [...extras].reduce((s, id) => s + Math.ceil(EXTRA_CATALOG[id].price / USD_RATE), 0))
@@ -277,7 +282,7 @@ export default function InscripcionesNursing() {
         <div className="ins-hero-inner hce-container">
           <span className="ins-hero-badge">3.ª EDICIÓN · INICIO 22 DE FEBRERO 2027</span>
           {BUEN_FIN && <span className="ins-hero-badge ins-hero-badge--buenfin">PRECIO BUEN FIN · 20% DE DESCUENTO</span>}
-          {BLACK_FRIDAY && <span className="ins-hero-badge ins-hero-badge--buenfin">BLACK FRIDAY · 10% MENOS + 3 MESES SIN INTERESES</span>}
+          {PROMO_AUTO && <span className="ins-hero-badge ins-hero-badge--buenfin">{PROMO_AUTO.insignia}</span>}
           <h1 className="ins-hero-title">Inscripciones</h1>
           <p className="ins-hero-sub">
             Personaliza tu inscripción al programa ECMO Nursing Care Course y asegura tu lugar de manera segura.
@@ -556,7 +561,7 @@ export default function InscripcionesNursing() {
                   </div>
                   {PROMO_ACTIVA && !isFree && (
                     <div className="ins-summary-promo-nota">
-                      <span>{BLACK_FRIDAY ? `Black Friday −10%${moneda === 'mxn' ? ' · 3 meses sin intereses con tarjeta' : ''}` : 'Precio Buen Fin −20%'}</span>
+                      <span>{PROMO_AUTO ? `${PROMO_AUTO.nota}${moneda === 'mxn' ? ' · 3 meses sin intereses con tarjeta' : ''}` : 'Precio Buen Fin −20%'}</span>
                     </div>
                   )}
                   {[...extras].map((id) => {

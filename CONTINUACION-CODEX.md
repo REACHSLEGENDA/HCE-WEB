@@ -1206,3 +1206,61 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   en texto (.logo-texto) hasta tener el logo. Contacto: "Llevamos la educación médica continua a tu hospital."
 - Fotos sacadas de las galerías sin la franja de logos; a las de Santiago también se les quitó el "hce"
   blanco de arriba. HCE-Presentacion.pdf regenerado con scripts/brochure-pdf.mjs contra localhost.
+
+## 47. 16 dic 2026 — Claude, EN REVISIÓN DE JEN (nada de código todavía)
+- Brochure nuevo "HCE para instituciones" (B2B: sociedades, administrativos): por ahora solo estructura y texto
+  en entregables/brochure-instituciones/HCE-para-instituciones-texto.docx (15 páginas: portada, quiénes somos,
+  lo que hacemos, diseño académico, producción de contenido, webinars, congresos virtuales, portal, registro y
+  pago caso CNADOT, web y difusión, proyectos, cómo trabajamos, formas de colaborar, logos, contacto).
+- Clientes para logos: SMNyCT, CENATRA, ALAT, SPI, Phase in Medical, Pratico Santé.
+- Referencias de Jen: PROFOT_Carta Presentación 2023_ONLINE.pdf y Lecture HCE.pdf (en Descargas; ProFot es su
+  socio, se pueden usar ideas y fotos). Pendiente: respuestas de Jen (marcadas en amarillo en el docx).
+- Cuando lo apruebe: montarlo como página estática igual que public/brochure (con su PDF).
+
+## 48. 16 dic 2026 — Claude, SUBIDO
+- Carrito abandonado de ECMO Nursing con el diseño de Brevo que eligió Jen (cabecera con la foto de Nursing,
+  botón rojo, tarjeta de beneficios, botón de WhatsApp) y su texto ("Nursing Carrito Abandonado.docx"):
+  netlify/functions/_correoCarritoNursing.js (asunto "(Nombre), estás a un solo paso de ECMO Nursing Care",
+  vista previa oculta, botón a /inscripciones-ecmo-nursing con los utm de Jen, pie con www.healthcareexp.com
+  bien escrito, en celular el texto de la cabecera ya no queda debajo del logo).
+- cobros-seguimiento: Nursing usa ese correo con el nombre real del alumno (el rechazo de tarjeta sigue con el
+  correo general). El carrito de TODOS los programas sale ahora 8 h después del último intento de pago (antes
+  1 h): ESPERA_CARRITO; si vuelve a intentar, cuentan las 8 h desde el intento nuevo. Con la tarea cada 15 min
+  llega entre 8 h y 8 h 15; sigue la ventana de 72 h y una vez por persona y programa cada 7 días
+  (cobros_avisos). El resumen al equipo también llega a las 8 h.
+- El texto promete "20% de descuento + 3 meses sin intereses": subir junto con (o después de) el 20%
+  automático y los MSI en la página/checkout de Nursing.
+- Para Brevo: `node scripts/correo-carrito-nursing.mjs` genera
+  entregables/correos/nursing-carrito-abandonado-brevo.html (con {{ contact.FIRSTNAME }}); asunto, vista previa
+  y cómo pegarlo en nursing-carrito-abandonado-LEEME.txt; vistas vista-escritorio.png y vista-celular.png.
+  Si se activa también en Brevo para la lista #10, la persona recibiría dos correos iguales.
+- Pruebas: tests/cobros-seguimiento.test.js (8 h, intento nuevo, diseño de Nursing, rechazo en Nursing).
+
+## 49. 16 dic 2026 — Claude, SUBIDO
+- Brochure nuevo para instituciones (B2B: sociedades, administrativos) como página estática igual que /brochure:
+  public/brochure-instituciones/ (index.html, instituciones.css, img/, HCE-Instituciones.pdf), en
+  healthcareexp.com/brochure-instituciones. Usa /brochure/brochure.css y /brochure/brochure.js. 17 diapositivas:
+  portada, manifiesto, quiénes somos, cifras (las de la sección Impacto de la página principal + 8 sedes), lo que
+  hacemos, diseño académico, producción de contenido (vitrina de formatos), galería de producción, webinars,
+  congresos, portal (con captura de /portal-division), caso CNADOT (capturas reales; registro y pago tomados de una
+  copia local temporal con REGISTRO_ABIERTO=true, ya borrada), web y difusión, cómo trabajamos, formas de colaborar,
+  logos (SMNyCT, CENATRA, ALAT, SPI, Phase in Medical en texto, Prático Santé) y contacto.
+- brochure.js: las vitrinas ahora funcionan por separado (puede haber varias en una página) y data-imprimir puede
+  indicar el PDF de cada brochure (vacío = /brochure/HCE-Presentacion.pdf, el de siempre).
+- Fotos de producción sacadas de los PDF de ProFot ("PROFOT_Carta Presentación 2023_ONLINE.pdf" y "Lecture HCE.pdf"),
+  sin marcas comerciales ni playeras de ProFot; no se menciona a ProFot. Confirmar con Jen.
+- El docx de estructura (entregables/brochure-instituciones/HCE-para-instituciones-texto.docx, sección 47) queda
+  como referencia; Christian pidió hacerlo directo como página.
+- PDF: PUPPETEER_CORE=... node scripts/brochure-pdf.mjs <url>/brochure-instituciones/index.html
+  public/brochure-instituciones/HCE-Instituciones.pdf 17
+
+## 50. 16 dic 2026 — Claude, SUBIDO
+- ECMO Nursing con 20% AUTOMÁTICO para todos + 3 meses sin intereses con tarjeta en pesos (Dra. Trejo: "en la web a
+  todos por ahora"; lo promete el correo de carrito abandonado de la sección 48). $4,000 MXN / USD 200 en lugar de
+  $5,000 / USD 250. Vigencia 16 dic 2026 – 21 feb 2027 (un día antes del inicio): promoción 'nursingdic26' /
+  'NURSING20MSI' en netlify/functions/_promos.js (cobra) y NURSING.diciembre en src/data/nursing.js (pinta; las
+  fechas deben coincidir). Para quitarlo antes: cambiar la fecha "hasta" en los dos.
+- src/data/nursing.js: promoNursing() (Black Friday o el 20%, con sus textos) y descuentoNursing(); la página de
+  inscripción usa promoNursing para la insignia y la nota. Un código (GRUPONURSING) se calcula sobre el precio regular
+  y no se suma al automático (gana el más bajo, igual que el servidor).
+- public/llms.txt actualizado con el precio con descuento. Pruebas: tests/nursing-descuento-dic.test.js.

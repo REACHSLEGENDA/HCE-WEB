@@ -53,7 +53,7 @@ import tarea from '../netlify/functions/cobros-seguimiento.js';
 
 const hace = (horas) => Math.floor((Date.now() - horas * 3600 * 1000) / 1000);
 const sesion = (id, extra) => ({
-  id, created: hace(3), currency: 'mxn', amount_total: 1000000, status: 'expired', payment_status: 'unpaid',
+  id, created: hace(9), currency: 'mxn', amount_total: 1000000, status: 'expired', payment_status: 'unpaid',
   customer_details: { email: 'ana@prueba.test', name: 'Ana López' }, metadata: { programa: 'step1', perfil: 'Médicos Especialistas' },
   payment_intent: null, ...extra,
 });
@@ -108,11 +108,57 @@ describe('Seguimiento de pagos (recibo y carrito abandonado)', () => {
       sesion('cs_1', {}),
       sesion('cs_2', { status: 'complete', payment_status: 'paid', created: hace(2) }),
       sesion('cs_3', { created: hace(0.2), customer_details: { email: 'beto@prueba.test' } }),
+      sesion('cs_4', { created: hace(5), customer_details: { email: 'caro@prueba.test' } }),
     ];
     await tarea();
     const asuntos = falso.enviar.mock.calls.map(([c]) => c.asunto);
     expect(asuntos.some((a) => a.includes('sigue disponible'))).toBe(false);
     expect(asuntos.filter((a) => a.includes('Recibo'))).toHaveLength(1);
+  });
+
+  it('el carrito llega a las 8 horas del último intento, no antes, y una sola vez', async () => {
+    falso.sesiones = [sesion('cs_temprana', { created: hace(7.9) })];
+    await tarea();
+    expect(falso.enviar).not.toHaveBeenCalled();
+    vi.setSystemTime(new Date(Date.now() + 15 * 60 * 1000)); // siguiente vuelta (8 h 05)
+    await tarea();
+    vi.setSystemTime(new Date(Date.now() + 15 * 60 * 1000));
+    await tarea();
+    const alAlumno = falso.enviar.mock.calls.filter(([c]) => c.para[0] === 'ana@prueba.test');
+    expect(alAlumno).toHaveLength(1);
+  });
+
+  it('si volvió a intentar hace poco, espera 8 horas desde ese intento', async () => {
+    falso.sesiones = [sesion('cs_primera', { created: hace(10) }), sesion('cs_segunda', { created: hace(2) })];
+    await tarea();
+    expect(falso.enviar).not.toHaveBeenCalled();
+    vi.setSystemTime(new Date(Date.now() + 6 * 3600 * 1000));
+    await tarea();
+    const alAlumno = falso.enviar.mock.calls.filter(([c]) => c.para[0] === 'ana@prueba.test');
+    expect(alAlumno).toHaveLength(1);
+    expect(falso.tabla.find((f) => f.tipo === 'carrito').session_id).toBe('cs_segunda');
+  });
+
+  it('ECMO Nursing usa el diseño y el texto de Jen con el nombre del alumno', async () => {
+    falso.sesiones = [sesion('cs_nursing', { metadata: { programa: 'nursing' } })];
+    await tarea();
+    const correo = falso.enviar.mock.calls.find(([c]) => c.para[0] === 'ana@prueba.test')[0];
+    expect(correo.asunto).toBe('Ana, estás a un solo paso de ECMO Nursing Care');
+    expect(correo.html).toContain('Hola <strong>Ana</strong>,');
+    expect(correo.html).toContain('Completa tu registro y asegura tu lugar con descuento'); // vista previa
+    expect(correo.html).toContain('20% de descuento + 3 meses sin intereses');
+    expect(correo.html).toContain('Asegura tu lugar y obtén');
+    expect(correo.html).toContain('/inscripciones-ecmo-nursing?utm_source=brevo&amp;utm_medium=email&amp;utm_campaign=carrito_abandonado_ecmo_nursing');
+    expect(correo.html).toContain('https://wa.me/525659271906');
+    expect(correo.html).toContain('>www.healthcareexp.com</a>');
+    expect(correo.html).not.toContain('contact.FIRSTNAME');
+    expect(correo.html).not.toContain('](');
+  });
+
+  it('ECMO Nursing con tarjeta rechazada sigue con el correo de rechazo', async () => {
+    falso.sesiones = [sesion('cs_nursing_rechazo', { metadata: { programa: 'nursing' }, payment_intent: { last_payment_error: { code: 'card_declined' } } })];
+    await tarea();
+    expect(falso.enviar.mock.calls[0][0].asunto).toContain('no se completó');
   });
 
   it('no avisa si ya pagó el programa en otra fecha', async () => {

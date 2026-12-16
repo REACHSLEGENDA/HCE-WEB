@@ -23,6 +23,11 @@ const VIGENCIAS = {
   // 23:59 (hora de la Ciudad de México). Debe coincidir con NURSING.blackFriday
   // de src/data/nursing.js, que solo lo pinta.
   blackfriday26: ['2026-11-27T00:00:00-06:00', '2026-12-02T23:59:59-06:00'],
+  // Nursing con 20% y meses sin intereses AUTOMÁTICO para todos (16 dic 2026,
+  // Dra. Trejo: "en la web a todos por ahora"; lo promete el correo de carrito
+  // abandonado). Hasta un día antes del inicio de la 3.ª edición (22 feb 2027).
+  // Debe coincidir con NURSING.diciembre de src/data/nursing.js, que solo lo pinta.
+  nursingdic26: ['2026-12-16T00:00:00-06:00', '2027-02-21T23:59:59-06:00'],
 };
 
 // `programas` limita en que paginas aplica cada codigo.
@@ -51,6 +56,8 @@ const AUTOMATICAS = [
   { programas: ['step1'], porcentaje: 0.30, vigencia: 'step1oct', etiqueta: 'STEP1OCT30' },
   // Black Friday de Nursing: 10% en pesos y dólares + meses sin intereses en pesos.
   { programas: ['nursing'], porcentaje: 0.10, meses: true, vigencia: 'blackfriday26', etiqueta: 'BLACKFRIDAY' },
+  // Nursing: 20% en pesos y dólares + meses sin intereses en pesos, para todos.
+  { programas: ['nursing'], porcentaje: 0.20, meses: true, vigencia: 'nursingdic26', etiqueta: 'NURSING20MSI' },
 ];
 
 function enVigencia(nombre, ahora) {
