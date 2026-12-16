@@ -1282,3 +1282,7 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - PDF: HCE-Tu-curso-desde-cero.pdf (scripts/brochure-pdf.mjs, 12). Vite en local no abre /brochure-curso/ sin
   index.html (da 404 de la app); servir public con `python -m http.server` para probarlo como en Netlify.
 - Por confirmar con la Dra. Trejo: 300 alumnos por curso, +15,000 contactos, y qué incluye la parte de IA.
+
+## 53. 16 dic 2026 — Claude, SUBIDO
+- Brochure de instituciones, galería "En foro o a distancia": se quitó streaming-control.webp (se leían pantallas de un
+  canal deportivo) y va mesa-control.webp, recorte de foro-control. El PDF no cambia: esa hoja muestra la primera foto.
