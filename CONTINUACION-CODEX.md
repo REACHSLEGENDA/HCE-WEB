@@ -1264,3 +1264,21 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   inscripción usa promoNursing para la insignia y la nota. Un código (GRUPONURSING) se calcula sobre el precio regular
   y no se suma al automático (gana el más bajo, igual que el servidor).
 - public/llms.txt actualizado con el precio con descuento. Pruebas: tests/nursing-descuento-dic.test.js.
+
+## 51. 16 dic 2026 — Claude, SUBIDO
+- Carrito abandonado: el correo del portal ahora sale a las 5 h (antes 8 h) en todos los programas
+  (ESPERA_CARRITO en cobros-seguimiento.js; pruebas ajustadas). El correo de Nursing también se pega en Brevo
+  (entregables/correos/nursing-carrito-abandonado-brevo.html) con su propio tiempo, más tarde, para que no lleguen juntos.
+
+## 52. 16 dic 2026 — Claude, SUBIDO
+- Pedido de la Dra. Trejo (audio): una sola liga con el logo y 3 universos, cada uno abre su brochure, y un tercer
+  brochure corto de cómo se desarrolla un curso desde cero.
+- public/universos (healthcareexp.com/universos): el logo se arma, sube y aparecen los 3 universos. Cada uno abre su
+  brochure en #2 (el logo ya se vio). /universos/#ver entra sin la animación; ahí lleva el botón "Universos" que se
+  agregó arriba en los tres brochures.
+- public/brochure-curso (healthcareexp.com/brochure-curso): 12 diapositivas, ocho pasos (programa, docentes, avales,
+  modalidad, portal, en vivo, inscripciones y cobro, imagen y difusión), áreas y contacto. Usa brochure.css,
+  brochure.js e instituciones.css; lo propio en curso.css. Nuevo en brochure.js: data-ir="N" lleva a la diapositiva N.
+- PDF: HCE-Tu-curso-desde-cero.pdf (scripts/brochure-pdf.mjs, 12). Vite en local no abre /brochure-curso/ sin
+  index.html (da 404 de la app); servir public con `python -m http.server` para probarlo como en Netlify.
+- Por confirmar con la Dra. Trejo: 300 alumnos por curso, +15,000 contactos, y qué incluye la parte de IA.

@@ -81,6 +81,8 @@
     siguiente();
   });
   btnAnterior.addEventListener('click', anterior);
+  // data-ir="4": botón que lleva a esa diapositiva (mapa del brochure de cursos).
+  document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(Number(b.dataset.ir) - 1)));
 
   // ---- Teclado --------------------------------------------------------------
   document.addEventListener('keydown', (e) => {

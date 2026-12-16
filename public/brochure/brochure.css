@@ -63,6 +63,7 @@ body.intro .cromo-logo { opacity: 0; pointer-events: none; }
 .cromo-logo { transition: opacity .8s; }
 .cromo-acciones { display: flex; gap: 8px; }
 .chip { min-height: 38px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(5, 13, 24, .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; font-size: .88rem; font-weight: 600; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .chip:hover { border-color: rgba(255, 255, 255, .6); }
 .chip-claro { background: #fff; color: var(--tinta); border-color: #fff; }
 .chip-claro:hover { background: #e4edf4; }

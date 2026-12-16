@@ -108,7 +108,7 @@ describe('Seguimiento de pagos (recibo y carrito abandonado)', () => {
       sesion('cs_1', {}),
       sesion('cs_2', { status: 'complete', payment_status: 'paid', created: hace(2) }),
       sesion('cs_3', { created: hace(0.2), customer_details: { email: 'beto@prueba.test' } }),
-      sesion('cs_4', { created: hace(5), customer_details: { email: 'caro@prueba.test' } }),
+      sesion('cs_4', { created: hace(4), customer_details: { email: 'caro@prueba.test' } }),
     ];
     await tarea();
     const asuntos = falso.enviar.mock.calls.map(([c]) => c.asunto);
@@ -116,11 +116,11 @@ describe('Seguimiento de pagos (recibo y carrito abandonado)', () => {
     expect(asuntos.filter((a) => a.includes('Recibo'))).toHaveLength(1);
   });
 
-  it('el carrito llega a las 8 horas del último intento, no antes, y una sola vez', async () => {
-    falso.sesiones = [sesion('cs_temprana', { created: hace(7.9) })];
+  it('el carrito llega a las 5 horas del último intento, no antes, y una sola vez', async () => {
+    falso.sesiones = [sesion('cs_temprana', { created: hace(4.9) })];
     await tarea();
     expect(falso.enviar).not.toHaveBeenCalled();
-    vi.setSystemTime(new Date(Date.now() + 15 * 60 * 1000)); // siguiente vuelta (8 h 05)
+    vi.setSystemTime(new Date(Date.now() + 15 * 60 * 1000)); // siguiente vuelta (5 h 05)
     await tarea();
     vi.setSystemTime(new Date(Date.now() + 15 * 60 * 1000));
     await tarea();
@@ -128,11 +128,11 @@ describe('Seguimiento de pagos (recibo y carrito abandonado)', () => {
     expect(alAlumno).toHaveLength(1);
   });
 
-  it('si volvió a intentar hace poco, espera 8 horas desde ese intento', async () => {
+  it('si volvió a intentar hace poco, espera 5 horas desde ese intento', async () => {
     falso.sesiones = [sesion('cs_primera', { created: hace(10) }), sesion('cs_segunda', { created: hace(2) })];
     await tarea();
     expect(falso.enviar).not.toHaveBeenCalled();
-    vi.setSystemTime(new Date(Date.now() + 6 * 3600 * 1000));
+    vi.setSystemTime(new Date(Date.now() + 3.5 * 3600 * 1000));
     await tarea();
     const alAlumno = falso.enviar.mock.calls.filter(([c]) => c.para[0] === 'ana@prueba.test');
     expect(alAlumno).toHaveLength(1);
