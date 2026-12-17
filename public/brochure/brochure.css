@@ -441,7 +441,8 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
   .facultad p { padding: 4px 12px 14px; font-size: .82em; }
   .indice-lista { grid-template-columns: minmax(0, 1fr); }
   .firma-nombre { font-size: .66rem; letter-spacing: .1em; }
-  [data-imprimir] { display: none; }
+  .solo-ancho { display: none; }
+  .cromo-acciones .chip { padding: 0 11px; }
 }
 
 @media (hover: none) { [data-prof] { translate: none; } }
@@ -517,10 +518,6 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
 .logos-todos { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.8vh, 22px) clamp(14px, 1.7vw, 30px); margin-top: clamp(16px, 3.4vh, 38px); }
 .logos-todos li { flex: 0 0 calc((100% - 6 * clamp(14px, 1.7vw, 30px)) / 7); min-width: 0; height: clamp(88px, 17.5vh, 180px); padding: 4px; }
 .logos-todos img { width: 100%; height: 100%; max-height: clamp(76px, 15.500vh, 160px); object-fit: contain; }
-.logos-todos .logo-nombre { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.logo-nombre img { width: clamp(36px, 3.4vw, 58px); height: auto; flex: none; }
-.logo-nombre span { color: var(--tinta); font-size: clamp(.8rem, .98vw, 1.1rem); line-height: 1.18; }
-.logo-nombre strong { display: block; font-weight: 800; }
 
 /* Galería (17 dic 2026): el texto y el menú van a un lado y la foto al otro,
    nunca encima. Las fotos solo cambian al elegirlas en los recuadros. */
@@ -543,18 +540,21 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
 .galeria-menu.con-nombre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 /* Contacto con la foto de la Dra. Trejo. */
-.canales .persona a { align-items: center; padding-block: 12px; }
-.canales .persona img { flex: none; width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--arterial-2); }
-.canales .persona span { flex: 1; }
-.canales .persona b { display: block; color: #fff; font-size: 1.08rem; line-height: 1.25; }
 .canales { max-width: 560px; }
+.canales .persona { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(5, 13, 24, .45); backdrop-filter: blur(8px); }
+.persona img { flex: none; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid var(--arterial-2); }
+.canales .persona span { flex: 1; color: #fff; font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
+.persona p { display: grid; justify-items: end; }
+.canales .persona a { display: inline-flex; align-items: center; min-height: 30px; padding: 0; border: 0; border-radius: 4px; background: none; backdrop-filter: none; font-weight: 700; }
+.canales .persona a:hover { transform: none; background: none; text-decoration: underline; }
 .tira-seis .foto img { object-position: 50% 0; }
 /* Pantalla baja (laptop): el contacto y los logos caben sin tocar la barra. */
 @media (min-width: 821px) and (min-height: 561px) and (max-height: 800px) {
   .canales { gap: 8px; margin-top: 16px; }
   .canales a { padding-block: 10px; }
-  .canales .persona a { padding-block: 8px; }
-  .canales .persona img { width: 48px; height: 48px; }
+  .canales .persona { padding-block: 7px; }
+  .canales .persona a { min-height: 26px; }
+  .persona img { width: 46px; height: 46px; }
   .diapo-contacto .titulo { font-size: clamp(1.8rem, min(3.4vw, 6.4vh), 3.2rem); }
   .logos-todos { margin-top: 14px; row-gap: 8px; }
   .logos-todos li { height: 15vh; }
@@ -574,9 +574,6 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
   .logos-todos { gap: 14px; }
   .logos-todos li { flex-basis: calc((100% - 28px) / 3); height: 92px; }
   .logos-todos img { max-height: 84px; }
-  .logos-todos .logo-nombre img { max-height: 36px; }
-  .logos-todos .logo-nombre { flex-direction: column; gap: 4px; text-align: center; }
-  .logo-nombre img { width: 38px; }
   .diapo-galeria { grid-template-columns: minmax(0, 1fr); gap: 18px; place-items: start stretch; align-content: start; }
   .galeria-texto { order: 0; display: contents; }
   .galeria-texto .titulo { order: 0; }
@@ -587,8 +584,6 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
   .cuadro:not(.activo) { display: none; }
   .cuadro-foto { max-height: 58vh; }
   .mosaico-flotante figure img { height: 100%; object-fit: cover; }
-  .canales .persona a { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-  .canales .persona strong { flex-basis: 100%; }
   .cifras-texto dt { font-size: 1.3rem; }
 }
 
@@ -596,4 +591,12 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
 @media (min-width: 821px) and (min-height: 561px) and (max-height: 800px) {
   .diapo-programa > .marco, .diapo-sim > .marco { zoom: .85; }
   .diapo-fundadora > .marco { zoom: .74; }
+  .diapo-contacto > .marco { zoom: .88; }
+}
+
+/* Tarjetas de contacto en celular: nombre arriba, número y correo debajo. */
+@media (max-width: 820px) {
+  .canales .persona { flex-wrap: wrap; gap: 6px 14px; padding: 14px 18px; }
+  .persona p { flex-basis: 100%; justify-items: start; }
+  .canales .persona a { min-height: 40px; overflow-wrap: anywhere; }
 }

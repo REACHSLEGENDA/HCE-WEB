@@ -1332,3 +1332,12 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - PENDIENTE: número y foto de WhatsApp de la Dra. Trejo (mientras, +52 56 5927 1906 y su foto del sitio), fotos de
   Mendoza y Bolivia (Dropbox), El Salvador y Panamá; logos de AMPROS y Hospital Central en mejor calidad; confirmar que
   TecSalud sea aval (en el programa del CNADOT aparece como sede).
+
+## 57. 17 dic 2026 — Claude, SUBIDO (menos lo de /soluciones-borrador)
+- Segunda ronda de la Dra. Trejo. /brochure-curso: "De la idea al certificado" sin fotos (encabezados en verde) y
+  Marketing y difusión pasa a Operamos, arriba del portal; Modalidad sin Flipped Aula (quedan 4).
+- Logo del Hospital Central de Mendoza completo, redibujado de la imagen que mandó (también en /soluciones-borrador).
+- /brochure, Cardiología: salen sede-inc-3 y sede-inc-6 (sede-inc-3 sigue en In-House) y entran sede-inc-7 y 8, de la
+  galería INC 2024. Botón "PDF" visible en celular en los tres.
+- Contacto en los tres: tarjeta de la Dra. Trejo (+52 55 3707 8393 y jenifer.trejo@healthcareexp.com) y debajo la de
+  la academia (+52 56 5927 1906 y academia@healthcareexp.com), finanzas@ y la página.
