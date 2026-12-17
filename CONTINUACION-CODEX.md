@@ -1303,3 +1303,8 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - PENDIENTE de la Dra. Trejo: correo de finanzas (va debajo del de academia; hay una nota en el HTML), confirmar
   +300 Seminarios Web (en el documento también venía +1k) y que Phase in Medical sea la empresa de phaseinmedical.com.
 - La página principal y /brochure siguen con las cifras anteriores (+2,000 alumnos, 50 clases, 8 sedes).
+
+## 55. 17 dic 2026 — Claude, SUBIDO
+- /brochure-curso, diapositiva 2 ("De la idea al certificado"): imágenes 3D propias en los cuatro bloques
+  (img/3d-*.webp, clase .verbo-3d en curso.css). Se modelaron con three.js solo para generar la imagen; la página no
+  carga three.js. Fuente y PNG grandes en entregables/iconos-3d (fuera de git). PDF regenerado.

@@ -24,13 +24,17 @@
 .diapo-idea { background: radial-gradient(110% 90% at 50% 0%, var(--fondo-luz) 0%, var(--noche) 65%); }
 .verbos { display: flex; gap: 12px; height: clamp(230px, 43vh, 440px); margin-top: clamp(20px, 4vh, 40px); }
 .verbos > li { position: relative; flex: 1 1 0; min-width: 0; border-radius: 22px; background: var(--c); color: var(--noche); overflow: hidden; transition: flex-grow .8s var(--ease); }
-.verbos > li.desplegado { flex-grow: 2.1; }
+.verbos > li.desplegado { flex-grow: 2.3; }
 .verbos > li > button { position: absolute; inset: 0; width: 100%; padding: clamp(18px, 2vw, 30px); border: 0; background: none; display: flex; align-items: flex-end; text-align: left; font-weight: 800; font-size: clamp(1.2rem, 1.8vw, 2rem); letter-spacing: -.015em; line-height: 1; cursor: pointer; }
 .verbos > li > button:focus-visible { outline-offset: -8px; outline-color: var(--noche); }
 .verbo-abre { position: absolute; left: clamp(18px, 2vw, 30px); right: clamp(18px, 2vw, 30px); top: clamp(18px, 2vw, 30px); display: grid; justify-items: start; gap: 8px; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .25s, transform .5s var(--ease), visibility 0s linear .3s; pointer-events: none; }
 .desplegado .verbo-abre { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .5s ease .3s, transform .7s var(--ease) .25s, visibility 0s linear .45s; }
 .verbo-abre button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 12px; background: rgba(5, 13, 24, .9); color: #fff; font-weight: 700; font-size: 1rem; line-height: 1.2; text-align: left; cursor: pointer; transition: transform .3s var(--ease); }
 .verbo-abre button:hover { transform: translateX(6px); }
+.verbo-3d { position: absolute; left: 50%; top: 7%; width: auto; height: 62%; max-width: 88%; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 16px 16px rgba(5, 13, 24, .26)); pointer-events: none; transition: left .8s var(--ease), top .8s var(--ease), height .8s var(--ease), transform .8s var(--ease); }
+.desplegado .verbo-3d { left: 98%; top: 29%; height: 67%; max-width: 48%; transform: translateX(-100%); animation: flota-3d 5s ease-in-out 1s infinite; }
+@keyframes flota-3d { 50% { translate: 0 -9px; rotate: 1.5deg; } }
+@media (prefers-reduced-motion: reduce) { .verbo-3d, .desplegado .verbo-3d { animation: none; transition: none; } }
 .para-quien { margin-top: clamp(16px, 3vh, 30px); }
 .para-quien > p { font-size: 1.2em; font-weight: 700; color: #fff; }
 .para-quien ul { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
@@ -169,6 +173,7 @@
 
 @media (max-width: 1100px) and (min-width: 821px) {
   .verbos > li > button { font-size: 1.2rem; }
+  .desplegado .verbo-3d { top: 53%; height: 43%; }
   .logos-diez { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cifras-cinco { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
@@ -178,6 +183,9 @@
   .verbos { flex-direction: column; height: auto; }
   .verbos > li { flex: none; }
   .verbos > li > button { position: static; min-height: 64px; align-items: center; font-size: 1.5rem; }
+  .verbo-3d, .desplegado .verbo-3d { left: auto; right: 14px; top: 5px; height: 56px; max-width: none; transform: none; filter: drop-shadow(0 6px 6px rgba(5, 13, 24, .25)); }
+  .verbos > li.desplegado > button { min-height: 96px; }
+  .desplegado .verbo-3d { top: 6px; height: 92px; }
   .verbo-abre { position: static; display: none; padding: 0 18px 18px; transform: none; }
   .desplegado .verbo-abre { display: grid; }
   .tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
