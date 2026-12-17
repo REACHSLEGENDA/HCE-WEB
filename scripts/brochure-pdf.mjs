@@ -17,7 +17,12 @@ await p.goto(base, { waitUntil: 'networkidle2', timeout: 60000 });
 await new Promise((r) => setTimeout(r, 4500));
 const fotos = [];
 for (let n = 1; n <= Number(total); n++) {
-  if (n > 1) { await p.keyboard.press('ArrowRight'); await new Promise((r) => setTimeout(r, 3800)); }
+  if (n > 1) { 
+    await p.keyboard.press('ArrowRight'); await new Promise((r) => setTimeout(r, 900));
+    // Las vitrinas salen en su primera pantalla (clic = deja de cambiar sola).
+    await p.evaluate(() => document.querySelector('.diapo.activa [data-ver]')?.click());
+    await new Promise((r) => setTimeout(r, 2900));
+  }
   // Sin barra de botones, controles ni el botón "comenzar"; el ratón en el centro.
   await p.addStyleTag({ content: '.cromo,.controles,.telon,.grano,.comenzar,.pista{display:none!important}' });
   await p.evaluate(() => { document.body.style.setProperty('--mx', '0'); document.body.style.setProperty('--my', '0'); });

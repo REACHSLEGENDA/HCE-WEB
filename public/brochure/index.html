@@ -17,6 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Montserrat:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brochure/brochure.css">
+<!-- Va arriba para que cargue antes que las fotos. -->
+<script src="/brochure/brochure.js" defer fetchpriority="high"></script>
 </head>
 <body class="intro">
 <!--
@@ -86,7 +88,7 @@
   <!-- 3. Quiénes somos --------------------------------------------------- -->
   <section class="diapo diapo-foto" data-titulo="Quiénes somos" aria-roledescription="diapositiva">
     <div class="cine" aria-hidden="true">
-      <img class="cine-fondo cine-fondo-derecha" src="/brochure/img/gal-1.webp" alt="">
+      <img loading="lazy" class="cine-fondo cine-fondo-derecha" src="/brochure/img/gal-1.webp" alt="">
     </div>
     <div class="cine-velo" aria-hidden="true"></div>
     <div class="marco marco-izq">
@@ -147,9 +149,9 @@
   <section class="diapo diapo-programa" data-titulo="Paris International Diploma in ECMO" aria-roledescription="diapositiva">
     <div class="marco dividido">
       <div class="composicion" aria-hidden="false">
-        <img class="comp-a" data-prof="18" data-e src="/assets/componentes/expparis.webp" alt="Cartel del Paris International Diploma in ECMO: certificación teórica y Paris ECMO Simulation Course, certificación práctica" width="800" height="800">
+        <img loading="lazy" class="comp-a" data-prof="18" data-e src="/assets/componentes/expparis.webp" alt="Cartel del Paris International Diploma in ECMO: certificación teórica y Paris ECMO Simulation Course, certificación práctica" width="800" height="800">
         <figure class="comp-b" data-prof="34" data-e>
-          <img src="/brochure/img/inc-1.webp" alt="La Dra. Jenifer Trejo con los profesores del diploma en el Instituto Nacional de Cardiología" width="800" height="680">
+          <img loading="lazy" src="/brochure/img/inc-1.webp" alt="La Dra. Jenifer Trejo con los profesores del diploma en el Instituto Nacional de Cardiología" width="800" height="680">
         </figure>
       </div>
       <div class="ficha-programa">
@@ -208,9 +210,9 @@
       </div>
       <div class="composicion">
         <figure class="comp-b comp-grande" data-prof="22" data-e>
-          <img src="/brochure/img/gye-1.webp" alt="Enfermeras muestran sus constancias del ECMO Nursing Care Course en Guayaquil" width="1400" height="1190">
+          <img loading="lazy" src="/brochure/img/gye-1.webp" alt="Enfermeras muestran sus constancias del ECMO Nursing Care Course en Guayaquil" width="1400" height="1190">
         </figure>
-        <img class="comp-sello" data-prof="40" data-e src="/assets/componentes/expnur.webp" alt="Logotipo del ECMO Nursing Care Course" width="800" height="800">
+        <img loading="lazy" class="comp-sello" data-prof="40" data-e src="/assets/componentes/expnur.webp" alt="Logotipo del ECMO Nursing Care Course" width="800" height="800">
       </div>
     </div>
   </section>
@@ -220,10 +222,10 @@
     <div class="marco dividido">
       <div class="composicion">
         <figure class="monitor" data-prof="14" data-e>
-          <img src="/brochure/img/sim-3d.webp" alt="Terapia intensiva en 3D del simulador ECMO SIM con un paciente en ECMO y sus constantes" width="822" height="632">
+          <img loading="lazy" src="/brochure/img/sim-3d.webp" alt="Terapia intensiva en 3D del simulador ECMO SIM con un paciente en ECMO y sus constantes" width="822" height="632">
         </figure>
         <figure class="comp-flotante" data-prof="36" data-e>
-          <img src="/brochure/img/jen-sim.webp" alt="La Dra. Jenifer Trejo presenta ECMO SIM en una pantalla" width="800" height="680">
+          <img loading="lazy" src="/brochure/img/jen-sim.webp" alt="La Dra. Jenifer Trejo presenta ECMO SIM en una pantalla" width="800" height="680">
         </figure>
       </div>
       <div class="ficha-programa">
@@ -255,12 +257,12 @@
           <li data-e>El simulador ECMO SIM en tu hospital.</li>
           <li data-e>Un portal para tu entrenamiento, con bibliografía científica y seguimiento de avance.</li>
         </ul>
-        <a class="boton" data-e href="https://wa.me/525659271906?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20capacitaci%C3%B3n%20en%20ECMO%20para%20mi%20hospital" target="_blank" rel="noopener">Pedir una propuesta</a>
+        <a class="boton" data-e href="https://wa.me/525659271906?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20capacitaci%C3%B3n%20en%20ECMO%20para%20mi%20hospital" target="_blank" rel="noopener">Quiero un entrenamiento in situ</a>
       </div>
       <div class="mosaico-flotante">
-        <figure data-prof="16" data-e><img src="/brochure/img/iner-2.webp" alt="Manos revisando el circuito de ECMO durante una práctica en el INER" width="800" height="680"></figure>
-        <figure data-prof="30" data-e><img src="/brochure/img/scl-2.webp" alt="Equipo alrededor de un paciente simulado en ECMO en Santiago de Chile" width="1400" height="1190"></figure>
-        <figure data-prof="24" data-e><img src="/brochure/img/iner-3.webp" alt="Práctica de canulación sobre un maniquí de simulación" width="800" height="680"></figure>
+        <figure data-prof="16" data-e><img loading="lazy" src="/brochure/img/iner-2.webp" alt="Manos revisando el circuito de ECMO durante una práctica en el INER" width="800" height="680"></figure>
+        <figure data-prof="30" data-e><img loading="lazy" src="/brochure/img/scl-2.webp" alt="Equipo alrededor de un paciente simulado en ECMO en Santiago de Chile" width="1400" height="1190"></figure>
+        <figure data-prof="24" data-e><img loading="lazy" src="/brochure/img/iner-3.webp" alt="Práctica de canulación sobre un maniquí de simulación" width="800" height="680"></figure>
       </div>
     </div>
   </section>
@@ -299,14 +301,14 @@
       <p class="kicker" data-e>Entrenamientos presenciales</p>
       <h2 class="titulo titulo-mediano"><span class="l"><span>Dónde hemos entrenado.</span></span></h2>
       <div class="ruta" role="group" aria-label="Elegir sede" data-e>
-        <button type="button" data-sede="inc" aria-pressed="true"><img class="ruta-bandera" src="https://flagcdn.com/w40/mx.png" alt="" width="28" height="20"><strong>Ciudad de México, México</strong><span>Paris International Diploma in ECMO</span></button>
-        <button type="button" data-sede="iner" aria-pressed="false"><img class="ruta-bandera" src="https://flagcdn.com/w40/mx.png" alt="" width="28" height="20"><strong>Ciudad de México, México</strong><span>Paris ECMO Simulation Course</span></button>
-        <button type="button" data-sede="gye" aria-pressed="false"><img class="ruta-bandera" src="https://flagcdn.com/w40/ec.png" alt="" width="28" height="20"><strong>Guayaquil, Ecuador</strong><span>ECMO Nursing Care Course</span></button>
-        <button type="button" data-sede="scl" aria-pressed="false"><img class="ruta-bandera" src="https://flagcdn.com/w40/cl.png" alt="" width="28" height="20"><strong>Santiago, Chile</strong><span>Paris ECMO Simulation Course</span></button>
-        <button type="button" data-sede="mza" aria-pressed="false"><img class="ruta-bandera" src="https://flagcdn.com/w40/ar.png" alt="" width="28" height="20"><strong>Mendoza, Argentina</strong><span>Entrenamiento en ECMO</span></button>
-        <button type="button" data-sede="bol" aria-pressed="false"><img class="ruta-bandera" src="https://flagcdn.com/w40/bo.png" alt="" width="28" height="20"><strong>Bolivia</strong><span>Entrenamiento en ECMO</span></button>
-        <button type="button" data-sede="sv" aria-pressed="false"><img class="ruta-bandera" src="https://flagcdn.com/w40/sv.png" alt="" width="28" height="20"><strong>San Salvador, El Salvador</strong><span>Entrenamiento en ECMO</span></button>
-        <button type="button" data-sede="pa" aria-pressed="false"><img class="ruta-bandera" src="https://flagcdn.com/w40/pa.png" alt="" width="28" height="20"><strong>Ciudad de Panamá, Panamá</strong><span>Entrenamiento en ECMO</span></button>
+        <button type="button" data-sede="inc" aria-pressed="true"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/mx.png" alt="" width="28" height="20"><strong>Ciudad de México, México</strong><span>Paris International Diploma in ECMO</span></button>
+        <button type="button" data-sede="iner" aria-pressed="false"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/mx.png" alt="" width="28" height="20"><strong>Ciudad de México, México</strong><span>Paris ECMO Simulation Course</span></button>
+        <button type="button" data-sede="gye" aria-pressed="false"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/ec.png" alt="" width="28" height="20"><strong>Guayaquil, Ecuador</strong><span>ECMO Nursing Care Course</span></button>
+        <button type="button" data-sede="scl" aria-pressed="false"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/cl.png" alt="" width="28" height="20"><strong>Santiago, Chile</strong><span>Paris ECMO Simulation Course</span></button>
+        <button type="button" data-sede="mza" aria-pressed="false"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/ar.png" alt="" width="28" height="20"><strong>Mendoza, Argentina</strong><span>Entrenamiento en ECMO</span></button>
+        <button type="button" data-sede="bol" aria-pressed="false"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/bo.png" alt="" width="28" height="20"><strong>Bolivia</strong><span>Entrenamiento en ECMO</span></button>
+        <button type="button" data-sede="sv" aria-pressed="false"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/sv.png" alt="" width="28" height="20"><strong>San Salvador, El Salvador</strong><span>Entrenamiento en ECMO</span></button>
+        <button type="button" data-sede="pa" aria-pressed="false"><img loading="lazy" class="ruta-bandera" src="https://flagcdn.com/w40/pa.png" alt="" width="28" height="20"><strong>Ciudad de Panamá, Panamá</strong><span>Entrenamiento en ECMO</span></button>
       </div>
       <div class="sede" data-sede="inc">
         <p class="sede-dato">Paris International Diploma in ECMO en el Instituto Nacional de Cardiología Ignacio Chávez.</p>
@@ -369,15 +371,15 @@
 
   <!-- 12. Galería -------------------------------------------------------- -->
   <section class="diapo diapo-galeria" data-titulo="Así se vive un entrenamiento" aria-roledescription="diapositiva">
-    <div class="galeria" aria-live="off">
-      <figure class="cuadro activo"><img class="cine-fondo" src="/brochure/img/gal-1.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-1.webp" alt="Grupo alrededor del paciente simulado en ECMO, Santiago de Chile" loading="lazy"><figcaption>Simulación en equipo, Santiago de Chile, 2025.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gal-2.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-2.webp" alt="Alumnos alrededor de la consola de ECMO, INER" loading="lazy"><figcaption>Certificación práctica en el INER, Ciudad de México, 2025.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gal-3.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-3.webp" alt="Alumna prepara la bomba del circuito de ECMO, INER" loading="lazy"><figcaption>Manejo de la bomba del circuito, INER, 2025.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gal-4.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-4.webp" alt="Generación del ECMO Nursing Care Course con sus constancias, Guayaquil" loading="lazy"><figcaption>Generación del ECMO Nursing Care Course, Guayaquil, 2025.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gal-5.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-5.webp" alt="Práctica de canulación en grupo, Santiago de Chile" loading="lazy"><figcaption>Práctica de canulación, Santiago de Chile, 2025.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gal-6.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-6.webp" alt="Enfermeras revisan el circuito de ECMO, Guayaquil" loading="lazy"><figcaption>Enfermería en la estación del circuito, Guayaquil, 2025.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gal-7.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-7.webp" alt="Práctica de canulación sobre el maniquí, Santiago de Chile" loading="lazy"><figcaption>Canulación sobre el maniquí, Santiago de Chile, 2025.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure/img/gal-8.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-8.webp" alt="Alumnos del diploma junto al circuito de ECMO, INER" loading="lazy"><figcaption>Alumnos del diploma, INER, Ciudad de México, 2025.</figcaption></figure>
+    <div class="galeria" aria-live="polite">
+      <figure class="cuadro activo"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-1.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-1.webp" alt="Grupo alrededor del paciente simulado en ECMO, Santiago de Chile" loading="lazy"><figcaption>Simulación en equipo, Santiago de Chile, 2025.</figcaption></figure>
+      <figure class="cuadro"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-2.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-2.webp" alt="Alumnos alrededor de la consola de ECMO, INER" loading="lazy"><figcaption>Certificación práctica en el INER, Ciudad de México, 2025.</figcaption></figure>
+      <figure class="cuadro"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-3.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-3.webp" alt="Alumna prepara la bomba del circuito de ECMO, INER" loading="lazy"><figcaption>Manejo de la bomba del circuito, INER, 2025.</figcaption></figure>
+      <figure class="cuadro"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-4.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-4.webp" alt="Generación del ECMO Nursing Care Course con sus constancias, Guayaquil" loading="lazy"><figcaption>Generación del ECMO Nursing Care Course, Guayaquil, 2025.</figcaption></figure>
+      <figure class="cuadro"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-5.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-5.webp" alt="Práctica de canulación en grupo, Santiago de Chile" loading="lazy"><figcaption>Práctica de canulación, Santiago de Chile, 2025.</figcaption></figure>
+      <figure class="cuadro"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-6.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-6.webp" alt="Enfermeras revisan el circuito de ECMO, Guayaquil" loading="lazy"><figcaption>Enfermería en la estación del circuito, Guayaquil, 2025.</figcaption></figure>
+      <figure class="cuadro"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-7.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-7.webp" alt="Práctica de canulación sobre el maniquí, Santiago de Chile" loading="lazy"><figcaption>Canulación sobre el maniquí, Santiago de Chile, 2025.</figcaption></figure>
+      <figure class="cuadro"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-8.webp" alt=""><img class="cuadro-foto" src="/brochure/img/gal-8.webp" alt="Alumnos del diploma junto al circuito de ECMO, INER" loading="lazy"><figcaption>Alumnos del diploma, INER, Ciudad de México, 2025.</figcaption></figure>
     </div>
     <div class="galeria-texto">
       <p class="kicker" data-e>Así se vive un entrenamiento HCE</p>
@@ -428,29 +430,33 @@
     <div class="marco">
       <p class="kicker" data-e>Aliados, avales y hospitales</p>
       <h2 class="titulo titulo-mediano"><span class="l"><span>Instituciones que han</span></span> <span class="l"><span>confiado en nosotros.</span></span></h2>
-      <ul class="logos logos-quince">
-        <li data-e><img data-prof="10" src="/brochure/img/logos/pratico-sante.webp" alt="Prático Santé" loading="lazy"></li>
-        <li data-e><img data-prof="22" src="/brochure/img/logos/pitie-salpetriere.webp" alt="Hôpital Pitié-Salpêtrière AP-HP" loading="lazy"></li>
-        <li data-e><img data-prof="16" src="/brochure/img/logos/elso.webp" alt="ELSO: Extracorporeal Life Support Organization" loading="lazy"></li>
-        <li data-e><img data-prof="28" src="/brochure/img/logos/ishlt.webp" alt="ISHLT: International Society for Heart and Lung Transplantation" loading="lazy"></li>
-        <li data-e><img data-prof="12" src="/brochure/img/logos/smnyct.webp" alt="Sociedad Mexicana de Neumología y Cirugía de Tórax" loading="lazy"></li>
-        <li data-e><img data-prof="24" src="/brochure/img/logos/alat.webp" alt="ALAT" loading="lazy"></li>
-        <li data-e><img data-prof="18" src="/assets/logo-cenatra.svg" alt="Salud, CENATRA: Centro Nacional de Trasplantes" loading="lazy"></li>
-        <li data-e><img data-prof="30" src="/brochure/img/logos/fleci.webp" alt="FLECI" loading="lazy"></li>
-        <li data-e><img data-prof="14" src="/brochure/img/logos/iner.webp" alt="Instituto Nacional de Enfermedades Respiratorias Ismael Cosío Villegas" loading="lazy"></li>
-        <li data-e class="logo-texto"><span data-prof="26"><strong>Instituto Nacional de Cardiología</strong> Ignacio Chávez</span></li>
-        <li data-e class="logo-texto"><span data-prof="20"><strong>Clínica</strong> Guayaquil</span></li>
-        <li data-e class="logo-texto"><span data-prof="12"><strong>Caja Nacional de Salud</strong> Bolivia</span></li>
-        <li data-e><img data-prof="22" src="/brochure/img/logos/spi.webp" alt="SPI" loading="lazy"></li>
-        <li data-e><img data-prof="16" src="/brochure/img/logos/hospital-bloom.webp" alt="Hospital Nacional de Niños Benjamín Bloom, El Salvador" loading="lazy"></li>
-        <li data-e class="logo-texto"><span data-prof="28"><strong>Caja de Seguro Social</strong> Panamá</span></li>
-      </ul>
+      <ul class="logos logos-todos" aria-label="Instituciones">
+          <li data-e><img loading="lazy" src="/assets/logo-cenatra.svg" alt="Salud, CENATRA: Centro Nacional de Trasplantes"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/smnyct.webp" alt="Sociedad Mexicana de Neumología y Cirugía de Tórax"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/iner.webp" alt="Instituto Nacional de Enfermedades Respiratorias Ismael Cosío Villegas"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/cardiologia.webp" alt="Instituto Nacional de Cardiología Ignacio Chávez"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/alat.webp" alt="ALAT: Asociación Latinoamericana de Tórax"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/cns-bolivia.webp" alt="Caja Nacional de Salud, Bolivia"></li>
+          <li data-e class="logo-nombre"><img loading="lazy" src="/brochure/img/logos/hospital-central-mendoza.webp" alt=""><span><strong>Hospital Central</strong> Mendoza</span></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/ampros.webp" alt="AMPROS: Asociación Mendocina de Profesionales de la Salud"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/latice.webp" alt="LATICE: Liderazgo Académico en Terapia Intensiva y Cuidados Especializados"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/elso.webp" alt="ELSO: Extracorporeal Life Support Organization"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/ishlt.webp" alt="ISHLT: International Society for Heart and Lung Transplantation"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/fleci.webp" alt="FLECI: Federación Latinoamericana de Enfermería en Cuidado Intensivo"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/pitie-salpetriere.webp" alt="Hôpital Pitié-Salpêtrière AP-HP"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/clinica-guayaquil.webp" alt="Clínica Guayaquil"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/hospital-bloom.webp" alt="Hospital Nacional de Niños Benjamín Bloom, El Salvador"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/css-panama.webp" alt="Caja de Seguro Social, Panamá"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/spi.webp" alt="SPI"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/pratico-sante.webp" alt="Prático Santé"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/phase-in-medical.webp" alt="Phase in Medical"></li>
+        </ul>
     </div>
   </section>
 
   <!-- 15. Contacto ------------------------------------------------------- -->
   <section class="diapo diapo-contacto" data-titulo="Contacto" aria-roledescription="diapositiva">
-    <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure/img/gye-2.webp" alt=""></div>
+    <div class="cine" aria-hidden="true"><img loading="lazy" class="cine-fondo" src="/brochure/img/gye-2.webp" alt=""></div>
     <div class="cine-velo cine-velo-fuerte" aria-hidden="true"></div>
     <div class="marco dividido">
       <div>
@@ -458,13 +464,14 @@
         <h2 class="titulo"><span class="l"><span>Llevamos la educación</span></span> <span class="l"><span>médica continua</span></span> <span class="l"><span>a tu hospital.</span></span></h2>
         <p class="parrafo" data-e>Cuéntanos qué necesita tu hospital o tu equipo y te enviamos una propuesta.</p>
         <ul class="canales">
-          <li data-e><a href="https://wa.me/525659271906" target="_blank" rel="noopener"><span>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
-          <li data-e><a href="mailto:academia@healthcareexp.com"><span>Correo</span><strong>academia@healthcareexp.com</strong></a></li>
+          <li data-e class="persona"><a href="https://wa.me/525659271906" target="_blank" rel="noopener"><img loading="lazy" src="/brochure/img/jen-contacto.webp" alt="" width="240" height="240"><span><b>Dra. Jenifer Trejo</b>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
+          <li data-e><a href="mailto:academia@healthcareexp.com"><span>Academia</span><strong>academia@healthcareexp.com</strong></a></li>
+          <li data-e><a href="mailto:finanzas@healthcareexp.com"><span>Finanzas</span><strong>finanzas@healthcareexp.com</strong></a></li>
           <li data-e><a href="https://healthcareexp.com/"><span>Página web</span><strong>healthcareexp.com</strong></a></li>
         </ul>
       </div>
       <figure class="qr" data-e>
-        <img src="/brochure/img/qr-whatsapp.svg" alt="Código QR para escribirnos por WhatsApp" width="240" height="240">
+        <img loading="lazy" src="/brochure/img/qr-whatsapp.svg" alt="Código QR para escribirnos por WhatsApp" width="240" height="240">
         <figcaption>Escanéalo para escribirnos por WhatsApp.</figcaption>
       </figure>
     </div>
@@ -491,11 +498,10 @@
 </div>
 
 <dialog class="visor" aria-label="Foto ampliada">
-  <img src="" alt="">
+  <img loading="lazy" src="" alt="">
   <p class="visor-pie"></p>
   <button type="button" class="visor-cerrar">Cerrar</button>
 </dialog>
 
-<script src="/brochure/brochure.js" defer></script>
 </body>
 </html>

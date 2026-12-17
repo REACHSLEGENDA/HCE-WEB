@@ -18,6 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Montserrat:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brochure/brochure.css">
 <link rel="stylesheet" href="/brochure-instituciones/instituciones.css">
+<!-- Va arriba para que cargue antes que las fotos. -->
+<script src="/brochure/brochure.js" defer fetchpriority="high"></script>
 </head>
 <body class="intro">
 <!--
@@ -80,11 +82,11 @@
     <div class="dos">
       <button type="button" data-ir="3" data-e>
         <img src="/brochure-instituciones/img/congreso-escenario.webp" alt="">
-        <span><strong>Producción<br>de Eventos</strong><em>Convenciones, summits, lanzamientos y más</em></span>
+        <span><strong>Producción<br>de Eventos</strong><em>Congresos, simposios, lanzamientos y más</em></span>
       </button>
       <button type="button" data-ir="4" data-e>
-        <img src="/brochure-instituciones/img/camaras.webp" alt="">
-        <span><strong>Producción<br>de Contenidos</strong><em>Comerciales, documentales, podcast y más</em></span>
+        <img src="/brochure-instituciones/img/fmt-podcast.webp" alt="">
+        <span><strong>Producción<br>de Contenidos</strong><em>Video lectures, videomemorias, podcast y más</em></span>
       </button>
     </div>
   </section>
@@ -104,9 +106,9 @@
         </ul>
       </div>
       <div class="mosaico-flotante">
-        <figure data-prof="16" data-e><img src="/brochure-instituciones/img/congreso-auditorio.webp" alt="Auditorio lleno durante una convención, visto desde la cámara" width="1400" height="1051"></figure>
-        <figure data-prof="30" data-e><img src="/brochure-instituciones/img/ev-townhall.webp" alt="Reunión general con pantalla y público" width="858" height="600"></figure>
-        <figure data-prof="24" data-e><img src="/brochure-instituciones/img/ev-minimeeting.webp" alt="Reunión pequeña con panel y mesas" width="768" height="385"></figure>
+        <figure data-prof="16" data-e><img loading="lazy" src="/brochure-instituciones/img/congreso-auditorio.webp" alt="Auditorio lleno durante una convención, visto desde la cámara" width="1400" height="1051"></figure>
+        <figure data-prof="30" data-e><img loading="lazy" src="/brochure-instituciones/img/ev-townhall.webp" alt="Reunión general con pantalla y público" width="858" height="600"></figure>
+        <figure data-prof="24" data-e><img loading="lazy" src="/brochure-instituciones/img/ev-minimeeting.webp" alt="Reunión pequeña con panel y mesas" width="768" height="385"></figure>
       </div>
     </div>
   </section>
@@ -135,7 +137,7 @@
         </div>
         <div class="ventana" data-prof="12" data-e>
           <div class="ventana-pantallas ventana-video">
-            <img class="pantalla activa" data-pantalla="comercial" src="/brochure-instituciones/img/fmt-comercial.webp" alt="Escena de una persona caminando al atardecer">
+            <img loading="lazy" class="pantalla activa" data-pantalla="comercial" src="/brochure-instituciones/img/fmt-comercial.webp" alt="Escena de una persona caminando al atardecer">
             <img class="pantalla" data-pantalla="documental" src="/brochure-instituciones/img/fmt-documental.webp" alt="Escena en blanco y negro dentro de una sala" loading="lazy">
             <img class="pantalla" data-pantalla="corporativo" src="/brochure-instituciones/img/fmt-corporativo.webp" alt="Personal con equipo de protección operando un laboratorio" loading="lazy">
             <img class="pantalla" data-pantalla="reportaje" src="/brochure-instituciones/img/fmt-reportaje.webp" alt="Entrevista grabada en locación" loading="lazy">
@@ -164,7 +166,7 @@
         <article data-e>
           <h3>Meeting Planning</h3>
           <ul><li>Venue, hospedaje, traslado y catering.</li></ul>
-          <div class="servicios-fotos"><img src="/brochure-instituciones/img/ev-traslado.webp" alt="Grupo con maletas junto al autobús del evento"><img src="/brochure-instituciones/img/ev-catering.webp" alt="Mesa preparada para una cena"></div>
+          <div class="servicios-fotos"><img loading="lazy" src="/brochure-instituciones/img/ev-traslado.webp" alt="Grupo con maletas junto al autobús del evento"><img loading="lazy" src="/brochure-instituciones/img/ev-catering.webp" alt="Mesa preparada para una cena"></div>
         </article>
         <article data-e>
           <h3>Producción</h3>
@@ -174,7 +176,7 @@
             <li>Escenografía, display audio, iluminación.</li>
             <li>Photo opportunities y videomemorias.</li>
           </ul>
-          <div class="servicios-fotos servicios-foto"><img src="/brochure-instituciones/img/congreso-escenario.webp" alt="Escenario de una convención con luces y pantallas"></div>
+          <div class="servicios-fotos servicios-foto"><img loading="lazy" src="/brochure-instituciones/img/congreso-escenario.webp" alt="Escenario de una convención con luces y pantallas"></div>
         </article>
       </div>
     </div>
@@ -182,7 +184,7 @@
 
   <!-- 6. Servicios para contenidos ----------------------------------------- -->
   <section class="diapo diapo-foto" data-titulo="Nuestros Servicios: Contenidos" aria-roledescription="diapositiva">
-    <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure-instituciones/img/postproduccion.webp" alt=""></div>
+    <div class="cine" aria-hidden="true"><img loading="lazy" class="cine-fondo" src="/brochure-instituciones/img/postproduccion.webp" alt=""></div>
     <div class="cine-velo" aria-hidden="true"></div>
     <div class="marco marco-izq">
       <h2 class="titulo titulo-mediano"><span class="l"><span>Nuestros Servicios</span></span></h2>
@@ -204,23 +206,23 @@
     <div class="marco marco-ancho">
       <h2 class="titulo titulo-mediano"><span class="l"><span>Contamos con 4 áreas</span></span> <span class="l"><span>estratégicas inhouse</span></span></h2>
       <ul class="cuatro">
-        <li data-e><img src="/brochure-instituciones/img/foro-control.webp" alt=""><strong>Producción</strong></li>
-        <li data-e><img src="/brochure/img/sede-inc-3.webp" alt=""><strong>Médica</strong></li>
-        <li data-e><img src="/brochure-instituciones/img/fmt-videojournal.webp" alt="" style="object-position: 42% 50%"><strong>Creativa</strong></li>
-        <li data-e><img src="/brochure-instituciones/img/ev-minimeeting.webp" alt="" style="object-position: 66% 50%"><strong>Meeting Planning</strong></li>
+        <li data-e><img loading="lazy" src="/brochure-instituciones/img/foro-control.webp" alt=""><strong>Producción</strong></li>
+        <li data-e><img loading="lazy" src="/brochure/img/sede-inc-3.webp" alt=""><strong>Médica</strong></li>
+        <li data-e><img loading="lazy" src="/brochure-instituciones/img/fmt-videojournal.webp" alt="" style="object-position: 42% 50%"><strong>Creativa</strong></li>
+        <li data-e><img loading="lazy" src="/brochure-instituciones/img/ev-minimeeting.webp" alt="" style="object-position: 66% 50%"><strong>Meeting Planning</strong></li>
       </ul>
     </div>
   </section>
 
   <!-- 8. El foro (galería) -------------------------------------------------- -->
   <section class="diapo diapo-galeria" data-titulo="Nuestro foro" aria-roledescription="diapositiva">
-    <div class="galeria" aria-live="off">
-      <figure class="cuadro activo"><img class="cine-fondo" src="/brochure-instituciones/img/foro-camara.webp" alt=""><img class="cuadro-foto" src="/brochure-instituciones/img/foro-camara.webp" alt="Cámara frente a la pantalla verde del foro de grabación"><figcaption>Foro de grabación con pantalla verde.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/set-podcast.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/set-podcast.webp" alt="Set de podcast con cámaras y luces" loading="lazy"><figcaption>Set de podcast.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/grabacion-entrevista.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/grabacion-entrevista.webp" alt="Equipo grabando una entrevista" loading="lazy"><figcaption>Entrevistas y testimoniales.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/foro-sala.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/foro-sala.webp" alt="Set con sillones, luces y pantalla para paneles" loading="lazy"><figcaption>Set para paneles y mesas de discusión.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/ev-set.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/ev-set.webp" alt="Dos conductores riendo durante una grabación en foro verde" loading="lazy"><figcaption>Conducción en foro.</figcaption></figure>
-      <figure class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/mesa-control.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/mesa-control.webp" alt="Mesa de control con monitores frente al foro de grabación" loading="lazy"><figcaption>Mesa de control para transmisiones en vivo.</figcaption></figure>
+    <div class="galeria" aria-live="polite">
+      <figure data-nombre="Foro verde" class="cuadro activo"><img loading="lazy" class="cine-fondo" src="/brochure-instituciones/img/foro-camara.webp" alt=""><img loading="lazy" class="cuadro-foto" src="/brochure-instituciones/img/foro-camara.webp" alt="Cámara frente a la pantalla verde del foro de grabación"><figcaption>Foro de grabación con pantalla verde.</figcaption></figure>
+      <figure data-nombre="Set de podcast" class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/set-podcast.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/set-podcast.webp" alt="Set de podcast con cámaras y luces" loading="lazy"><figcaption>Set de podcast.</figcaption></figure>
+      <figure data-nombre="Entrevistas" class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/grabacion-entrevista.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/grabacion-entrevista.webp" alt="Equipo grabando una entrevista" loading="lazy"><figcaption>Entrevistas y testimoniales.</figcaption></figure>
+      <figure data-nombre="Paneles" class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/foro-sala.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/foro-sala.webp" alt="Set con sillones, luces y pantalla para paneles" loading="lazy"><figcaption>Set para paneles y mesas de discusión.</figcaption></figure>
+      <figure data-nombre="Conducción" class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/ev-set.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/ev-set.webp" alt="Dos conductores riendo durante una grabación en foro verde" loading="lazy"><figcaption>Conducción en foro.</figcaption></figure>
+      <figure data-nombre="Mesa de control" class="cuadro"><img class="cine-fondo" src="/brochure-instituciones/img/mesa-control.webp" alt="" loading="lazy"><img class="cuadro-foto" src="/brochure-instituciones/img/mesa-control.webp" alt="Mesa de control con monitores frente al foro de grabación" loading="lazy"><figcaption>Mesa de control para transmisiones en vivo.</figcaption></figure>
     </div>
     <div class="galeria-texto">
       <h2 class="titulo titulo-mediano"><span class="l"><span>Foro estudio</span></span> <span class="l"><span>y cabina de audio</span></span></h2>
@@ -229,20 +231,21 @@
 
   <!-- 9. Contacto ---------------------------------------------------------- -->
   <section class="diapo diapo-contacto" data-titulo="Contacto" aria-roledescription="diapositiva">
-    <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure-instituciones/img/congreso-auditorio.webp" alt=""></div>
+    <div class="cine" aria-hidden="true"><img loading="lazy" class="cine-fondo" src="/brochure-instituciones/img/congreso-auditorio.webp" alt=""></div>
     <div class="cine-velo cine-velo-fuerte" aria-hidden="true"></div>
     <div class="marco dividido">
       <div>
         <h2 class="titulo"><span class="l"><span>Hagamos juntos</span></span> <span class="l"><span>tu próxima</span></span> <span class="l"><span>producción.</span></span></h2>
         <p class="parrafo" data-e>Cuéntanos qué evento o contenido necesitas y te preparamos una propuesta.</p>
         <ul class="canales">
-          <li data-e><a href="https://wa.me/525659271906?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20las%20Soluciones%20In-House%20de%20HCE" target="_blank" rel="noopener"><span>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
-          <li data-e><a href="mailto:academia@healthcareexp.com"><span>Correo</span><strong>academia@healthcareexp.com</strong></a></li>
+          <li data-e class="persona"><a href="https://wa.me/525659271906?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20las%20Soluciones%20In-House%20de%20HCE" target="_blank" rel="noopener"><img loading="lazy" src="/brochure/img/jen-contacto.webp" alt="" width="240" height="240"><span><b>Dra. Jenifer Trejo</b>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
+          <li data-e><a href="mailto:academia@healthcareexp.com"><span>Academia</span><strong>academia@healthcareexp.com</strong></a></li>
+          <li data-e><a href="mailto:finanzas@healthcareexp.com"><span>Finanzas</span><strong>finanzas@healthcareexp.com</strong></a></li>
           <li data-e><a href="https://healthcareexp.com/"><span>Página web</span><strong>healthcareexp.com</strong></a></li>
         </ul>
       </div>
       <figure class="qr" data-e>
-        <img src="/brochure/img/qr-whatsapp.svg" alt="Código QR para escribirnos por WhatsApp" width="240" height="240">
+        <img loading="lazy" src="/brochure/img/qr-whatsapp.svg" alt="Código QR para escribirnos por WhatsApp" width="240" height="240">
         <figcaption>Escanéalo para escribirnos por WhatsApp.</figcaption>
       </figure>
     </div>
@@ -269,11 +272,10 @@
 </div>
 
 <dialog class="visor" aria-label="Foto ampliada">
-  <img src="" alt="">
+  <img loading="lazy" src="" alt="">
   <p class="visor-pie"></p>
   <button type="button" class="visor-cerrar">Cerrar</button>
 </dialog>
 
-<script src="/brochure/brochure.js" defer></script>
 </body>
 </html>

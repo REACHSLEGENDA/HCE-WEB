@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="/brochure/brochure.css">
 <link rel="stylesheet" href="/brochure-instituciones/instituciones.css">
 <link rel="stylesheet" href="/brochure-curso/curso.css">
+<!-- Va arriba para que cargue antes que las fotos. -->
+<script src="/brochure/brochure.js" defer fetchpriority="high"></script>
 </head>
 <body class="intro">
 <!--
@@ -75,34 +77,30 @@
     </div>
   </section>
 
-  <!-- 2. De la idea al certificado (cuatro frentes que se abren) ----------- -->
-  <section class="diapo diapo-idea" data-titulo="De la idea al certificado" aria-roledescription="diapositiva">
+  <!-- 2. De la idea al certificado: cuatro etapas, todo a la vista ------- -->
+  <section class="diapo diapo-clara diapo-idea" data-titulo="De la idea al certificado" aria-roledescription="diapositiva">
     <div class="marco marco-ancho">
       <h2 class="titulo titulo-mediano"><span class="l"><span>De la idea al certificado</span></span></h2>
-      <ul class="verbos" data-acordeon>
-        <li data-e style="--c: #00cae3" class="desplegado">
-          <button type="button" aria-expanded="true">Diseñamos</button>
-          <img class="verbo-3d" src="/brochure-curso/img/3d-disenamos.webp" width="600" height="600" alt="">
-          <div class="verbo-abre"><button type="button" data-ir="5">Diseño académico</button><button type="button" data-ir="8">Identidad gráfica</button><button type="button" data-ir="12">Sitio web de tu experiencia</button></div>
+      <ul class="etapas">
+        <li data-e>
+          <div class="etapa-foto"><img src="/brochure/img/jen-sim.webp" alt="La Dra. Jenifer Trejo presenta el contenido de un programa" style="object-position: 60% 40%"><h3>Diseñamos</h3></div>
+          <div class="etapa-lista"><button type="button" data-ir="5">Diseño académico</button><button type="button" data-ir="8">Identidad gráfica</button><button type="button" data-ir="12">Sitio web de tu experiencia</button></div>
         </li>
-        <li data-e style="--c: #ff8600">
-          <button type="button" aria-expanded="false">Coordinamos</button>
-          <img class="verbo-3d" src="/brochure-curso/img/3d-coordinamos.webp" width="600" height="600" alt="">
-          <div class="verbo-abre"><button type="button" data-ir="6">Coordinación académica y soporte técnico</button><button type="button" data-ir="7">Avales académicos</button></div>
+        <li data-e>
+          <div class="etapa-foto"><img src="/brochure/img/sede-inc-4.webp" alt="La Dra. Jenifer Trejo con profesores de un programa" style="object-position: 50% 22%"><h3>Coordinamos</h3></div>
+          <div class="etapa-lista"><button type="button" data-ir="6">Coordinación académica y soporte técnico</button><button type="button" data-ir="7">Avales académicos</button></div>
         </li>
-        <li data-e style="--c: #ff6a3d">
-          <button type="button" aria-expanded="false">Producimos</button>
-          <img class="verbo-3d" src="/brochure-curso/img/3d-producimos.webp" width="600" height="600" alt="">
-          <div class="verbo-abre"><button type="button" data-ir="9">Producción audiovisual</button><button type="button" data-ir="11">Marketing y difusión</button></div>
+        <li data-e>
+          <div class="etapa-foto"><img src="/brochure-instituciones/img/foro-camara.webp" alt="Foro de grabación con cámara y pantalla verde" style="object-position: 70% 60%"><h3>Producimos</h3></div>
+          <div class="etapa-lista"><button type="button" data-ir="9">Producción audiovisual</button><button type="button" data-ir="11">Marketing y difusión</button></div>
         </li>
-        <li data-e style="--c: #2fd06a">
-          <button type="button" aria-expanded="false">Operamos</button>
-          <img class="verbo-3d" src="/brochure-curso/img/3d-operamos.webp" width="600" height="600" alt="">
-          <div class="verbo-abre"><button type="button" data-ir="10">Portal educativo con app móvil</button><button type="button" data-ir="13">Registro, pagos y facturación</button><button type="button" data-ir="14">Hosting y mantenimiento continuo</button></div>
+        <li data-e>
+          <div class="etapa-foto"><img src="/universos/portal.webp" alt="Portal educativo en computadora, tableta y celular" style="object-position: 50% 45%"><h3>Operamos</h3></div>
+          <div class="etapa-lista"><button type="button" data-ir="10">Portal educativo con app móvil</button><button type="button" data-ir="13">Registro, pagos y facturación</button><button type="button" data-ir="14">Hosting y mantenimiento continuo</button></div>
         </li>
       </ul>
       <div class="para-quien" data-e>
-        <p>experiencias educativas para</p>
+        <p>Experiencias educativas para</p>
         <ul><li>Sociedades Médicas</li><li>Colegios Médicos</li><li>Instituciones de Salud Públicas y Privadas</li><li>Industria Farmacéutica</li><li>y más</li></ul>
       </div>
     </div>
@@ -118,11 +116,11 @@
       </ul>
       <h3 class="subtitulo" data-e>Modalidad</h3>
       <ul class="modos">
-        <li data-e><img src="/brochure-instituciones/img/fmt-videoclase.webp" alt=""><strong>Virtuales</strong></li>
-        <li data-e><img src="/brochure-curso/img/portal-esc-cursos.webp" alt="" style="object-position: 40% 60%"><strong>On demand</strong></li>
-        <li data-e><img src="/brochure/img/sede-scl-5.webp" alt=""><strong>Flipped Aula</strong><span>(aula invertida)</span></li>
-        <li data-e><img src="/brochure/img/sede-scl-6.webp" alt=""><strong>Presenciales</strong></li>
-        <li data-e><img src="/brochure-instituciones/img/grabacion-remota.webp" alt=""><strong>Híbridos</strong></li>
+        <li data-e><img loading="lazy" src="/brochure-instituciones/img/fmt-videoclase.webp" alt=""><strong>Virtuales</strong></li>
+        <li data-e><img loading="lazy" src="/brochure-curso/img/portal-esc-cursos.webp" alt="" style="object-position: 40% 60%"><strong>On demand</strong></li>
+        <li data-e><img loading="lazy" src="/brochure/img/sede-scl-5.webp" alt=""><strong>Flipped Aula</strong><span>(aula invertida)</span></li>
+        <li data-e><img loading="lazy" src="/brochure/img/sede-scl-6.webp" alt=""><strong>Presenciales</strong></li>
+        <li data-e><img loading="lazy" src="/brochure-instituciones/img/grabacion-remota.webp" alt=""><strong>Híbridos</strong></li>
       </ul>
     </div>
   </section>
@@ -154,7 +152,11 @@
         <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Qué sabrá hacer</span></span> <span class="l"><span>tu alumno al terminar?</span></span></h2>
         <p class="parrafo remate" data-e>Ahí empieza todo.</p>
         <p class="parrafo" data-e>Para asegurar un aprendizaje real y medible, definimos junto a tu comité académico:</p>
-        <figure class="foto-ancha" data-e><img src="/brochure/img/sede-inc-2.webp" alt="Docente explicando los parámetros en un monitor" width="720" height="608"></figure>
+        <div class="programa-hojas" data-e>
+          <img loading="lazy" src="/brochure-curso/img/programa-cnadot-objetivos.webp" alt="Programa del CNADOT, del CENATRA: objetivos del curso" width="1003" height="1298">
+          <img loading="lazy" src="/brochure-curso/img/programa-cnadot-dirigido.webp" alt="Programa del CNADOT: a quién está dirigido" width="1003" height="1298">
+          <img loading="lazy" src="/brochure-curso/img/programa-cnadot-fase3.webp" alt="Programa del CNADOT: horario de la práctica de simulación clínica" width="1003" height="1298">
+        </div>
       </div>
       <ol class="hoja">
         <li data-e>Nombre de la experiencia</li>
@@ -183,9 +185,9 @@
         </ul>
       </div>
       <div class="mosaico-flotante">
-        <figure data-prof="16" data-e><img src="/brochure/img/sede-inc-4.webp" alt="La Dra. Jenifer Trejo con profesores del Diploma in ECMO" width="720" height="608"></figure>
-        <figure data-prof="30" data-e><img src="/brochure/img/sede-inc-6.webp" alt="Alumna haciendo una pregunta durante una sesión" width="720" height="608"></figure>
-        <figure data-prof="24" data-e><img src="/brochure-instituciones/img/grabacion-remota.webp" alt="Docente en el foro durante una sesión" width="1280" height="960"></figure>
+        <figure data-prof="16" data-e><img loading="lazy" src="/brochure/img/sede-inc-4.webp" alt="La Dra. Jenifer Trejo con profesores del Diploma in ECMO" width="720" height="608"></figure>
+        <figure data-prof="30" data-e><img loading="lazy" src="/brochure-curso/img/webinar-latice.webp" alt="Webinar en vivo de HCE y LATICE sobre trasplante pulmonar en Latinoamérica" width="900" height="900"></figure>
+        <figure data-prof="24" data-e><img loading="lazy" src="/brochure-instituciones/img/grabacion-remota.webp" alt="Docente en el foro durante una sesión" width="1280" height="960"></figure>
       </div>
     </div>
   </section>
@@ -204,9 +206,11 @@
         </ul>
       </div>
       <ul class="avales" aria-label="Organismos que han avalado nuestros programas">
-        <li data-e><img src="/brochure/img/logos/elso.webp" alt="ELSO: Extracorporeal Life Support Organization" loading="lazy"><p>Paris International Diploma in ECMO</p></li>
-        <li data-e><img src="/brochure/img/logos/fleci.webp" alt="FLECI: Federación Latinoamericana de Enfermería en Cuidado Intensivo" loading="lazy"><p>ECMO Nursing Care Course</p></li>
-        <li data-e><img src="/brochure-curso/img/aval-ishlt.webp" alt="Avalado por la ISHLT: International Society for Heart and Lung Transplantation" loading="lazy"><p>Manejo de Avanzada en Insuficiencia Cardiaca</p></li>
+        <li data-e><p>Paris International Diploma in ECMO</p><div><img loading="lazy" src="/brochure/img/logos/elso.webp" alt="ELSO"></div></li>
+        <li data-e><p>ECMO Nursing Care Course</p><div><img loading="lazy" src="/brochure/img/logos/fleci.webp" alt="FLECI"></div></li>
+        <li data-e><p>Curso Integral de Espirometría</p><div><img loading="lazy" src="/brochure/img/logos/alat.webp" alt="ALAT"><img loading="lazy" src="/brochure/img/logos/smnyct.webp" alt="Sociedad Mexicana de Neumología y Cirugía de Tórax"><img loading="lazy" src="/brochure/img/logos/solafire.webp" alt="SOLAFIRE: Sociedad Latinoamericana de Fisiología Respiratoria"><img loading="lazy" src="/brochure/img/logos/cnn.webp" alt="CNN: Consejo Nacional de Neumología"></div></li>
+        <li data-e><p>CNADOT: Donación de Órganos y Tejidos</p><div><img loading="lazy" src="/brochure/img/logos/unam.svg" alt="UNAM"><img loading="lazy" src="/brochure/img/logos/unam-medicina.svg" alt="Facultad de Medicina de la UNAM"><img loading="lazy" src="/brochure/img/logos/tecsalud.webp" alt="TecSalud: Escuela de Medicina y Ciencias de la Salud"></div></li>
+        <li data-e><p>Manejo de Avanzada en Insuficiencia Cardiaca</p><div><img loading="lazy" src="/brochure-curso/img/aval-ishlt.webp" alt="ISHLT"></div></li>
       </ul>
     </div>
   </section>
@@ -227,10 +231,12 @@
         </ul>
       </div>
       <ul class="identidades" aria-label="Imagen de algunos de nuestros cursos">
-        <li data-prof="14" data-e><img src="/brochure-curso/img/id-paris.webp" alt="Paris International Diploma in ECMO" width="700" height="700"></li>
-        <li data-prof="22" data-e><img src="/brochure-curso/img/id-nursing.webp" alt="ECMO Nursing Care Course" width="700" height="700"></li>
-        <li data-prof="22" data-e><img src="/brochure-curso/img/id-insuficiencia.webp" alt="Manejo de Avanzada en Insuficiencia Cardiaca" width="700" height="700"></li>
-        <li data-prof="14" data-e class="identidad-flyer"><img src="/brochure-instituciones/img/cnadot-convocatoria.webp" alt="Convocatoria del CNADOT" width="900" height="1017"></li>
+        <li data-prof="14" data-e><img loading="lazy" src="/brochure-curso/img/id-paris.webp" alt="Paris International Diploma in ECMO" width="700" height="700"></li>
+        <li data-prof="22" data-e><img loading="lazy" src="/brochure-curso/img/id-nursing.webp" alt="ECMO Nursing Care Course" width="700" height="700"></li>
+        <li data-prof="18" data-e><img loading="lazy" src="/brochure-curso/img/id-neurosono.webp" alt="NeuroSono: formación médica en Doppler transcraneal" width="700" height="700"></li>
+        <li data-prof="14" data-e><img loading="lazy" src="/brochure-curso/img/id-espirometria.webp" alt="Curso Integral de Espirometría" width="700" height="700"></li>
+        <li data-prof="22" data-e><img loading="lazy" src="/brochure-curso/img/id-insuficiencia.webp" alt="Manejo de Avanzada en Insuficiencia Cardiaca" width="700" height="700"></li>
+        <li data-prof="14" data-e class="identidad-flyer"><img loading="lazy" src="/brochure-instituciones/img/cnadot-convocatoria.webp" alt="Convocatoria del CNADOT" width="900" height="1017"></li>
       </ul>
     </div>
   </section>
@@ -253,7 +259,7 @@
         <div class="ventana" data-prof="12" data-e>
           <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Producción HCE</p></div>
           <div class="ventana-pantallas ventana-video">
-            <img class="pantalla activa" data-pantalla="capsula" src="/brochure-instituciones/img/fmt-capsula.webp" alt="Cápsula educativa: presentador con una lista de enfermedades de interés">
+            <img loading="lazy" class="pantalla activa" data-pantalla="capsula" src="/brochure-instituciones/img/fmt-capsula.webp" alt="Cápsula educativa: presentador con una lista de enfermedades de interés">
             <img class="pantalla" data-pantalla="videoclase" src="/brochure-instituciones/img/fmt-videoclase.webp" alt="Videoclase remota con gráficas junto al profesor" loading="lazy">
             <img class="pantalla" data-pantalla="journal" src="/brochure-instituciones/img/fmt-videojournal.webp" alt="Video journal ilustrado a mano sobre EPOC" loading="lazy">
             <img class="pantalla" data-pantalla="animacion" src="/brochure-instituciones/img/fmt-animacion.webp" alt="Animación con un dato epidemiológico" loading="lazy">
@@ -300,10 +306,10 @@
       <div class="aparatos">
         <div class="ventana" data-prof="10" data-e>
           <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Portal del curso</p></div>
-          <img src="/brochure-curso/img/portal-esc-inicio.webp" alt="Inicio del alumno en la computadora, con la Fase Virtual del diploma de ECMO" width="1500" height="882">
+          <img loading="lazy" src="/brochure-curso/img/portal-esc-inicio.webp" alt="Inicio del alumno en la computadora, con la Fase Virtual del diploma de ECMO" width="1500" height="882">
         </div>
-        <div class="ipad" data-prof="20" data-e><img src="/brochure-curso/img/portal-ipad.webp" alt="Mis cursos en un iPad: Fase Virtual y ECMO Nursing Care Course" width="750" height="1000"></div>
-        <div class="movil" data-prof="32" data-e><img src="/brochure-curso/img/portal-celular.webp" alt="Mis cursos en la app del celular" width="536" height="1100"></div>
+        <div class="ipad" data-prof="20" data-e><img loading="lazy" src="/brochure-curso/img/portal-ipad.webp" alt="Mis cursos en un iPad: Fase Virtual y ECMO Nursing Care Course" width="750" height="1000"></div>
+        <div class="movil" data-prof="32" data-e><img loading="lazy" src="/brochure-curso/img/portal-celular.webp" alt="Mis cursos en la app del celular" width="536" height="1100"></div>
       </div>
     </div>
   </section>
@@ -323,8 +329,8 @@
         </ul>
       </div>
       <div class="difusion">
-        <figure data-prof="14" data-e><img src="/brochure-instituciones/img/cnadot-convocatoria.webp" alt="Convocatoria del CNADOT para redes sociales" width="900" height="1017"><figcaption>Redes sociales</figcaption></figure>
-        <figure data-prof="26" data-e><img src="/brochure-curso/img/correo-nursing.webp" alt="Correo del ECMO Nursing Care Course" width="900" height="1150"><figcaption>Email marketing</figcaption></figure>
+        <figure data-prof="14" data-e><img loading="lazy" src="/brochure-instituciones/img/cnadot-convocatoria.webp" alt="Convocatoria del CNADOT para redes sociales" width="900" height="1017"><figcaption>Redes sociales</figcaption></figure>
+        <figure data-prof="26" data-e><img loading="lazy" src="/brochure-curso/img/correo-nursing.webp" alt="Correo del ECMO Nursing Care Course" width="900" height="1150"><figcaption>Email marketing</figcaption></figure>
       </div>
     </div>
   </section>
@@ -335,7 +341,7 @@
       <div class="ficha-programa">
         <p class="paso-num" data-e><b>8</b> Sitio Web de tu Experiencia</p>
         <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Dónde consultan los</span></span> <span class="l"><span>interesados toda la</span></span> <span class="l"><span>información en segundos?</span></span></h2>
-        <p class="parrafo" data-e>Para convertir visitas en alumnos inscritos sin fricciones, desarrollamos una landing page con:</p>
+        <p class="parrafo" data-e>Para convertir visitas en alumnos inscritos, desarrollamos una landing page con:</p>
         <ul class="puntos">
           <li data-e>Presentación clara del programa, temario, fechas y avales.</li>
           <li data-e>Semblanzas del comité académico y profesores invitados.</li>
@@ -345,21 +351,23 @@
       </div>
       <div class="vitrina vitrina-sola">
         <div class="ventana" data-prof="12" data-e>
-          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>healthcareexp.com/ecmo-nursing-care</p></div>
+          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Sitio web del CNADOT</p></div>
           <div class="ventana-pantallas ventana-video">
-            <img class="pantalla activa" data-pantalla="portada" src="/brochure-curso/img/web-nursing.webp" alt="Portada de la página del ECMO Nursing Care Course con el botón de inscripción" width="1400" height="823">
-            <img class="pantalla" data-pantalla="aval" src="/brochure-curso/img/web-nursing-aval.webp" alt="Sección del aval del programa" width="1400" height="823" loading="lazy">
-            <img class="pantalla" data-pantalla="temario" src="/brochure-curso/img/web-nursing-temario.webp" alt="Programa detallado por módulos" width="1400" height="823" loading="lazy">
-            <img class="pantalla" data-pantalla="profesores" src="/brochure-curso/img/web-nursing-profesores.webp" alt="Semblanzas de los profesores internacionales" width="1400" height="823" loading="lazy">
-            <img class="pantalla" data-pantalla="faq" src="/brochure-curso/img/web-nursing-faq.webp" alt="Preguntas frecuentes del curso" width="1400" height="823" loading="lazy">
+            <img loading="lazy" class="pantalla activa" data-pantalla="portada" src="/brochure-curso/img/web-cnadot-inic.webp" alt="Portada del sitio del CNADOT con el menú y el botón de pre-registro" width="1500" height="881">
+            <img class="pantalla" data-pantalla="objetivos" src="/brochure-curso/img/web-cnadot-obje.webp" alt="Objetivos del curso" width="1500" height="881" loading="lazy">
+            <img class="pantalla" data-pantalla="temario" src="/brochure-curso/img/web-cnadot-prog.webp" alt="Programa completo por fases" width="1500" height="881" loading="lazy">
+            <img class="pantalla" data-pantalla="escenarios" src="/brochure-curso/img/web-cnadot-esce.webp" alt="Escenarios de simulación clínica" width="1500" height="881" loading="lazy">
+            <img class="pantalla" data-pantalla="profesores" src="/brochure-curso/img/web-cnadot-expe.webp" alt="Equipo docente internacional con sus semblanzas" width="1500" height="881" loading="lazy">
+            <img class="pantalla" data-pantalla="aval" src="/brochure-curso/img/web-cnadot-logos.webp" alt="Instituciones que organizan, avalan y apoyan el curso" width="1500" height="881" loading="lazy">
           </div>
         </div>
         <div class="vitrina-botones" role="group" aria-label="Ver secciones del sitio" data-e>
           <button type="button" data-ver="portada" aria-pressed="true">Presentación</button>
-          <button type="button" data-ver="aval" aria-pressed="false">Avales</button>
-          <button type="button" data-ver="temario" aria-pressed="false">Temario</button>
-          <button type="button" data-ver="profesores" aria-pressed="false">Profesores</button>
-          <button type="button" data-ver="faq" aria-pressed="false">Preguntas frecuentes</button>
+          <button type="button" data-ver="objetivos" aria-pressed="false">Objetivos</button>
+          <button type="button" data-ver="temario" aria-pressed="false">Programa</button>
+          <button type="button" data-ver="escenarios" aria-pressed="false">Escenarios</button>
+          <button type="button" data-ver="profesores" aria-pressed="false">Expertos</button>
+          <button type="button" data-ver="aval" aria-pressed="false">Avales y aliados</button>
         </div>
       </div>
     </div>
@@ -383,10 +391,10 @@
       <div class="vitrina vitrina-sola">
         <div class="ventana" data-prof="12" data-e>
           <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Inscripción en línea</p></div>
-          <div class="ventana-pantallas">
-            <img class="pantalla activa" data-pantalla="registro" src="/brochure-instituciones/img/cnadot-prerregistro.webp" alt="Formulario de registro del CNADOT" width="1440" height="920">
-            <img class="pantalla" data-pantalla="perfil" src="/brochure-instituciones/img/cnadot-perfil.webp" alt="Elegir el plan de inscripción según el perfil profesional" width="1120" height="660" loading="lazy">
-            <img class="pantalla" data-pantalla="pago" src="/brochure-instituciones/img/cnadot-fases-pago.webp" alt="Elegir las fases con su precio y continuar al pago" width="1120" height="700" loading="lazy">
+          <div class="ventana-pantallas ventana-video">
+            <img loading="lazy" class="pantalla activa" data-pantalla="registro" src="/brochure-curso/img/cnadot-registro.webp" alt="Formulario de registro del CNADOT, con el menú y los logos del sitio" width="1500" height="882">
+            <img class="pantalla" data-pantalla="perfil" src="/brochure-curso/img/cnadot-plan.webp" alt="Elegir el plan de inscripción según el perfil profesional" width="1500" height="882" loading="lazy">
+            <img class="pantalla" data-pantalla="pago" src="/brochure-curso/img/cnadot-fases.webp" alt="Elegir las fases con su precio y continuar al pago" width="1500" height="882" loading="lazy">
             <img class="pantalla" data-pantalla="factura" src="/brochure-curso/img/web-facturacion.webp" alt="Formulario para solicitar la factura" width="1400" height="823" loading="lazy">
           </div>
         </div>
@@ -444,56 +452,57 @@
     </div>
   </section>
 
-  <!-- 17. Cursos a la izquierda, instituciones a la derecha ----------------- -->
-  <section class="diapo diapo-clara" data-titulo="Cursos e instituciones que han confiado en nosotros" aria-roledescription="diapositiva">
+  <!-- 17. Instituciones: misma lista que en /brochure (cambiar en los dos) -- -->
+  <section class="diapo diapo-clara" data-titulo="Instituciones que han confiado en nosotros" aria-roledescription="diapositiva">
     <div class="marco marco-ancho">
-      <h2 class="titulo titulo-mediano"><span class="l"><span>Cursos e Instituciones que</span></span> <span class="l"><span>han confiado en nosotros</span></span></h2>
-      <div class="confianza">
-        <ul class="cursos-hechos" aria-label="Cursos">
-          <li data-e><img src="/brochure-curso/img/id-paris.webp" alt="Paris International Diploma in ECMO" width="700" height="700"></li>
-          <li data-e><img src="/brochure-curso/img/id-nursing.webp" alt="ECMO Nursing Care Course" width="700" height="700"></li>
-          <li data-e><img src="/brochure-curso/img/id-insuficiencia.webp" alt="Manejo de Avanzada en Insuficiencia Cardiaca" width="700" height="700"></li>
-          <li data-e><img src="/brochure-instituciones/img/cnadot-convocatoria.webp" alt="CNADOT: Curso Nacional Avanzado de Donación de Órganos y Tejidos" width="900" height="1017"></li>
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Instituciones que han</span></span> <span class="l"><span>confiado en nosotros</span></span></h2>
+        <ul class="logos logos-todos" aria-label="Instituciones">
+          <li data-e><img loading="lazy" src="/assets/logo-cenatra.svg" alt="Salud, CENATRA: Centro Nacional de Trasplantes"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/smnyct.webp" alt="Sociedad Mexicana de Neumología y Cirugía de Tórax"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/iner.webp" alt="Instituto Nacional de Enfermedades Respiratorias Ismael Cosío Villegas"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/cardiologia.webp" alt="Instituto Nacional de Cardiología Ignacio Chávez"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/alat.webp" alt="ALAT: Asociación Latinoamericana de Tórax"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/cns-bolivia.webp" alt="Caja Nacional de Salud, Bolivia"></li>
+          <li data-e class="logo-nombre"><img loading="lazy" src="/brochure/img/logos/hospital-central-mendoza.webp" alt=""><span><strong>Hospital Central</strong> Mendoza</span></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/ampros.webp" alt="AMPROS: Asociación Mendocina de Profesionales de la Salud"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/latice.webp" alt="LATICE: Liderazgo Académico en Terapia Intensiva y Cuidados Especializados"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/elso.webp" alt="ELSO: Extracorporeal Life Support Organization"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/ishlt.webp" alt="ISHLT: International Society for Heart and Lung Transplantation"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/fleci.webp" alt="FLECI: Federación Latinoamericana de Enfermería en Cuidado Intensivo"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/pitie-salpetriere.webp" alt="Hôpital Pitié-Salpêtrière AP-HP"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/clinica-guayaquil.webp" alt="Clínica Guayaquil"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/hospital-bloom.webp" alt="Hospital Nacional de Niños Benjamín Bloom, El Salvador"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/css-panama.webp" alt="Caja de Seguro Social, Panamá"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/spi.webp" alt="SPI"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/pratico-sante.webp" alt="Prático Santé"></li>
+          <li data-e><img loading="lazy" src="/brochure/img/logos/phase-in-medical.webp" alt="Phase in Medical"></li>
         </ul>
-        <ul class="logos logos-diez" aria-label="Instituciones">
-          <li data-e><img src="/brochure/img/logos/smnyct.webp" alt="Sociedad Mexicana de Neumología y Cirugía de Tórax"></li>
-          <li data-e><img src="/assets/logo-cenatra.svg" alt="Salud, CENATRA: Centro Nacional de Trasplantes"></li>
-          <li data-e><img src="/brochure/img/logos/iner.webp" alt="INER: Instituto Nacional de Enfermedades Respiratorias"></li>
-          <li data-e><img src="/brochure/img/logos/cardiologia.webp" alt="Instituto Nacional de Cardiología Ignacio Chávez"></li>
-          <li data-e><img src="/brochure/img/logos/ishlt.webp" alt="ISHLT: International Society for Heart and Lung Transplantation"></li>
-          <li data-e><img src="/brochure/img/logos/alat.webp" alt="ALAT: Asociación Latinoamericana de Tórax"></li>
-          <li data-e><img src="/brochure/img/logos/clinica-guayaquil.webp" alt="Clínica Guayaquil"></li>
-          <li data-e><img src="/brochure/img/logos/spi.webp" alt="SPI"></li>
-          <li data-e><img src="/brochure/img/logos/pratico-sante.webp" alt="Prático Santé"></li>
-          <li data-e><img src="/brochure/img/logos/phase-in-medical.webp" alt="Phase in Medical"></li>
-        </ul>
-      </div>
     </div>
   </section>
 
-  <!-- 18. Áreas: otra letra y los colores del logo -------------------------- -->
-  <section class="diapo diapo-clara diapo-areas" data-titulo="Áreas en las que trabajamos" aria-roledescription="diapositiva">
+  <!-- 18. Áreas ------------------------------------------------------------ -->
+  <section class="diapo diapo-clara" data-titulo="Áreas en las que trabajamos" aria-roledescription="diapositiva">
     <div class="marco marco-ancho">
-      <h2 class="areas-titulo" data-e>Ya hicimos experiencias en estas áreas. <em>La tuya puede ser la siguiente.</em></h2>
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Ya hicimos experiencias</span></span> <span class="l"><span>en estas áreas</span></span></h2>
+      <p class="parrafo remate" data-e>La tuya puede ser la siguiente.</p>
       <ul class="areas">
-        <li data-e>Cuidados Intensivos</li>
-        <li data-e>Cardiología</li>
-        <li data-e>Neumología</li>
-        <li data-e>Donación de Órganos y Tejidos</li>
-        <li data-e>Trasplante</li>
-        <li data-e>Enfermería</li>
-        <li data-e>Emergencias</li>
-        <li data-e>Simulación Clínica</li>
-        <li data-e>Educación</li>
-        <li data-e>Investigación</li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="25" rx="4"/><path d="M11 21h7l3-7 5 13 4-6h7M17 41h14M24 33v8"/></svg><strong>Cuidados Intensivos</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C10 31 5 24 5 16.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 19 3.500C43 24 38 31 24 41z"/></svg><strong>Cardiología</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v15M20 18c0-4-2-6-4-6-5 0-11 12-11 23 0 4 3 6 6 5l6-2c2-.6 3-2 3-4zM28 18c0-4 2-6 4-6 5 0 11 12 11 23 0 4-3 6-6 5l-6-2c-2-.6-3-2-3-4zM24 20l-4 4M24 20l4 4"/></svg><strong>Neumología</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 21c-6-4-9-7-9-10.500a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2C36 14 33 17 27 21zM5 29h7l7 4h8a3 3 0 0 1 0 6h-9M28 37l11-6a3 3 0 0 1 3 5L29 44H13l-8-3"/></svg><strong>Donación de Órganos y Tejidos</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M41 24a17 17 0 0 1-30 10.500M7 24a17 17 0 0 1 30-10.500M38 5v9h-9M10 43v-9h9M24 18v12M18 24h12"/></svg><strong>Trasplante</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 17c11-7 25-7 36 0l-5 22H11zM24 20v12M18 26h12"/></svg><strong>Enfermería</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 35H4V13h25v22H19M29 19h8l7 8v8h-3M33 35h-4M16 17v10M11 22h10"/><circle cx="14" cy="36" r="4.500"/><circle cx="37" cy="36" r="4.500"/></svg><strong>Emergencias</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="6"/><path d="M13 37c0-7 5-11 11-11s11 4 11 11M5 13V5h8M35 5h8v8M43 35v8h-8M13 43H5v-8"/></svg><strong>Simulación Clínica</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 18 24 8l21 10-21 10zM12 23v11c7 5 17 5 24 0V23M45 18v12"/></svg><strong>Educación</strong></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 9h9v16h-9zM19 4h5M21.500 25v6M11 31h20M29 13c9 2 12 10 9 18-1 4-4 7-7 11M7 43h34"/></svg><strong>Investigación</strong></li>
       </ul>
     </div>
   </section>
 
-  <!-- 19. Contacto. Falta el correo de finanzas: la Dra. Trejo lo pidió debajo
-       del de academia, pero no dio la dirección. Copiar el <li> de academia. -->
+  <!-- 19. Contacto -------------------------------------------------------- -->
   <section class="diapo diapo-contacto" data-titulo="Contacto" aria-roledescription="diapositiva">
-    <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure/img/gal-1.webp" alt=""></div>
+    <div class="cine" aria-hidden="true"><img loading="lazy" class="cine-fondo" src="/brochure/img/gal-1.webp" alt=""></div>
     <div class="cine-velo cine-velo-fuerte" aria-hidden="true"></div>
     <div class="marco dividido">
       <div>
@@ -501,13 +510,14 @@
         <p class="parrafo cierre" data-e>Tu equipo se concentra en la ciencia, nosotros en la experiencia.</p>
         <p class="llamado" data-e>Hagamos juntos tu próxima experiencia</p>
         <ul class="canales">
-          <li data-e><a href="https://wa.me/525659271906?text=Hola%2C%20quiero%20hacer%20una%20experiencia%20acad%C3%A9mica%20con%20HCE" target="_blank" rel="noopener"><span>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
+          <li data-e class="persona"><a href="https://wa.me/525659271906?text=Hola%2C%20quiero%20hacer%20una%20experiencia%20acad%C3%A9mica%20con%20HCE" target="_blank" rel="noopener"><img loading="lazy" src="/brochure/img/jen-contacto.webp" alt="" width="240" height="240"><span><b>Dra. Jenifer Trejo</b>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
           <li data-e><a href="mailto:academia@healthcareexp.com"><span>Academia</span><strong>academia@healthcareexp.com</strong></a></li>
+          <li data-e><a href="mailto:finanzas@healthcareexp.com"><span>Finanzas</span><strong>finanzas@healthcareexp.com</strong></a></li>
           <li data-e><a href="https://healthcareexp.com/"><span>Página web</span><strong>healthcareexp.com</strong></a></li>
         </ul>
       </div>
       <figure class="qr" data-e>
-        <img src="/brochure/img/qr-whatsapp.svg" alt="Código QR para escribirnos por WhatsApp" width="240" height="240">
+        <img loading="lazy" src="/brochure/img/qr-whatsapp.svg" alt="Código QR para escribirnos por WhatsApp" width="240" height="240">
         <figcaption>Escanéalo para escribirnos por WhatsApp.</figcaption>
       </figure>
     </div>
@@ -534,11 +544,10 @@
 </div>
 
 <dialog class="visor" aria-label="Foto ampliada">
-  <img src="" alt="">
+  <img loading="lazy" src="" alt="">
   <p class="visor-pie"></p>
   <button type="button" class="visor-cerrar">Cerrar</button>
 </dialog>
 
-<script src="/brochure/brochure.js" defer></script>
 </body>
 </html>

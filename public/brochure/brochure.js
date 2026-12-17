@@ -1,6 +1,6 @@
 // Presentación de HCE: navegación por diapositivas (flechas, rueda, deslizar,
 // botones, índice y #número en la dirección), tubo de progreso, cifras que
-// cuentan, galería automática, sedes, visor de fotos, profundidad con el mouse,
+// cuentan, galería con recuadros, sedes, visor de fotos, profundidad con el mouse,
 // pantalla completa y PDF.
 (() => {
   'use strict';
@@ -61,7 +61,6 @@
     marcarIndice();
 
     if (nueva.querySelector('[data-contar]')) contar(nueva);
-    if (nueva.classList.contains('diapo-galeria')) iniciarGaleria(); else detenerGaleria();
   }
   const siguiente = () => ir(actual + 1);
   const anterior = () => ir(actual - 1);
@@ -146,8 +145,7 @@
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `<span class="num">${String(i + 1).padStart(2, '0')}</span><span></span>`;
-    b.lastElementChild.textContent = d.dataset.titulo;
+    b.textContent = d.dataset.titulo;
     b.addEventListener('click', () => { cerrarIndice(); ir(i); });
     li.append(b);
     lista.append(li);
@@ -211,19 +209,37 @@
     });
   }
 
-  // ---- Galería automática ---------------------------------------------------
-  const cuadros = [...document.querySelectorAll('.cuadro')];
-  let reloj = null;
-  let cuadro = 0;
-  function iniciarGaleria() {
-    if (reloj || reducido) return;
-    reloj = setInterval(() => {
-      cuadros[cuadro].classList.remove('activo');
-      cuadro = (cuadro + 1) % cuadros.length;
-      cuadros[cuadro].classList.add('activo');
-    }, 5200);
-  }
-  function detenerGaleria() { clearInterval(reloj); reloj = null; }
+  // ---- Galería: un recuadro por foto; cambia solo al elegirlo ---------------
+  // Con data-nombre en el cuadro, el recuadro lleva ese texto debajo.
+  document.querySelectorAll('.diapo-galeria').forEach((d) => {
+    const cuadros = [...d.querySelectorAll('.cuadro')];
+    const menu = document.createElement('div');
+    menu.className = 'galeria-menu';
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', 'Elegir foto');
+    menu.classList.toggle('con-nombre', cuadros.some((c) => c.dataset.nombre));
+    cuadros.forEach((c, i) => {
+      const foto = c.querySelector('.cuadro-foto');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === 0));
+      const mini = document.createElement('img');
+      mini.src = foto.getAttribute('src');
+      mini.alt = c.dataset.nombre ? '' : foto.alt;
+      b.append(mini);
+      if (c.dataset.nombre) {
+        const nombre = document.createElement('span');
+        nombre.textContent = c.dataset.nombre;
+        b.append(nombre);
+      }
+      b.addEventListener('click', () => {
+        cuadros.forEach((x) => x.classList.toggle('activo', x === c));
+        menu.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      });
+      menu.append(b);
+    });
+    d.querySelector('.galeria-texto').append(menu);
+  });
 
   // ---- Vitrinas: pantallas reales que se cambian solas o con los botones ---
   // Puede haber varias en la página (portal, CNADOT…): cada una con sus botones.
@@ -297,6 +313,8 @@
   diapos.forEach((d) => { d.inert = true; d.setAttribute('aria-hidden', 'true'); });
   const desdeHash = Number(location.hash.slice(1)) - 1;
   ir(Number.isInteger(desdeHash) && desdeHash > 0 ? desdeHash : 0, { historial: false });
+  // Al venir de /universos (o con #2, #3…) se entra sin el telón: sin espera.
+  if (/^#([2-9]|\d\d)$/.test(location.hash)) body.classList.add('sin-telon');
   requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('abierto')));
   // En la portada los controles aparecen cuando termina la firma.
   if (actual === 0) {

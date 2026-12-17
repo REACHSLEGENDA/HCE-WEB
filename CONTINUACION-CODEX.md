@@ -1308,3 +1308,27 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - /brochure-curso, diapositiva 2 ("De la idea al certificado"): imágenes 3D propias en los cuatro bloques
   (img/3d-*.webp, clase .verbo-3d en curso.css). Se modelaron con three.js solo para generar la imagen; la página no
   carga three.js. Fuente y PNG grandes en entregables/iconos-3d (fuera de git). PDF regenerado.
+
+## 56. 17 dic 2026 — Claude, SUBIDOS SOLO LOS TRES BROCHURES
+- SIN SUBIR (solo en la computadora, a petición de Christian): cambios de public/universos, public/soluciones-borrador,
+  netlify/functions/cotizacion.js con su prueba y responderA en _brevo.js.
+- Correcciones de la Dra. Trejo (WhatsApp del 17 dic) a los tres brochures. Desde aquí se editan los index.html directo.
+- /brochure-curso: "De la idea al certificado" formal (cuatro columnas con foto y lista, sin 3D ni acordeón; se borraron
+  los 3d-*.webp), programa del CNADOT en Diseño Académico, webinar en Coordinación, avales por programa (CIE: ALAT,
+  SMNyCT, SOLAFIRE y CNN; CNADOT: UNAM, Facultad de Medicina y TecSalud), NeuroSono y Espirometría en Identidad, sitio
+  web y registro con capturas del CNADOT (web-cnadot-*, cnadot-registro/plan/fases), solo logos y áreas en tarjetas.
+- Instituciones: la MISMA lista en /brochure, /brochure-curso y /soluciones-borrador (.logos-todos): cambiar en los tres.
+- Galerías (brochure.js, .galeria-menu): recuadros para elegir la foto; ya no cambian solas y el título va fuera de la
+  foto. Con data-nombre en el .cuadro, el recuadro lleva texto. El índice ya no lleva numeración extra.
+- Marca de agua de HCE en las fotos que no la tenían. Las fotos nuevas deben llevarla (originales: versión 567becd).
+- Contacto en los tres: foto de la Dra. Trejo, WhatsApp, academia@ y finanzas@healthcareexp.com.
+- /universos: abre cada brochure en ~0.4 s (antes ~3 s con red de prueba). El script de los brochures va en el <head>,
+  las fotos desde la diapositiva 3 son lazy, sin telón al entrar con #2 (body.sin-telon) y hay speculationrules.
+- NUEVO /soluciones-borrador (estático, noindex, sin enlaces): extracto de los tres universos con más fotos que texto y
+  formulario de cotización al final de cada uno (cita virtual o presencial con ciudad). Envía a
+  netlify/functions/cotizacion.js: correo a admins, academia y finanzas, con respuesta directa a quien escribe; no
+  guarda en la base. Al aprobarse: pasar a /soluciones, quitar noindex y el aviso, enlazar y sumar a seo.js.
+- scripts/brochure-pdf.mjs: las vitrinas salen en su primera pantalla. Tres PDF regenerados.
+- PENDIENTE: número y foto de WhatsApp de la Dra. Trejo (mientras, +52 56 5927 1906 y su foto del sitio), fotos de
+  Mendoza y Bolivia (Dropbox), El Salvador y Panamá; logos de AMPROS y Hospital Central en mejor calidad; confirmar que
+  TecSalud sea aval (en el programa del CNADOT aparece como sede).
