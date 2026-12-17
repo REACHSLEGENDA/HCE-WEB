@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tu curso desde cero | HCE – Healthcare Training Experience</title>
-<meta name="description" content="Así desarrolla HCE un curso médico desde cero: programa académico, docentes, avales, modalidad, portal, sesiones en vivo, inscripciones, cobro, facturación y difusión.">
+<title>Experiencias Académicas a la Medida | HCE</title>
+<meta name="description" content="Diseño y coordinación académica adaptada a tus objetivos: diseño académico, avales, identidad gráfica, producción audiovisual, portal con app, marketing, sitio web, pagos y facturación.">
 <link rel="canonical" href="https://healthcareexp.com/brochure-curso/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tu curso desde cero | HCE">
-<meta property="og:description" content="El recorrido completo de un curso médico con HCE, en ocho pasos.">
+<meta property="og:title" content="Experiencias Académicas a la Medida | HCE">
+<meta property="og:description" content="De la idea al certificado: todo lo que necesita tu experiencia educativa.">
 <meta property="og:image" content="https://healthcareexp.com/brochure/img/sede-inc-2.webp">
 <meta property="og:url" content="https://healthcareexp.com/brochure-curso/">
 <meta name="theme-color" content="#050d18">
@@ -22,15 +22,15 @@
 </head>
 <body class="intro">
 <!--
-  Brochure "Tu curso desde cero" (16 dic 2026, pedido de la Dra. Trejo): corto,
-  el recorrido de cómo HCE desarrolla un curso, del programa académico a la
-  difusión. Es uno de los 3 universos de healthcareexp.com/universos
+  Brochure "Experiencias Académicas a la Medida" (verde; 17 dic 2026, textos de
+  CORRECCIONES.docx de la Dra. Trejo). Antes era "Tu curso desde cero". Es uno de
+  los 3 universos de healthcareexp.com/universos
   Página estática: healthcareexp.com/brochure-curso
-  - Usa /brochure/brochure.css, brochure.js e instituciones.css; lo propio va en
-    curso.css. data-ir="4" en un botón lleva a la diapositiva 4.
-  - Datos que dio la Dra. Trejo: 300 alumnos por curso, soporte 24/7 y base de
-    más de 15,000 profesionales de la salud.
-  - PDF: HCE-Tu-curso-desde-cero.pdf, con scripts/brochure-pdf.mjs.
+  - Usa /brochure/brochure.css, brochure.js e instituciones.css; lo propio (color
+    verde incluido) va en curso.css. data-ir="5" lleva a la diapositiva 5 y
+    data-acordeon es la fila de bloques que se abren (brochure.js).
+  - El portal de la diapositiva 10 son capturas reales con datos de ejemplo.
+  - PDF: HCE-Experiencias-Academicas.pdf, con scripts/brochure-pdf.mjs (19).
 -->
 <div class="telon" aria-hidden="true"><span></span><span></span></div>
 <div class="grano" aria-hidden="true"></div>
@@ -43,11 +43,11 @@
     <a class="chip" href="/universos/#ver">Universos</a>
     <button type="button" class="chip" data-abrir-indice aria-expanded="false" aria-controls="indice">Índice</button>
     <button type="button" class="chip" data-pantalla-completa>Pantalla completa</button>
-    <button type="button" class="chip chip-claro" data-imprimir="/brochure-curso/HCE-Tu-curso-desde-cero.pdf">Descargar PDF</button>
+    <button type="button" class="chip chip-claro" data-imprimir="/brochure-curso/HCE-Experiencias-Academicas.pdf">Descargar PDF</button>
   </div>
 </header>
 
-<main class="presentacion" aria-roledescription="presentación" aria-label="Tu curso desde cero">
+<main class="presentacion" aria-roledescription="presentación" aria-label="Experiencias Académicas a la Medida">
 
   <!-- 1. Portada --------------------------------------------------------- -->
   <section class="diapo diapo-portada" data-titulo="Inicio" aria-roledescription="diapositiva">
@@ -65,8 +65,8 @@
         </div>
         <p class="firma-nombre"><span class="firma-nombre-texto">Healthcare Training Experience</span><span class="firma-pluma" aria-hidden="true"></span></p>
       </div>
-      <h1 class="oculto">Tu curso desde cero</h1>
-      <p class="portada-sub">Tu curso, desde cero</p>
+      <h1 class="oculto">Experiencias Académicas a la Medida</h1>
+      <p class="portada-sub">Experiencias Académicas a la Medida</p>
       <button type="button" class="comenzar" data-siguiente>
         Haz clic para comenzar
         <span class="tecla" aria-hidden="true">→</span>
@@ -75,69 +75,131 @@
     </div>
   </section>
 
-  <!-- 2. El recorrido ----------------------------------------------------- -->
-  <section class="diapo diapo-cifras" data-titulo="El recorrido" aria-roledescription="diapositiva">
-    <div class="marco">
-      <h2 class="titulo titulo-mediano"><span class="l"><span>Llegas con una idea.</span></span> <span class="l"><span>Estos son los pasos</span></span> <span class="l"><span>para volverla un curso.</span></span></h2>
+  <!-- 2. De la idea al certificado (cuatro frentes que se abren) ----------- -->
+  <section class="diapo diapo-idea" data-titulo="De la idea al certificado" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho">
+      <h2 class="titulo titulo-mediano"><span class="l"><span>De la idea al certificado</span></span></h2>
+      <ul class="verbos" data-acordeon>
+        <li data-e style="--c: #00cae3" class="desplegado">
+          <button type="button" aria-expanded="true">Diseñamos</button>
+          <div class="verbo-abre"><button type="button" data-ir="5">Diseño académico</button><button type="button" data-ir="8">Identidad gráfica</button><button type="button" data-ir="12">Sitio web de tu experiencia</button></div>
+        </li>
+        <li data-e style="--c: #ff8600">
+          <button type="button" aria-expanded="false">Coordinamos</button>
+          <div class="verbo-abre"><button type="button" data-ir="6">Coordinación académica y soporte técnico</button><button type="button" data-ir="7">Avales académicos</button></div>
+        </li>
+        <li data-e style="--c: #ff6a3d">
+          <button type="button" aria-expanded="false">Producimos</button>
+          <div class="verbo-abre"><button type="button" data-ir="9">Producción audiovisual</button><button type="button" data-ir="11">Marketing y difusión</button></div>
+        </li>
+        <li data-e style="--c: #2fd06a">
+          <button type="button" aria-expanded="false">Operamos</button>
+          <div class="verbo-abre"><button type="button" data-ir="10">Portal educativo con app móvil</button><button type="button" data-ir="13">Registro, pagos y facturación</button><button type="button" data-ir="14">Hosting y mantenimiento continuo</button></div>
+        </li>
+      </ul>
+      <div class="para-quien" data-e>
+        <p>experiencias educativas para</p>
+        <ul><li>Sociedades Médicas</li><li>Colegios Médicos</li><li>Instituciones de Salud Públicas y Privadas</li><li>Industria Farmacéutica</li><li>y más</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Tipos de experiencias y modalidad --------------------------------- -->
+  <section class="diapo diapo-clara" data-titulo="Tipo de experiencias y modalidad" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho">
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Tipo de experiencias</span></span></h2>
+      <ul class="tipos">
+        <li data-e>Cursos</li><li data-e>Entrenamientos</li><li data-e>Diplomados</li><li data-e>Seminarios Web</li><li data-e>Congresos</li>
+        <li data-e>Simposios</li><li data-e>Encuentros</li><li data-e>Summits</li><li data-e>Convenciones</li><li data-e>Lanzamientos</li>
+      </ul>
+      <h3 class="subtitulo" data-e>Modalidad</h3>
+      <ul class="modos">
+        <li data-e><img src="/brochure-instituciones/img/fmt-videoclase.webp" alt=""><strong>Virtuales</strong></li>
+        <li data-e><img src="/brochure-curso/img/portal-esc-cursos.webp" alt="" style="object-position: 40% 60%"><strong>On demand</strong></li>
+        <li data-e><img src="/brochure/img/sede-scl-5.webp" alt=""><strong>Flipped Aula</strong><span>(aula invertida)</span></li>
+        <li data-e><img src="/brochure/img/sede-scl-6.webp" alt=""><strong>Presenciales</strong></li>
+        <li data-e><img src="/brochure-instituciones/img/grabacion-remota.webp" alt=""><strong>Híbridos</strong></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Los diez servicios, en secuencia ---------------------------------- -->
+  <section class="diapo diapo-cifras" data-titulo="Todo lo que necesita tu experiencia educativa" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho">
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Todo lo que necesita</span></span> <span class="l"><span>tu Experiencia Educativa</span></span></h2>
       <ol class="recorrido">
-        <li data-e><button type="button" data-ir="3"><span class="estacion" aria-hidden="true">1</span><strong>Programa académico</strong><span>Objetivos, módulos y evaluaciones.</span></button></li>
-        <li data-e><button type="button" data-ir="4"><span class="estacion" aria-hidden="true">2</span><strong>Docentes</strong><span>Los invitamos y los coordinamos.</span></button></li>
-        <li data-e><button type="button" data-ir="5"><span class="estacion" aria-hidden="true">3</span><strong>Avales</strong><span>Respaldo para tu programa.</span></button></li>
-        <li data-e><button type="button" data-ir="6"><span class="estacion" aria-hidden="true">4</span><strong>Modalidad</strong><span>Virtual, presencial o híbrido.</span></button></li>
-        <li data-e><button type="button" data-ir="7"><span class="estacion" aria-hidden="true">5</span><strong>Portal</strong><span>A la medida o en renta.</span></button></li>
-        <li data-e><button type="button" data-ir="8"><span class="estacion" aria-hidden="true">6</span><strong>Sesiones en vivo</strong><span>Clases, casos y webinars.</span></button></li>
-        <li data-e><button type="button" data-ir="9"><span class="estacion" aria-hidden="true">7</span><strong>Inscripciones y cobro</strong><span>Página web, pagos y facturas.</span></button></li>
-        <li data-e><button type="button" data-ir="10"><span class="estacion" aria-hidden="true">8</span><strong>Imagen y difusión</strong><span>Logo, redes, web y correo.</span></button></li>
+        <li data-e><button type="button" data-ir="5"><span class="estacion" aria-hidden="true">1</span><strong>Diseño Académico</strong><span>Estructuramos contigo el programa, los objetivos y la metodología educativa.</span></button></li>
+        <li data-e><button type="button" data-ir="6"><span class="estacion" aria-hidden="true">2</span><strong>Coordinación Académica y Soporte Técnico</strong><span>Acompañamiento continuo a docentes y alumnos antes, durante y después de la experiencia.</span></button></li>
+        <li data-e><button type="button" data-ir="7"><span class="estacion" aria-hidden="true">3</span><strong>Avales Académicos</strong><span>Aliados en la búsqueda y gestión de respaldos científicos.</span></button></li>
+        <li data-e><button type="button" data-ir="8"><span class="estacion" aria-hidden="true">4</span><strong>Identidad Gráfica</strong><span>Diseñamos la línea visual y los materiales gráficos para dar vida a tu proyecto.</span></button></li>
+        <li data-e><button type="button" data-ir="9"><span class="estacion" aria-hidden="true">5</span><strong>Producción Audiovisual</strong><span>Creamos contenidos educativos con calidad profesional y máxima precisión científica.</span></button></li>
+        <li data-e><button type="button" data-ir="10"><span class="estacion" aria-hidden="true">6</span><strong>Portal Educativo con App Móvil</strong><span>Renta o desarrollo a la medida de tu aula virtual, desde cero.</span></button></li>
+        <li data-e><button type="button" data-ir="11"><span class="estacion" aria-hidden="true">7</span><strong>Marketing y Difusión</strong><span>Campañas en redes sociales, email marketing y Paid Ads para maximizar tu alcance.</span></button></li>
+        <li data-e><button type="button" data-ir="12"><span class="estacion" aria-hidden="true">8</span><strong>Sitio Web de tu Experiencia</strong><span>Toda la información de tu programa centralizada y al alcance de un clic.</span></button></li>
+        <li data-e><button type="button" data-ir="13"><span class="estacion" aria-hidden="true">9</span><strong>Registro, Pagos y Facturación</strong><span>Gestión integral de inscripciones, pasarela de pagos y facturación para tus alumnos.</span></button></li>
+        <li data-e><button type="button" data-ir="14"><span class="estacion" aria-hidden="true">10</span><strong>Hosting y Mantenimiento Continuo</strong><span>Alojamiento seguro, actualizaciones y soporte técnico para mantener tu experiencia lista para la siguiente edición.</span></button></li>
       </ol>
     </div>
   </section>
 
-  <!-- 3. Programa académico ---------------------------------------------- -->
-  <section class="diapo diapo-foto" data-titulo="1. Programa académico" aria-roledescription="diapositiva">
-    <div class="cine cine-espejo" aria-hidden="true"><img class="cine-fondo" src="/brochure-instituciones/img/storyboard.webp" alt=""></div>
-    <div class="cine-velo" aria-hidden="true"></div>
-    <div class="marco marco-izq">
-      <p class="paso-num" data-e><b>1</b> Programa académico</p>
-      <h2 class="titulo titulo-mediano"><span class="l"><span>¿Qué sabrá hacer</span></span> <span class="l"><span>tu alumno</span></span> <span class="l"><span>al terminar?</span></span></h2>
-      <p class="parrafo" data-e>Ahí empieza todo. Con tu comité académico definimos:</p>
-        <ul class="puntos">
-          <li data-e>Los objetivos de aprendizaje.</li>
-          <li data-e>El programa académico, por módulos.</li>
-          <li data-e>Las evaluaciones y los casos clínicos.</li>
-          <li data-e>Los requisitos para aprobar y certificarse.</li>
-        </ul>
+  <!-- 5. Diseño académico -------------------------------------------------- -->
+  <section class="diapo diapo-clara" data-titulo="1. Diseño Académico" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div>
+        <p class="paso-num" data-e><b>1</b> Diseño Académico</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Qué sabrá hacer</span></span> <span class="l"><span>tu alumno al terminar?</span></span></h2>
+        <p class="parrafo remate" data-e>Ahí empieza todo.</p>
+        <p class="parrafo" data-e>Para asegurar un aprendizaje real y medible, definimos junto a tu comité académico:</p>
+        <figure class="foto-ancha" data-e><img src="/brochure/img/sede-inc-2.webp" alt="Docente explicando los parámetros en un monitor" width="720" height="608"></figure>
+      </div>
+      <ol class="hoja">
+        <li data-e>Nombre de la experiencia</li>
+        <li data-e>Objetivos de aprendizaje generales y específicos por curso, módulo y lección</li>
+        <li data-e>Perfil y requisitos de ingreso</li>
+        <li data-e>Metodología</li>
+        <li data-e>Evaluación</li>
+        <li data-e>Requisitos de aprobación para certificación</li>
+        <li data-e>Docentes nacionales e internacionales</li>
+      </ol>
     </div>
   </section>
 
-  <!-- 4. Docentes -------------------------------------------------------- -->
-  <section class="diapo diapo-hospital" data-titulo="2. Docentes" aria-roledescription="diapositiva">
+  <!-- 6. Coordinación académica y soporte técnico -------------------------- -->
+  <section class="diapo diapo-hospital" data-titulo="2. Coordinación Académica y Soporte Técnico" aria-roledescription="diapositiva">
     <div class="marco dividido">
       <div class="ficha-programa">
-      <p class="paso-num" data-e><b>2</b> Docentes</p>
-      <h2 class="titulo titulo-mediano"><span class="l"><span>Tus docentes dan</span></span> <span class="l"><span>la clase. Nosotros,</span></span> <span class="l"><span>todo lo demás.</span></span></h2>
-      <p class="parrafo" data-e>Hacemos toda la coordinación con los profesores, nacionales e internacionales:</p>
+        <p class="paso-num" data-e><b>2</b> Coordinación Académica y Soporte Técnico</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Quién te respalda con</span></span> <span class="l"><span>tus docentes y alumnos</span></span> <span class="l"><span>en el día a día?</span></span></h2>
+        <p class="parrafo" data-e>Para que tú te enfoques en lo importante y nadie se quede sin respuesta, gestionamos contigo la operación completa:</p>
         <ul class="puntos">
-          <li data-e>Invitación, fechas y agenda.</li>
-          <li data-e>Presentaciones y material de cada clase.</li>
-          <li data-e>Grabación en foro o a distancia.</li>
-          <li data-e>Pruebas de conexión y acompañamiento en vivo.</li>
+          <li data-e>Comunicación y seguimiento con profesores para entregas y calendario.</li>
+          <li data-e>Inducción y acompañamiento continuo a los participantes.</li>
+          <li data-e>Soporte técnico en tiempo real antes, durante y después de cada sesión en vivo, módulo, curso, etc.</li>
+          <li data-e>Control de asistencia, reporte de avance académico y resolución de incidencias.</li>
         </ul>
       </div>
       <div class="mosaico-flotante">
-        <figure data-prof="16" data-e><img src="/brochure/img/sede-inc-2.webp" alt="Docente explicando los parámetros en un monitor" width="720" height="608"></figure>
-        <figure data-prof="30" data-e><img src="/brochure/img/sede-inc-4.webp" alt="La Dra. Jenifer Trejo con profesores del Diploma in ECMO" width="720" height="608"></figure>
-        <figure data-prof="24" data-e><img src="/brochure-instituciones/img/grabacion-remota.webp" alt="Docente grabando su clase en el foro" width="900" height="680"></figure>
+        <figure data-prof="16" data-e><img src="/brochure/img/sede-inc-4.webp" alt="La Dra. Jenifer Trejo con profesores del Diploma in ECMO" width="720" height="608"></figure>
+        <figure data-prof="30" data-e><img src="/brochure/img/sede-inc-6.webp" alt="Alumna haciendo una pregunta durante una sesión" width="720" height="608"></figure>
+        <figure data-prof="24" data-e><img src="/brochure-instituciones/img/grabacion-remota.webp" alt="Docente en el foro durante una sesión" width="1280" height="960"></figure>
       </div>
     </div>
   </section>
 
-  <!-- 5. Avales (los de los programas de HCE publicados en la web) -------- -->
-  <section class="diapo diapo-clara" data-titulo="3. Avales" aria-roledescription="diapositiva">
-    <div class="marco">
-      <p class="paso-num" data-e><b>3</b> Avales</p>
-      <h2 class="titulo titulo-mediano"><span class="l"><span>Conocemos el camino</span></span> <span class="l"><span>para avalar un curso.</span></span></h2>
-      <p class="parrafo" data-e>Estos organismos han avalado nuestros programas. Te apoyamos con el expediente para buscar el aval adecuado para el tuyo.</p>
-      <ul class="avales">
+  <!-- 7. Avales (los de los programas de HCE publicados en la web) --------- -->
+  <section class="diapo diapo-clara" data-titulo="3. Avales Académicos" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div>
+        <p class="paso-num" data-e><b>3</b> Avales Académicos</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Cómo le damos</span></span> <span class="l"><span>respaldo y peso curricular</span></span> <span class="l"><span>a tu programa?</span></span></h2>
+        <p class="parrafo" data-e>Para elevar el prestigio de tu experiencia y atraer a más profesionales de la salud, te acompañamos en:</p>
+        <ul class="puntos">
+          <li data-e>Identificación de sociedades médicas, universidades o consejos afines.</li>
+          <li data-e>Armado y entrega de expedientes académicos y cartas descriptivas.</li>
+          <li data-e>Seguimiento administrativo como tus aliados o representantes.</li>
+        </ul>
+      </div>
+      <ul class="avales" aria-label="Organismos que han avalado nuestros programas">
         <li data-e><img src="/brochure/img/logos/elso.webp" alt="ELSO: Extracorporeal Life Support Organization" loading="lazy"><p>Paris International Diploma in ECMO</p></li>
         <li data-e><img src="/brochure/img/logos/fleci.webp" alt="FLECI: Federación Latinoamericana de Enfermería en Cuidado Intensivo" loading="lazy"><p>ECMO Nursing Care Course</p></li>
         <li data-e><img src="/brochure-curso/img/aval-ishlt.webp" alt="Avalado por la ISHLT: International Society for Heart and Lung Transplantation" loading="lazy"><p>Manejo de Avanzada en Insuficiencia Cardiaca</p></li>
@@ -145,110 +207,20 @@
     </div>
   </section>
 
-  <!-- 6. Modalidad ------------------------------------------------------- -->
-  <section class="diapo diapo-hospital" data-titulo="4. Modalidad" aria-roledescription="diapositiva">
-    <div class="marco">
-      <p class="paso-num" data-e><b>4</b> Modalidad</p>
-      <h2 class="titulo titulo-mediano"><span class="l"><span>En línea, en persona</span></span> <span class="l"><span>o las dos.</span></span></h2>
-      <ul class="modalidades">
-        <li data-e><img src="/brochure-instituciones/img/fmt-videoclase.webp" alt="Videoclase con gráficas junto al profesor"><h3>Virtual</h3><p>Clases grabadas y en vivo, para alumnos de cualquier país.</p></li>
-        <li data-e><img src="/brochure/img/sede-scl-6.webp" alt="Alumnos en una práctica presencial con equipo de ECMO"><h3>Presencial</h3><p>Talleres y simulación en tu sede o en tu hospital.</p></li>
-        <li data-e><img src="/brochure/img/sede-iner-5.webp" alt="Práctica de simulación después de la fase virtual"><h3>Híbrido</h3><p>La teoría en el portal y la práctica en persona.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 7. Portal ---------------------------------------------------------- -->
-  <section class="diapo diapo-clara" data-titulo="5. Portal" aria-roledescription="diapositiva" data-oxigenador>
+  <!-- 8. Identidad gráfica ------------------------------------------------- -->
+  <section class="diapo diapo-hospital" data-titulo="4. Identidad Gráfica" aria-roledescription="diapositiva">
     <div class="marco dividido">
       <div class="ficha-programa">
-        <p class="paso-num" data-e><b>5</b> Portal</p>
-        <h2 class="titulo titulo-mediano"><span class="l"><span>Tu propio portal</span></span> <span class="l"><span>o el nuestro.</span></span></h2>
-        <dl class="opciones">
-          <div data-e><dt>A la medida</dt><dd>Desarrollamos un portal completo para tu institución, con tu logo, tus colores y tu dirección web.</dd></div>
-          <div data-e><dt>En renta</dt><dd>Tu curso se imparte en el Portal HCE, que ya está listo y en uso.</dd></div>
-        </dl>
-        <p class="soporte" data-e><strong>24/7</strong><span>Soporte para cursos de 300 alumnos.</span></p>
-      </div>
-      <div class="vitrina">
-        <div class="ventana" data-prof="12" data-e>
-          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Portal del curso</p></div>
-          <div class="ventana-pantallas">
-            <img class="pantalla activa" data-pantalla="portada" src="/brochure-instituciones/img/portal-institucion.webp" alt="Portada del portal con el nombre de la institución" width="1440" height="820" loading="lazy">
-            <img class="pantalla" data-pantalla="cursos" src="/brochure/img/portal/mis-cursos.webp" alt="Mis cursos: el avance de cada curso y el acceso a su aula" width="1215" height="735" loading="lazy">
-            <img class="pantalla" data-pantalla="inicio" src="/brochure/img/portal/inicio.webp" alt="Inicio del alumno: el curso que sigue, las próximas clases en vivo y los pendientes" width="1525" height="609" loading="lazy">
-          </div>
-        </div>
-        <img class="disp-celular" data-prof="30" data-e src="/assets/componentes/portal-aula-celular.webp" alt="Aula del portal en el celular" width="496" height="640" loading="lazy">
-        <div class="vitrina-botones" role="group" aria-label="Ver pantallas del portal" data-e>
-          <button type="button" data-ver="portada" aria-pressed="true">A la medida</button>
-          <button type="button" data-ver="cursos" aria-pressed="false">Portal HCE</button>
-          <button type="button" data-ver="inicio" aria-pressed="false">Inicio del alumno</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Sesiones en vivo ------------------------------------------------ -->
-  <section class="diapo diapo-foto" data-titulo="6. Sesiones en vivo" aria-roledescription="diapositiva">
-    <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure-instituciones/img/camaras.webp" alt=""></div>
-    <div class="cine-velo cine-velo-fuerte" aria-hidden="true"></div>
-    <div class="marco">
-      <p class="paso-num" data-e><b>6</b> Sesiones en vivo</p>
-      <h2 class="titulo"><span class="l"><span>En vivo antes,</span></span> <span class="l"><span>durante y después.</span></span></h2>
-      <dl class="momentos">
-        <div data-e><dt>Antes del curso</dt><dd>Webinars de promoción y difusión para dar a conocer el programa.</dd></div>
-        <div data-e><dt>Durante el curso</dt><dd>Clases, sesiones de preguntas y respuestas, casos clínicos y exámenes.</dd></div>
-        <div data-e><dt>Después del curso</dt><dd>Webinars para egresados y para presentar la siguiente edición.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- 9. Inscripciones, cobro y facturación ------------------------------ -->
-  <section class="diapo diapo-clara" data-titulo="7. Inscripciones y cobro" aria-roledescription="diapositiva">
-    <div class="marco dividido">
-      <div class="ficha-programa">
-        <p class="paso-num" data-e><b>7</b> Inscripciones y cobro</p>
-        <h2 class="titulo titulo-mediano"><span class="l"><span>Se inscriben,</span></span> <span class="l"><span>pagan y facturan</span></span> <span class="l"><span>en línea.</span></span></h2>
+        <p class="paso-num" data-e><b>4</b> Identidad Gráfica</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Cómo hacemos que tu</span></span> <span class="l"><span>programa se vea tan</span></span> <span class="l"><span>sólido como su contenido?</span></span></h2>
+        <p class="parrafo" data-e>Para proyectar profesionalismo y diferenciarte desde el primer vistazo, diseñamos:</p>
         <ul class="puntos">
-          <li data-e><strong>Página web</strong> del curso, con programa, docentes y avales.</li>
-          <li data-e><strong>Inscripción</strong> en línea, con documentos y control de cupo.</li>
-          <li data-e><strong>Cobro</strong> seguro con tarjeta, en pesos o en dólares.</li>
-          <li data-e><strong>Facturación</strong> a los alumnos, con CFDI 4.0.</li>
+          <li data-e>Línea visual, paleta de color y logotipo propios.</li>
+          <li data-e>Plantillas corporativas para presentaciones de tus ponentes.</li>
+          <li data-e>Programa académico atractivo gráficamente.</li>
+          <li data-e>Piezas visuales para difusión, encabezados y materiales descargables.</li>
+          <li data-e>Diseño de diplomas, constancias y certificados.</li>
         </ul>
-        <p class="parrafo nota-admin" data-e>Tu equipo no persigue pagos ni comprobantes.</p>
-      </div>
-      <div class="vitrina vitrina-sola">
-        <div class="ventana" data-prof="12" data-e>
-          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>cnadot.healthcareexp.com</p></div>
-          <div class="ventana-pantallas">
-            <img class="pantalla activa" data-pantalla="pagina" src="/brochure-instituciones/img/cnadot-inicio.webp" alt="Página del CNADOT con las cifras del programa" width="1440" height="900" loading="lazy">
-            <img class="pantalla" data-pantalla="registro" src="/brochure-instituciones/img/cnadot-prerregistro.webp" alt="Formulario de pre-registro" width="1440" height="920" loading="lazy">
-            <img class="pantalla" data-pantalla="pago" src="/brochure-instituciones/img/cnadot-fases-pago.webp" alt="Elegir las fases con su precio y continuar al pago" width="1120" height="700" loading="lazy">
-          </div>
-        </div>
-        <div class="vitrina-botones" role="group" aria-label="Ver pantallas del CNADOT" data-e>
-          <button type="button" data-ver="pagina" aria-pressed="true">Página web</button>
-          <button type="button" data-ver="registro" aria-pressed="false">Registro</button>
-          <button type="button" data-ver="pago" aria-pressed="false">Cobro</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 10. Imagen y difusión ---------------------------------------------- -->
-  <section class="diapo diapo-hospital" data-titulo="8. Imagen y difusión" aria-roledescription="diapositiva">
-    <div class="marco dividido">
-      <div class="ficha-programa">
-        <p class="paso-num" data-e><b>8</b> Imagen y difusión</p>
-        <h2 class="titulo titulo-mediano"><span class="l"><span>Un curso con</span></span> <span class="l"><span>nombre, cara</span></span> <span class="l"><span>y público.</span></span></h2>
-        <ul class="puntos">
-          <li data-e>Diseño del logo y la imagen del curso.</li>
-          <li data-e>Plan de marketing.</li>
-          <li data-e>Difusión en redes sociales y en la página web.</li>
-          <li data-e>Campañas por correo a nuestra base de datos.</li>
-        </ul>
-        <p class="alcance" data-e><strong>+15,000</strong><span>médicos y profesionales de la salud en nuestra base de datos.</span></p>
       </div>
       <ul class="identidades" aria-label="Imagen de algunos de nuestros cursos">
         <li data-prof="14" data-e><img src="/brochure-curso/img/id-paris.webp" alt="Paris International Diploma in ECMO" width="700" height="700"></li>
@@ -259,40 +231,274 @@
     </div>
   </section>
 
-  <!-- 11. Áreas ---------------------------------------------------------- -->
-  <section class="diapo diapo-clara" data-titulo="Áreas en las que trabajamos" aria-roledescription="diapositiva">
-    <div class="marco dividido dividido-areas">
-      <div>
-        <h2 class="titulo titulo-mediano"><span class="l"><span>Ya hicimos cursos</span></span> <span class="l"><span>en estas áreas.</span></span> <span class="l"><span>La tuya puede</span></span> <span class="l"><span>ser la siguiente.</span></span></h2>
-        <p class="parrafo" data-e>Y podemos sumar a tu curso:</p>
-        <ul class="sumar">
-          <li data-e>Simulación clínica y virtual</li>
-          <li data-e>Producción de contenido educativo</li>
-          <li data-e>Inteligencia artificial para el aprendizaje</li>
+  <!-- 9. Producción audiovisual (vitrina con los formatos) ----------------- -->
+  <section class="diapo diapo-clara" data-titulo="5. Producción Audiovisual" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho dividido">
+      <div class="ficha-programa">
+        <p class="paso-num" data-e><b>5</b> Producción Audiovisual</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Cómo convertimos el</span></span> <span class="l"><span>conocimiento clínico en</span></span> <span class="l"><span>contenido de alto impacto?</span></span></h2>
+        <p class="parrafo" data-e>Para retener la atención del alumno sin sacrificar el rigor científico, producimos:</p>
+        <ul class="puntos">
+          <li data-e>Grabación profesional en nuestro foro o en tu estudio, consultorio u hospital, o de forma remota, adaptándonos a tus posibilidades.</li>
+          <li data-e>Edición básica o dinámica con cortinillas, gráficos médicos, subtítulos y animaciones, entre otros.</li>
+          <li data-e>Cápsulas, Videoclases, Video Journal, Animación, Podcast, Entrevista, Testimonios, Role Plays, Infografías, entre otros.</li>
+          <li data-e>Revisión editorial y control de calidad con máxima precisión científica.</li>
         </ul>
       </div>
-      <ul class="areas">
-        <li data-e><strong>Cardiología</strong><span>Insuficiencia cardiaca avanzada y trasplante</span></li>
-        <li data-e><strong>Neumología</strong><span>Con la Sociedad Mexicana de Neumología y Cirugía de Tórax</span></li>
-        <li data-e><strong>Donación de órganos</strong><span>CNADOT, con el CENATRA</span></li>
-        <li data-e><strong>Cuidados críticos</strong><span>ECMO, con el Hôpital Pitié-Salpêtrière de París</span></li>
-        <li data-e><strong>Enfermería</strong><span>ECMO Nursing Care Course</span></li>
+      <div class="vitrina vitrina-sola">
+        <div class="ventana" data-prof="12" data-e>
+          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Producción HCE</p></div>
+          <div class="ventana-pantallas ventana-video">
+            <img class="pantalla activa" data-pantalla="capsula" src="/brochure-instituciones/img/fmt-capsula.webp" alt="Cápsula educativa: presentador con una lista de enfermedades de interés">
+            <img class="pantalla" data-pantalla="videoclase" src="/brochure-instituciones/img/fmt-videoclase.webp" alt="Videoclase remota con gráficas junto al profesor" loading="lazy">
+            <img class="pantalla" data-pantalla="journal" src="/brochure-instituciones/img/fmt-videojournal.webp" alt="Video journal ilustrado a mano sobre EPOC" loading="lazy">
+            <img class="pantalla" data-pantalla="animacion" src="/brochure-instituciones/img/fmt-animacion.webp" alt="Animación con un dato epidemiológico" loading="lazy">
+            <img class="pantalla" data-pantalla="podcast" src="/brochure-instituciones/img/fmt-podcast.webp" alt="Grabación de un podcast médico en foro" loading="lazy">
+            <img class="pantalla" data-pantalla="entrevista" src="/brochure-instituciones/img/fmt-entrevista.webp" alt="Entrevista grabada con iluminación profesional" loading="lazy">
+            <img class="pantalla" data-pantalla="testimonio" src="/brochure-instituciones/img/fmt-testimonio.webp" alt="Testimonio a cámara sobre fondo gris" loading="lazy">
+            <img class="pantalla" data-pantalla="infografia" src="/brochure-instituciones/img/fmt-infografia.webp" alt="Infografía animada sobre hospitalizaciones" loading="lazy">
+            <img class="pantalla" data-pantalla="ilustracion" src="/brochure-instituciones/img/fmt-ilustracion.webp" alt="Ilustración a mano para aprender a controlar la diabetes" loading="lazy">
+            <img class="pantalla" data-pantalla="demostrativo" src="/brochure-instituciones/img/fmt-demostrativo.webp" alt="Video demostrativo del uso de un inhalador" loading="lazy">
+            <img class="pantalla" data-pantalla="cortinilla" src="/brochure-instituciones/img/fmt-teaser.webp" alt="Cortinilla animada de un programa médico" loading="lazy">
+          </div>
+        </div>
+        <div class="vitrina-botones" role="group" aria-label="Ver formatos de contenido" data-e>
+          <button type="button" data-ver="capsula" aria-pressed="true">Cápsula</button>
+          <button type="button" data-ver="videoclase" aria-pressed="false">Videoclase</button>
+          <button type="button" data-ver="journal" aria-pressed="false">Video Journal</button>
+          <button type="button" data-ver="animacion" aria-pressed="false">Animación</button>
+          <button type="button" data-ver="podcast" aria-pressed="false">Podcast</button>
+          <button type="button" data-ver="entrevista" aria-pressed="false">Entrevista</button>
+          <button type="button" data-ver="testimonio" aria-pressed="false">Testimonio</button>
+          <button type="button" data-ver="infografia" aria-pressed="false">Infografía</button>
+          <button type="button" data-ver="ilustracion" aria-pressed="false">Ilustración</button>
+          <button type="button" data-ver="demostrativo" aria-pressed="false">Demostrativo</button>
+          <button type="button" data-ver="cortinilla" aria-pressed="false">Cortinilla</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Portal educativo (capturas con datos de ejemplo) ----------------- -->
+  <section class="diapo diapo-hospital" data-titulo="6. Portal Educativo con App Móvil" aria-roledescription="diapositiva" data-oxigenador>
+    <div class="marco marco-ancho dividido">
+      <div class="ficha-programa">
+        <p class="paso-num" data-e><b>6</b> Portal Educativo con App Móvil</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Dónde y cómo vivirán la</span></span> <span class="l"><span>experiencia tus alumnos?</span></span></h2>
+        <p class="parrafo" data-e>Para ofrecer un entorno de estudio cómodo, moderno y accesible desde cualquier dispositivo, implementamos:</p>
+        <ul class="puntos">
+          <li data-e>Renta de portal listo para usar o desarrollo a la medida desde cero, con personalización total con tu imagen.</li>
+          <li data-e>Acceso vía web y app móvil para estudiar en cualquier momento y lugar, con posibilidad de descarga de contenidos estáticos on demand para experiencia offline.</li>
+          <li data-e>Gestión de encuestas, exámenes, tareas, foros, sesiones y reportes por alumno, grupo o curso, y emisión de constancias automatizada con QR.</li>
+        </ul>
+        <p class="alcance" data-e><strong>24/7</strong><span>Apoyo técnico a más de 300 alumnos al mismo tiempo.</span></p>
+      </div>
+      <div class="aparatos">
+        <div class="ventana" data-prof="10" data-e>
+          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Portal del curso</p></div>
+          <img src="/brochure-curso/img/portal-esc-inicio.webp" alt="Inicio del alumno en la computadora, con la Fase Virtual del diploma de ECMO" width="1500" height="882">
+        </div>
+        <div class="ipad" data-prof="20" data-e><img src="/brochure-curso/img/portal-ipad.webp" alt="Mis cursos en un iPad: Fase Virtual y ECMO Nursing Care Course" width="750" height="1000"></div>
+        <div class="movil" data-prof="32" data-e><img src="/brochure-curso/img/portal-celular.webp" alt="Mis cursos en la app del celular" width="536" height="1100"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Marketing y difusión --------------------------------------------- -->
+  <section class="diapo diapo-clara" data-titulo="7. Marketing y Difusión" aria-roledescription="diapositiva">
+    <div class="marco dividido">
+      <div>
+        <p class="paso-num" data-e><b>7</b> Marketing y Difusión</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Cómo logramos que los</span></span> <span class="l"><span>profesionales indicados</span></span> <span class="l"><span>se inscriban?</span></span></h2>
+        <p class="parrafo" data-e>Para aumentar tu alcance, ejecutamos:</p>
+        <ul class="puntos">
+          <li data-e>Estrategia de comunicación y calendario de contenidos en redes sociales.</li>
+          <li data-e>Campañas de pauta pagada (Paid Ads) segmentadas.</li>
+          <li data-e>Alcance por medio de email marketing.</li>
+          <li data-e>Monitoreo de métricas y optimización continua del presupuesto que tú nos indiques.</li>
+        </ul>
+      </div>
+      <div class="difusion">
+        <figure data-prof="14" data-e><img src="/brochure-instituciones/img/cnadot-convocatoria.webp" alt="Convocatoria del CNADOT para redes sociales" width="900" height="1017"><figcaption>Redes sociales</figcaption></figure>
+        <figure data-prof="26" data-e><img src="/brochure-curso/img/correo-nursing.webp" alt="Correo del ECMO Nursing Care Course" width="900" height="1150"><figcaption>Email marketing</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Sitio web -------------------------------------------------------- -->
+  <section class="diapo diapo-hospital" data-titulo="8. Sitio Web de tu Experiencia" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho dividido">
+      <div class="ficha-programa">
+        <p class="paso-num" data-e><b>8</b> Sitio Web de tu Experiencia</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Dónde consultan los</span></span> <span class="l"><span>interesados toda la</span></span> <span class="l"><span>información en segundos?</span></span></h2>
+        <p class="parrafo" data-e>Para convertir visitas en alumnos inscritos sin fricciones, desarrollamos una landing page con:</p>
+        <ul class="puntos">
+          <li data-e>Presentación clara del programa, temario, fechas y avales.</li>
+          <li data-e>Semblanzas del comité académico y profesores invitados.</li>
+          <li data-e>Sección de preguntas frecuentes y canales directos de contacto.</li>
+          <li data-e>Botones estratégicos conectados directamente al proceso de inscripción y facturación.</li>
+        </ul>
+      </div>
+      <div class="vitrina vitrina-sola">
+        <div class="ventana" data-prof="12" data-e>
+          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>healthcareexp.com/ecmo-nursing-care</p></div>
+          <div class="ventana-pantallas ventana-video">
+            <img class="pantalla activa" data-pantalla="portada" src="/brochure-curso/img/web-nursing.webp" alt="Portada de la página del ECMO Nursing Care Course con el botón de inscripción" width="1400" height="823">
+            <img class="pantalla" data-pantalla="aval" src="/brochure-curso/img/web-nursing-aval.webp" alt="Sección del aval del programa" width="1400" height="823" loading="lazy">
+            <img class="pantalla" data-pantalla="temario" src="/brochure-curso/img/web-nursing-temario.webp" alt="Programa detallado por módulos" width="1400" height="823" loading="lazy">
+            <img class="pantalla" data-pantalla="profesores" src="/brochure-curso/img/web-nursing-profesores.webp" alt="Semblanzas de los profesores internacionales" width="1400" height="823" loading="lazy">
+            <img class="pantalla" data-pantalla="faq" src="/brochure-curso/img/web-nursing-faq.webp" alt="Preguntas frecuentes del curso" width="1400" height="823" loading="lazy">
+          </div>
+        </div>
+        <div class="vitrina-botones" role="group" aria-label="Ver secciones del sitio" data-e>
+          <button type="button" data-ver="portada" aria-pressed="true">Presentación</button>
+          <button type="button" data-ver="aval" aria-pressed="false">Avales</button>
+          <button type="button" data-ver="temario" aria-pressed="false">Temario</button>
+          <button type="button" data-ver="profesores" aria-pressed="false">Profesores</button>
+          <button type="button" data-ver="faq" aria-pressed="false">Preguntas frecuentes</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Registro, pagos y facturación ------------------------------------ -->
+  <section class="diapo diapo-clara" data-titulo="9. Registro, Pagos y Facturación" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho dividido">
+      <div class="ficha-programa">
+        <p class="paso-num" data-e><b>9</b> Registro, Pagos y Facturación</p>
+        <h2 class="titulo titulo-mediano titulo-largo"><span class="l"><span>¿Cómo cobras y</span></span> <span class="l"><span>administras inscripciones</span></span> <span class="l"><span>sin carga operativa?</span></span></h2>
+        <p class="parrafo" data-e>Podemos operar por ti:</p>
+        <ul class="puntos">
+          <li data-e>Formularios de registro y base de datos organizada de participantes.</li>
+          <li data-e>Pasarela de pagos segura con múltiples métodos: tarjeta de crédito, débito, transferencia y meses sin intereses.</li>
+          <li data-e>Emisión y envío de facturas fiscales para tus alumnos.</li>
+          <li data-e>Control de cupos, becas, códigos de descuento y reportes de ingresos.</li>
+        </ul>
+        <p class="nota-legal" data-e>Se considera comisión por gestión financiera.</p>
+      </div>
+      <div class="vitrina vitrina-sola">
+        <div class="ventana" data-prof="12" data-e>
+          <div class="ventana-barra" aria-hidden="true"><span></span><span></span><span></span><p>Inscripción en línea</p></div>
+          <div class="ventana-pantallas">
+            <img class="pantalla activa" data-pantalla="registro" src="/brochure-instituciones/img/cnadot-prerregistro.webp" alt="Formulario de registro del CNADOT" width="1440" height="920">
+            <img class="pantalla" data-pantalla="perfil" src="/brochure-instituciones/img/cnadot-perfil.webp" alt="Elegir el plan de inscripción según el perfil profesional" width="1120" height="660" loading="lazy">
+            <img class="pantalla" data-pantalla="pago" src="/brochure-instituciones/img/cnadot-fases-pago.webp" alt="Elegir las fases con su precio y continuar al pago" width="1120" height="700" loading="lazy">
+            <img class="pantalla" data-pantalla="factura" src="/brochure-curso/img/web-facturacion.webp" alt="Formulario para solicitar la factura" width="1400" height="823" loading="lazy">
+          </div>
+        </div>
+        <div class="vitrina-botones" role="group" aria-label="Ver pantallas de la inscripción" data-e>
+          <button type="button" data-ver="registro" aria-pressed="true">Registro</button>
+          <button type="button" data-ver="perfil" aria-pressed="false">Plan de inscripción</button>
+          <button type="button" data-ver="pago" aria-pressed="false">Pago</button>
+          <button type="button" data-ver="factura" aria-pressed="false">Facturación</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Hosting y mantenimiento ------------------------------------------ -->
+  <section class="diapo diapo-cifras" data-titulo="10. Hosting y Mantenimiento Continuo" aria-roledescription="diapositiva">
+    <div class="marco">
+      <p class="paso-num" data-e><b>10</b> Hosting y Mantenimiento Continuo</p>
+      <h2 class="titulo titulo-mediano"><span class="l"><span>¿Tu plataforma seguirá lista</span></span> <span class="l"><span>para la próxima generación?</span></span></h2>
+      <p class="parrafo" data-e>Para proteger tu inversión y escalar tu programa año con año sin empezar de cero, garantizamos:</p>
+      <ul class="garantias">
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="8" width="34" height="13" rx="3"/><rect x="7" y="27" width="34" height="13" rx="3"/><path d="M14 14.5h.1M14 33.5h.1M22 14.5h12M22 33.5h12"/></svg><p>Alojamiento seguro en servidores de alta disponibilidad y respaldos periódicos.</p></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 24a16 16 0 0 1-28.6 9.8M8 24a16 16 0 0 1 28.6-9.8"/><path d="M37 6v9h-9M11 42v-9h9"/></svg><p>Actualizaciones técnicas, de seguridad y de compatibilidad en web y app.</p></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 40 11v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="m17 24 5 5 10-11"/></svg><p>Resguardo del contenido, historiales y bases de datos de alumnos.</p></li>
+        <li data-e><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 5 11 27h12l-2 16 16-23H25z"/></svg><p>Puesta a punto rápida para lanzar nuevas ediciones o versiones on-demand.</p></li>
       </ul>
     </div>
   </section>
 
-  <!-- 12. Contacto ------------------------------------------------------- -->
+  <!-- 15. Cifras (las que dio la Dra. Trejo el 17 dic 2026) ----------------- -->
+  <section class="diapo diapo-color" data-titulo="Nuestra experiencia que respalda tus resultados" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho">
+      <h2 class="titulo"><span class="l"><span>Nuestra experiencia</span></span> <span class="l"><span>que respalda tus resultados</span></span></h2>
+      <dl class="cifras cifras-cinco">
+        <div data-e><dt>Comunidad de Profesionales Médicos</dt><dd>+<span data-contar="15">15</span>k</dd></div>
+        <div data-e><dt>Clases Producidas</dt><dd>+<span data-contar="1">1</span>k</dd></div>
+        <div data-e><dt>Seminarios Web Organizados</dt><dd>+<span data-contar="300">300</span></dd></div>
+        <div data-e><dt>Docentes Internacionales</dt><dd>+<span data-contar="100">100</span></dd><p>Líderes en EUA, Latinoamérica y Europa.</p></div>
+        <div data-e><dt>Sedes en la Región</dt><dd>+<span data-contar="10">10</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 16. Proceso en línea del tiempo --------------------------------------- -->
+  <section class="diapo diapo-cifras" data-titulo="Nuestro proceso" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho">
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Un proceso claro,</span></span> <span class="l"><span>de principio a fin</span></span></h2>
+      <ol class="linea">
+        <li data-e><strong>Diagnóstico</strong><p>Nos alineamos a la necesidad de tu equipo, a quién está dirigida tu experiencia y presupuesto disponible.</p></li>
+        <li data-e><strong>Diseño</strong><p>Definimos programa y calendario.</p></li>
+        <li data-e><strong>Producción</strong><p>Desarrollamos los contenidos necesarios para montar tu experiencia.</p></li>
+        <li data-e><strong>Lanzamiento</strong><p>Difusión en Web, Redes e email para iniciar inscripciones.</p></li>
+        <li data-e><strong>Operación</strong><p>Experiencia de Usuario cuidada hasta el último minuto.</p></li>
+        <li data-e><strong>Cierre</strong><p>Emisión de Constancias y Reportes Finales.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 17. Cursos a la izquierda, instituciones a la derecha ----------------- -->
+  <section class="diapo diapo-clara" data-titulo="Cursos e instituciones que han confiado en nosotros" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho">
+      <h2 class="titulo titulo-mediano"><span class="l"><span>Cursos e Instituciones que</span></span> <span class="l"><span>han confiado en nosotros</span></span></h2>
+      <div class="confianza">
+        <ul class="cursos-hechos" aria-label="Cursos">
+          <li data-e><img src="/brochure-curso/img/id-paris.webp" alt="Paris International Diploma in ECMO" width="700" height="700"></li>
+          <li data-e><img src="/brochure-curso/img/id-nursing.webp" alt="ECMO Nursing Care Course" width="700" height="700"></li>
+          <li data-e><img src="/brochure-curso/img/id-insuficiencia.webp" alt="Manejo de Avanzada en Insuficiencia Cardiaca" width="700" height="700"></li>
+          <li data-e><img src="/brochure-instituciones/img/cnadot-convocatoria.webp" alt="CNADOT: Curso Nacional Avanzado de Donación de Órganos y Tejidos" width="900" height="1017"></li>
+        </ul>
+        <ul class="logos logos-diez" aria-label="Instituciones">
+          <li data-e><img src="/brochure/img/logos/smnyct.webp" alt="Sociedad Mexicana de Neumología y Cirugía de Tórax"></li>
+          <li data-e><img src="/assets/logo-cenatra.svg" alt="Salud, CENATRA: Centro Nacional de Trasplantes"></li>
+          <li data-e><img src="/brochure/img/logos/iner.webp" alt="INER: Instituto Nacional de Enfermedades Respiratorias"></li>
+          <li data-e><img src="/brochure/img/logos/cardiologia.webp" alt="Instituto Nacional de Cardiología Ignacio Chávez"></li>
+          <li data-e><img src="/brochure/img/logos/ishlt.webp" alt="ISHLT: International Society for Heart and Lung Transplantation"></li>
+          <li data-e><img src="/brochure/img/logos/alat.webp" alt="ALAT: Asociación Latinoamericana de Tórax"></li>
+          <li data-e><img src="/brochure/img/logos/clinica-guayaquil.webp" alt="Clínica Guayaquil"></li>
+          <li data-e><img src="/brochure/img/logos/spi.webp" alt="SPI"></li>
+          <li data-e><img src="/brochure/img/logos/pratico-sante.webp" alt="Prático Santé"></li>
+          <li data-e><img src="/brochure/img/logos/phase-in-medical.webp" alt="Phase in Medical"></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18. Áreas: otra letra y los colores del logo -------------------------- -->
+  <section class="diapo diapo-clara diapo-areas" data-titulo="Áreas en las que trabajamos" aria-roledescription="diapositiva">
+    <div class="marco marco-ancho">
+      <h2 class="areas-titulo" data-e>Ya hicimos experiencias en estas áreas. <em>La tuya puede ser la siguiente.</em></h2>
+      <ul class="areas">
+        <li data-e>Cuidados Intensivos</li>
+        <li data-e>Cardiología</li>
+        <li data-e>Neumología</li>
+        <li data-e>Donación de Órganos y Tejidos</li>
+        <li data-e>Trasplante</li>
+        <li data-e>Enfermería</li>
+        <li data-e>Emergencias</li>
+        <li data-e>Simulación Clínica</li>
+        <li data-e>Educación</li>
+        <li data-e>Investigación</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 19. Contacto. Falta el correo de finanzas: la Dra. Trejo lo pidió debajo
+       del de academia, pero no dio la dirección. Copiar el <li> de academia. -->
   <section class="diapo diapo-contacto" data-titulo="Contacto" aria-roledescription="diapositiva">
     <div class="cine" aria-hidden="true"><img class="cine-fondo" src="/brochure/img/gal-1.webp" alt=""></div>
     <div class="cine-velo cine-velo-fuerte" aria-hidden="true"></div>
     <div class="marco dividido">
       <div>
-        <p class="kicker" data-e>Hablemos</p>
-        <h2 class="titulo"><span class="l"><span>¿Qué curso</span></span> <span class="l"><span>quieres hacer?</span></span></h2>
-        <p class="parrafo" data-e>Cuéntanos el tema y a quién va dirigido. Con eso empezamos tu propuesta.</p>
+        <h2 class="titulo titulo-mediano"><span class="l"><span>Nos convertimos en</span></span> <span class="l"><span>tu equipo aliado.</span></span></h2>
+        <p class="parrafo cierre" data-e>Tu equipo se concentra en la ciencia, nosotros en la experiencia.</p>
+        <p class="llamado" data-e>Hagamos juntos tu próxima experiencia</p>
         <ul class="canales">
-          <li data-e><a href="https://wa.me/525659271906?text=Hola%2C%20quiero%20hacer%20un%20curso%20con%20HCE" target="_blank" rel="noopener"><span>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
-          <li data-e><a href="mailto:academia@healthcareexp.com"><span>Correo</span><strong>academia@healthcareexp.com</strong></a></li>
+          <li data-e><a href="https://wa.me/525659271906?text=Hola%2C%20quiero%20hacer%20una%20experiencia%20acad%C3%A9mica%20con%20HCE" target="_blank" rel="noopener"><span>WhatsApp</span><strong>+52 56 5927 1906</strong></a></li>
+          <li data-e><a href="mailto:academia@healthcareexp.com"><span>Academia</span><strong>academia@healthcareexp.com</strong></a></li>
           <li data-e><a href="https://healthcareexp.com/"><span>Página web</span><strong>healthcareexp.com</strong></a></li>
         </ul>
       </div>
@@ -309,7 +515,7 @@
   <div class="tubo" aria-hidden="true">
     <span class="tubo-sangre"></span>
   </div>
-  <p class="contador" aria-live="polite"><span data-actual>1</span> / <span data-total>12</span></p>
+  <p class="contador" aria-live="polite"><span data-actual>1</span> / <span data-total>19</span></p>
   <button type="button" class="flecha" data-siguiente aria-label="Diapositiva siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
 

@@ -1286,3 +1286,20 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 ## 53. 16 dic 2026 — Claude, SUBIDO
 - Brochure de instituciones, galería "En foro o a distancia": se quitó streaming-control.webp (se leían pantallas de un
   canal deportivo) y va mesa-control.webp, recorte de foro-control. El PDF no cambia: esa hoja muestra la primera foto.
+
+## 54. 17 dic 2026 — Claude, SUBIDO
+- Correcciones de la Dra. Trejo (CORRECCIONES.docx y WhatsApp). Universos con nombre, orden y color nuevos:
+  Soluciones In-House (azul, /brochure-instituciones), Experiencias Académicas a la Medida (verde, /brochure-curso) y
+  Experiencias HCE (naranja, /brochure). Las direcciones no cambian. Imagen del verde: public/universos/portal.webp.
+- /brochure-curso rehecho con sus textos: 19 diapositivas (idea, tipos y modalidad, los 10 servicios en secuencia, una
+  por servicio, cifras, línea del tiempo, cursos e instituciones, áreas y contacto). PDF HCE-Experiencias-Academicas.pdf.
+- /brochure-instituciones queda SOLO con eventos y contenidos: 9 diapositivas. PDF HCE-Soluciones-In-House.pdf. No
+  mezclar ahí lo académico. Ella manda más correcciones de este.
+- Color por brochure: variables --profundo, --venosa, --arterial, --arterial-2, --arterial-suave, --brillo y
+  --fondo-luz (azul en instituciones.css, verde en curso.css). brochure.js: data-acordeon (bloques que se abren).
+- Capturas del portal (portal-*.webp): portal local con sesión y cursos de ejemplo, sin datos de alumnos.
+- Fotos de ProFot recortadas para que no se lean marcas de clientes. Logos nuevos: cardiologia, clinica-guayaquil y
+  phase-in-medical (de sus sitios oficiales).
+- PENDIENTE de la Dra. Trejo: correo de finanzas (va debajo del de academia; hay una nota en el HTML), confirmar
+  +300 Seminarios Web (en el documento también venía +1k) y que Phase in Medical sea la empresa de phaseinmedical.com.
+- La página principal y /brochure siguen con las cifras anteriores (+2,000 alumnos, 50 clases, 8 sedes).

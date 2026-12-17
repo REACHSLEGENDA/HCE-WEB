@@ -84,6 +84,19 @@
   // data-ir="4": botón que lleva a esa diapositiva (mapa del brochure de cursos).
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(Number(b.dataset.ir) - 1)));
 
+  // data-acordeon: fila de bloques donde solo uno está abierto (clic o ratón encima).
+  document.querySelectorAll('[data-acordeon]').forEach((fila) => {
+    const bloques = [...fila.children];
+    const abrir = (bloque) => bloques.forEach((b) => {
+      b.classList.toggle('desplegado', b === bloque);
+      b.querySelector('button').setAttribute('aria-expanded', String(b === bloque));
+    });
+    bloques.forEach((b) => {
+      b.querySelector('button').addEventListener('click', () => abrir(b));
+      if (window.matchMedia('(hover: hover)').matches) b.addEventListener('mouseenter', () => abrir(b));
+    });
+  });
+
   // ---- Teclado --------------------------------------------------------------
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
