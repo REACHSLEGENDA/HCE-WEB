@@ -111,6 +111,19 @@ export async function addToList(email, listId, opciones = {}) {
   }
 }
 
+// Carrito abandonado: alta del contacto y entrada a la lista de recuperación.
+// Se ESPERA antes de responder al navegador (18 dic 2026): antes se lanzaba sin
+// esperar y Netlify congelaba la función al responder, así que casi nadie
+// llegaba a las listas de carrito y sus automatizaciones de Brevo no arrancaban.
+// Con tope de tiempo para que un Brevo lento no retrase el pago; si falla, el
+// pago sigue (el carrito de la plataforma, cobros-seguimiento.js, no depende de esto).
+export async function registrarCarrito(email, listId, { ms = 4000 } = {}) {
+  if (!isConfigured() || !email) return;
+  const signal = AbortSignal.timeout(ms);
+  await upsertContact(email, {}, { signal });
+  await addToList(email, listId, { signal });
+}
+
 // Sacar de una lista no es un error si el contacto no estaba en ella:
 // pasa siempre que alguien paga sin haber abandonado el carrito antes.
 export async function removeFromList(email, listId, opciones = {}) {
@@ -145,7 +158,7 @@ export async function remitentePorDefecto() {
 
 // Correo suelto (transaccional), fuera de las automatizaciones. Sin `de`, usa
 // el remitente de la cuenta de Brevo.
-export async function enviarCorreo({ de, para, asunto, html, claveIdempotencia }) {
+export async function enviarCorreo({ de, para, asunto, html, claveIdempotencia, responderA }) {
   const remitente = de || await remitentePorDefecto();
   if (!remitente) throw new Error('La cuenta de Brevo no tiene un remitente verificado.');
   return brevoFetch('/smtp/email', {
@@ -154,6 +167,7 @@ export async function enviarCorreo({ de, para, asunto, html, claveIdempotencia }
       to: para.map((email) => ({ email })),
       subject: asunto,
       htmlContent: html,
+      ...(responderA ? { replyTo: { email: responderA } } : {}),
       ...(claveIdempotencia ? { headers: { 'Idempotency-Key': claveIdempotencia } } : {}),
     },
   });

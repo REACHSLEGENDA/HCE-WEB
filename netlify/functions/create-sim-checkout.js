@@ -1,15 +1,9 @@
-import { LISTS, isConfigured, upsertContact, addToList } from './_brevo.js';
+import { LISTS, registrarCarrito } from './_brevo.js';
 import { getStripe } from './_stripe.js';
 
 // Carrito abandonado: el contacto entra a la lista de recuperación de Brevo.
 // La automatización espera una hora y comprueba si sigue en la lista antes de
 // enviarle nada, así que basta con sacarlo de ella cuando complete el pago.
-async function registrarCarritoAbandonado(email) {
-  if (!isConfigured() || !email) return;
-  await upsertContact(email);
-  await addToList(email, LISTS.CARRITO_SIM);
-}
-
 export const handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
@@ -124,8 +118,8 @@ export const handler = async (event) => {
 
     const session = await stripe.checkout.sessions.create(sessionOptions);
 
-    // Brevo: registrar carrito abandonado (no bloqueante)
-    registrarCarritoAbandonado(email).catch((err) =>
+    // Brevo: carrito abandonado. Se espera (con tope de tiempo) para que Netlify no corte la llamada.
+    await registrarCarrito(email, LISTS.CARRITO_SIM).catch((err) =>
       console.error('Brevo carrito abandonado error:', err.message)
     );
 

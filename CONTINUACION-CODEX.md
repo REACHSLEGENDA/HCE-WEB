@@ -1349,3 +1349,15 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - Marca de agua de HCE a las tres fotos que no la tenían: gal-3, jen-sim y sede-inc-2 (de /brochure/img). Las
   fotos de retrato (Dra. Trejo, Alain Combes) no la llevan.
 - Al subir /universos se suben también sus cambios de velocidad (sección 56).
+
+## 59. 18 dic 2026 — Claude, SUBIDO
+- Listas de carrito de Brevo (#9 París, #10 Nursing, #11 SIM) casi vacías y sus flujos con 0 iniciados: los
+  create-*-checkout lanzaban el alta a Brevo SIN esperar y Netlify congelaba la función al responder, así que la
+  llamada casi nunca terminaba. Ahora esperan con tope de 4 s (_brevo.registrarCarrito); si Brevo falla, el pago
+  sigue. Prueba: tests/brevo-carrito.test.js. El carrito de la plataforma (cobros-seguimiento.js) no cambia.
+- Ojo: Brevo no vuelve a disparar el flujo a quien YA está en la lista (quien abandonó antes y nunca pagó se
+  queda ahí). Si se quiere que reciba el correo en cada abandono, hay que sacarlo de la lista al terminar el flujo
+  (paso final "remove from list" en Brevo) o desde el código.
+- Revisado en Brevo (conector, solo lectura): última entrada a una lista de carrito el 21 oct; el flujo de Nursing (#4)
+  espera 2 días, revisa la lista #10 y manda el diseño de Jen; reentrada permitida. Lista #12 (inscritos Nursing) en 0
+  porque del 19 sep al 18 dic no hubo ningún pago de Nursing (sí 29 correos de carrito de la plataforma).

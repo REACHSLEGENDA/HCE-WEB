@@ -1,7 +1,7 @@
 import { getStripe } from './_stripe.js';
 import { respuestaCierreParis } from './_cierres.js';
 import { precioConPromo, habilitaMeses, promoAutomatica } from './_promos.js';
-import { LISTS, isConfigured, upsertContact, addToList } from './_brevo.js';
+import { LISTS, registrarCarrito } from './_brevo.js';
 
 const USD_RATE = 18; // Debe coincidir con USD_RATE de la página de inscripción: es lo que ve el alumno.
 
@@ -10,12 +10,6 @@ const LEGAL_TEXT = '*Al contratar nuestros programas, es necesario firmar el acu
 // Carrito abandonado: el contacto entra a la lista de recuperación de Brevo.
 // La automatización espera una hora y comprueba si sigue en la lista antes de
 // enviarle nada, así que basta con sacarlo de ella cuando complete el pago.
-async function registrarCarritoAbandonado(email) {
-  if (!isConfigured() || !email) return;
-  await upsertContact(email);
-  await addToList(email, LISTS.CARRITO_PARIS);
-}
-
 // El 26 de agosto de 2026 la pagina paso a $10,000 parejo para los tres
 // perfiles, pero este archivo se quedo en 19,500 / 18,500: la pantalla decia
 // diez mil y Stripe cobraba diecinueve mil quinientos. Este es el precio que
@@ -163,8 +157,8 @@ export const handler = async (event) => {
 
     const session = await stripe.checkout.sessions.create(sessionOptions);
 
-    // Brevo: registrar carrito abandonado (no bloquea la respuesta si falla)
-    registrarCarritoAbandonado(email).catch((err) =>
+    // Brevo: carrito abandonado. Se espera (con tope de tiempo) para que Netlify no corte la llamada.
+    await registrarCarrito(email, LISTS.CARRITO_PARIS).catch((err) =>
       console.error('Brevo carrito abandonado error:', err.message)
     );
 
