@@ -68,7 +68,7 @@
       mundo.style.setProperty('--ve', String((Math.hypot(window.innerWidth, window.innerHeight) / r.width) * 1.15));
       a.closest('li').classList.add('elegido');
       body.classList.add('viaje');
-      setTimeout(() => { location.href = a.href; }, 820);
+      setTimeout(() => { location.href = a.href; }, 220);
     });
   });
   // Al volver con el botón "atrás" la página vuelve a mostrar los tres.

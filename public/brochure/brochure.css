@@ -84,6 +84,10 @@ body.intro:not(.listo) .controles { opacity: 0; }
   clip-path: inset(0 calc(100% - var(--avance, 0%)) 0 0 round 999px); transition: clip-path 1.1s var(--ease); }
 .tubo-sangre::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0 40%, rgba(255, 255, 255, .45) 50%, transparent 60% 100%); background-size: 220px 100%; animation: flujo 1.6s linear infinite; mix-blend-mode: soft-light; }
 @keyframes flujo { from { background-position: -220px 0; } to { background-position: 220px 0; } }
+/* Leyenda de derechos en todas las diapositivas (también sale en el PDF). */
+.leyenda { position: fixed; left: 0; right: 0; bottom: max(3px, env(safe-area-inset-bottom)); z-index: 41; margin: 0; padding: 0 16px; text-align: center; font-size: 10px; line-height: 1.2; letter-spacing: .01em; color: rgba(255, 255, 255, .55); pointer-events: none; }
+body.tono-claro .leyenda { color: rgba(15, 23, 42, .55); }
+.solo-angosto { display: none; }
 .contador { grid-column: 3; min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .95rem; color: rgba(255, 255, 255, .85); }
 .controles .flecha:last-child { grid-column: 4; }
 
@@ -442,6 +446,7 @@ body.abierto .pista { animation: entra 1.1s var(--ease) 4.6s forwards; }
   .indice-lista { grid-template-columns: minmax(0, 1fr); }
   .firma-nombre { font-size: .66rem; letter-spacing: .1em; }
   .solo-ancho { display: none; }
+  .solo-angosto { display: inline; }
   .cromo-acciones .chip { padding: 0 11px; }
 }
 

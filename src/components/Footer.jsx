@@ -159,7 +159,8 @@ const Footer = () => {
       <div className="f-bottom-strip">
         <div className="footer-container f-bottom-flex">
           <div className="f-copyright">
-            &copy; 2025 Healthcare Training Experience. <span style={{ marginLeft: '8px', opacity: 0.5 }}>Ingeniería Educativa para la Salud.</span>
+            &copy; {new Date().getFullYear()} Healthcare Training Experience, S.C. Todos los derechos reservados. <span style={{ marginLeft: '8px', opacity: 0.5 }}>Ingeniería Educativa para la Salud.</span>
+            <p className="f-derechos">Queda prohibida la reproducción total o parcial de los contenidos, imágenes y materiales de este sitio, por cualquier medio, sin la autorización previa y por escrito de sus titulares.</p>
           </div>
 
           <div className="f-socials" style={{ display: 'none' }}>

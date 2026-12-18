@@ -1309,7 +1309,7 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   (img/3d-*.webp, clase .verbo-3d en curso.css). Se modelaron con three.js solo para generar la imagen; la página no
   carga three.js. Fuente y PNG grandes en entregables/iconos-3d (fuera de git). PDF regenerado.
 
-## 56. 17 dic 2026 — Claude, SUBIDOS SOLO LOS TRES BROCHURES
+## 56. 17 dic 2026 — Claude, SUBIDOS LOS TRES BROCHURES (/universos se subió en la 58)
 - SIN SUBIR (solo en la computadora, a petición de Christian): cambios de public/universos, public/soluciones-borrador,
   netlify/functions/cotizacion.js con su prueba y responderA en _brevo.js.
 - Correcciones de la Dra. Trejo (WhatsApp del 17 dic) a los tres brochures. Desde aquí se editan los index.html directo.
@@ -1341,3 +1341,11 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
   galería INC 2024. Botón "PDF" visible en celular en los tres.
 - Contacto en los tres: tarjeta de la Dra. Trejo (+52 55 3707 8393 y jenifer.trejo@healthcareexp.com) y debajo la de
   la academia (+52 56 5927 1906 y academia@healthcareexp.com), finanzas@ y la página.
+
+## 58. 18 dic 2026 — Claude, SUBIDO (con /universos; sin /soluciones-borrador ni cotizacion.js)
+- Leyenda de derechos (pedido de la Dra. Trejo): en TODAS las diapositivas de los tres brochures (.leyenda, fija abajo,
+  también sale en los PDF; en celular solo "© 2026 HCE. Todos los derechos reservados."), en /universos (.derechos) y
+  en el pie del sitio (Footer.jsx, año automático, con la cláusula de no reproducción).
+- Marca de agua de HCE a las tres fotos que no la tenían: gal-3, jen-sim y sede-inc-2 (de /brochure/img). Las
+  fotos de retrato (Dra. Trejo, Alain Combes) no la llevan.
+- Al subir /universos se suben también sus cambios de velocidad (sección 56).
