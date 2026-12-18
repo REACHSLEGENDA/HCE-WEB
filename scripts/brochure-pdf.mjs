@@ -25,6 +25,8 @@ for (let n = 1; n <= Number(total); n++) {
   }
   // Sin barra de botones, controles ni el botón "comenzar"; el ratón en el centro.
   await p.addStyleTag({ content: '.cromo,.controles,.telon,.grano,.comenzar,.pista{display:none!important}' });
+  // En el PDF la leyenda de derechos va más grande y más arriba (pedido de la Dra. Trejo: se veía muy chica y en la orilla).
+  await p.addStyleTag({ content: '.leyenda{bottom:34px!important;font-size:19px!important;color:rgba(255,255,255,.85)!important}body.tono-claro .leyenda{color:rgba(15,23,42,.78)!important}' });
   await p.evaluate(() => { document.body.style.setProperty('--mx', '0'); document.body.style.setProperty('--my', '0'); });
   await new Promise((r) => setTimeout(r, 300));
   const foto = await p.screenshot({ type: 'jpeg', quality: 84 });

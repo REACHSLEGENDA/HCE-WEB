@@ -1361,3 +1361,8 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - Revisado en Brevo (conector, solo lectura): última entrada a una lista de carrito el 21 oct; el flujo de Nursing (#4)
   espera 2 días, revisa la lista #10 y manda el diseño de Jen; reentrada permitida. Lista #12 (inscritos Nursing) en 0
   porque del 19 sep al 18 dic no hubo ningún pago de Nursing (sí 29 correos de carrito de la plataforma).
+
+## 60. 18 dic 2026 — Claude, SUBIDO
+- Leyenda de derechos más grande y legible (Dra. Trejo: "muy en la orilla", "casi no se ve"): en pantalla 11.5 px y más
+  contraste, sigue debajo de los controles; en el PDF (scripts/brochure-pdf.mjs) 19 px y 34 px arriba de la orilla.
+  Tres PDF regenerados.
