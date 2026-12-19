@@ -235,6 +235,32 @@ const TODAS_LAS_PAGINAS = [
     ],
   },
   {
+    ruta: '/empresarial',
+    noindex: true, // borrador: quitar cuando se publique el botón
+    titulo: 'HCE Empresarial: cursos médicos a la medida y producción de eventos | HCE',
+    descripcion: 'Creamos cursos médicos desde cero y producimos congresos, simposios, video lectures y podcast para sociedades médicas, hospitales, universidades e industria farmacéutica. Solicita una cotización.',
+    imagen: OG('hce.jpg'),
+    prioridad: 0.7,
+    h1: 'Producimos la educación médica de tu institución',
+    texto: { respuesta: 'HCE Empresarial crea cursos, diplomados y seminarios web desde cero (diseño académico, avales, sitio web, registro y pagos, portal con app y constancias) y produce congresos, simposios, lanzamientos y contenidos médicos (video lectures, podcast, streaming y videomemorias) con equipo médico, de producción, creativo y de meeting planning propio.' },
+    archivos: ['src/pages/Empresarial.jsx', 'src/pages/empresarial/Inicio.jsx', 'src/data/empresarial.js'],
+    schema: (p) => [
+      { '@type': 'Service', name: 'HCE Empresarial', serviceType: 'Producción de educación médica para instituciones', provider: proveedor, areaServed: 'Latinoamérica', url: `${SITIO}${p.ruta}` },
+      migas([{ nombre: 'HCE Empresarial', ruta: p.ruta }]),
+    ],
+  },
+  ...[
+    ['/empresarial/cursos', 'Cursos médicos a la medida para instituciones | HCE Empresarial', 'Creamos tu curso, diplomado o seminario web desde cero: diseño académico, avales, identidad, producción audiovisual, portal con app, sitio web, registro y pagos.', 'Creamos tu curso desde cero', 'Diseño académico, coordinación y soporte, avales, identidad gráfica, producción audiovisual, portal educativo con app móvil, marketing, sitio web, registro y pagos, hosting y mantenimiento.', 'src/pages/empresarial/Cursos.jsx'],
+    ['/empresarial/produccion', 'Producción de eventos y contenidos médicos | HCE Empresarial', 'Producimos congresos, simposios, lanzamientos y contenidos médicos: video lectures, podcast, documentales, animación y streaming, con foro estudio propio.', 'Producimos tu evento y tu contenido', 'Meeting planning, streaming, pantallas, escenografía, audio e iluminación; guion, diseño, motion graphics, grabación en foro, locución, traducción y subtitulaje.', 'src/pages/empresarial/Produccion.jsx'],
+    ['/empresarial/nosotros', 'Nosotros | HCE Empresarial', 'Equipo médico, creativo, de producción y de meeting planning que organiza educación médica continua en México y Latinoamérica.', 'El equipo detrás de cada experiencia', 'Más de 15 mil profesionales en nuestra comunidad, mil clases producidas, 300 seminarios web y 100 docentes internacionales, con sedes en México, Ecuador y Chile.', 'src/pages/empresarial/Nosotros.jsx'],
+    ['/empresarial/contacto', 'Solicitar cotización | HCE Empresarial', 'Solicita una cotización para crear tu curso desde cero o producir tu evento y tus contenidos médicos.', 'Cuéntanos qué necesita tu institución', 'Déjanos tus datos y te contactamos para agendar una cita virtual o presencial y presentarte una propuesta.', 'src/pages/empresarial/Contacto.jsx'],
+  ].map(([ruta, titulo, descripcion, h1, respuesta, archivo]) => ({
+    ruta, titulo, descripcion, h1, imagen: OG('hce.jpg'), prioridad: 0.6, noindex: true,
+    texto: { respuesta },
+    archivos: [archivo, 'src/data/empresarial.js'],
+    schema: (p) => [migas([{ nombre: 'HCE Empresarial', ruta: '/empresarial' }, { nombre: h1, ruta: p.ruta }])],
+  })),
+  {
     ruta: '/consultas',
     titulo: 'Consultas de ECMO y medicina crítica | HCE',
     descripcion: 'Respuestas claras sobre ECMO, enfermería crítica y simulación clínica, con fuentes oficiales. Por el equipo académico de HCE.',

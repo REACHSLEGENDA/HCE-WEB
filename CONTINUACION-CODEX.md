@@ -1366,3 +1366,35 @@ Ver INSTRUCCIONES-OTRO-CLAUDE.md y PENDIENTES-JEN-29NOV.md (números).
 - Leyenda de derechos más grande y legible (Dra. Trejo: "muy en la orilla", "casi no se ve"): en pantalla 11.5 px y más
   contraste, sigue debajo de los controles; en el PDF (scripts/brochure-pdf.mjs) 19 px y 34 px arriba de la orilla.
   Tres PDF regenerados.
+
+## 61. 18 dic 2026 — Claude, SUBIDO COMO BORRADOR
+- HCE Empresarial (audio de la Dra. Trejo + Christian: "interfaz nueva, entrada de cine"): dos botones junto al
+  logo, "HCE" y "HCE Empresarial" (Navbar.jsx, .division-switch; en celular el logo queda solo en marca,
+  /assets/componentes/hce-marca.webp, y a 320 px se oculta).
+- Al picar Empresarial: telón negro que crece en círculo desde el botón y tapa todo, encabezado incluido
+  (src/lib/cruceDivision.js + .telon-cruce en index.css); /empresarial lo retira cuando su entrada ya pintó. Volver
+  a HCE usa el mismo telón en blanco.
+- /empresarial (src/pages/Empresarial.jsx + .css, datos en src/data/empresarial.js) es OTRA interfaz: sin Navbar, sin
+  Footer de HCE, sin asistente ni invitación a instalar (App.jsx, Asistentes). Oscura (referencias: Astryx, Linear y
+  Raycast vía refero), Unbounded + Figtree, colores del logo solo como luz. Entrada: el logo se arma por capas desde
+  la profundidad, destello recortado con la forma del logo, "EMPRESARIAL" letra por letra y la pantalla se abre como
+  telón; solo al llegar con el botón o la primera vez por sesión; botón Saltar y Esc.
+- Pestañas (Christian: "multitag, más llenadora, scroll solo en ciertas partes"): /empresarial/* con rutas
+  internas en Empresarial.jsx; cada pestaña en src/pages/empresarial/ (Inicio, Cursos, Produccion, Nosotros,
+  Contacto) y piezas comunes en comunes.jsx. En celular las pestañas bajan a una segunda fila deslizable y la
+  activa se centra. Contenido sacado de los brochures (sin enlazarlos): Cursos = tipos y modalidades + los 10
+  servicios en pestañas con fotos + 4 etapas; Producción = tipos de evento, 15 formatos, servicios Eventos/Contenidos,
+  foro y 4 áreas; Nosotros = cifras (+15k, +1k, +300, +100, +10), áreas, sedes, 19 logos y especialidades;
+  Contacto = formulario (?servicio=curso|produccion lo preselecciona) y qué sigue.
+- Scroll solo en ciertos momentos y nada escondido antes de bajar: barra de avance, abanico de fotos de la portada
+  que se abre, galería fija que corre de lado (≥900 px), línea del proceso, cifras que cuentan y mosaico de cada
+  pestaña. Animaciones CSS nativas (scroll()/view()) dentro de @supports; con "reducir movimiento" nada se mueve.
+  Sin enlaces a los brochures. SEO: las cuatro pestañas nuevas en seo.js (prioridad 0.6) y en el sitemap.
+- Cotización: netlify/functions/cotizacion.js ahora recibe `servicio` (curso | produccion) en vez de `universo`;
+  llega a finanzas@, academia@ y administradores, responder va a quien la pidió; límite 5 cada 10 min por IP y campo
+  trampa `sitio`. tests/cotizacion.test.js actualizado. SEO: /empresarial en seo.js y sitemap.
+- BORRADOR (Christian: "súbelo sin el botón, aún le falta mucho"): en Navbar.jsx `MOSTRAR_EMPRESARIAL = false`
+  oculta el botón (y el logo de celular y los estilos ligados usan .hce-header--division, así que el encabezado
+  de HCE queda igual que antes). /empresarial y sus pestañas funcionan por enlace directo y llevan noindex en
+  seo.js (fuera del sitemap). Para publicar: poner la constante en true y quitar los dos `noindex` de empresarial.
+- public/soluciones-borrador/ queda obsoleto (mandaba `universo`): no subirlo; se puede borrar.

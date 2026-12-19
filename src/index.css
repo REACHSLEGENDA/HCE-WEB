@@ -319,3 +319,19 @@ img, video {
   .section-title { font-size: 1.7rem; }
   .hce-container { padding: 0 1rem; }
 }
+
+/* Telón del cruce HCE <-> HCE Empresarial (src/lib/cruceDivision.js). Encima de
+   todo, también del encabezado y del menú de celular. */
+.telon-cruce {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  pointer-events: all;
+  animation: telon-cruce-entra 0.48s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.telon-cruce--oscuro { background: #05070a; }
+.telon-cruce--claro { background: #ffffff; }
+.telon-cruce--sale { clip-path: none; animation: telon-cruce-sale 0.45s ease forwards; pointer-events: none; }
+/* Crece en círculo desde donde se picó el botón. */
+@keyframes telon-cruce-entra { from { clip-path: circle(0% at var(--x, 50%) var(--y, 50%)); } to { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); } }
+@keyframes telon-cruce-sale { from { opacity: 1; } to { opacity: 0; } }

@@ -54,6 +54,7 @@ const NotFound = lazy(() => conReintento(() => import('./pages/NotFound')));
 const SinConexion = lazy(() => conReintento(() => import('./pages/SinConexion')));
 // Consultas (blog clínico), preguntas frecuentes, hub de programas y hospitales.
 const Consultas = lazy(() => conReintento(() => import('./pages/Consultas')));
+const Empresarial = lazy(() => conReintento(() => import('./pages/Empresarial')));
 const PreguntasFrecuentes = lazy(() => conReintento(() => import('./pages/Consultas')).then((m) => ({ default: m.PreguntasFrecuentes })));
 const ProgramasHub = lazy(() => conReintento(() => import('./pages/Consultas')).then((m) => ({ default: m.Programas })));
 const ParaHospitales = lazy(() => conReintento(() => import('./pages/Consultas')).then((m) => ({ default: m.ParaHospitales })));
@@ -213,6 +214,10 @@ const LimiteDeErrores = ({ children }) => {
 /* ------------------------------------------------------------------------ */
 
 // En la dirección de una división, el inicio es la entrada a su portal.
+// HCE Empresarial es otra interfaz: sin el asistente ni la invitación a instalar
+// el portal de alumnos.
+const Asistentes = () => (useLocation().pathname.startsWith('/empresarial') ? null : <><ChatBot /><InstallApp /></>);
+
 const Inicio = () => (hostDeDivision() ? <PortalDivision /> : <Home />);
 
 // Consultas ocultas (src/data/consultas.js, CONSULTAS_PUBLICAS): un
@@ -242,8 +247,7 @@ function App() {
           <PortalPWA />
           <CookieBanner />
           <Suspense fallback={null}>
-            <ChatBot />
-            <InstallApp />
+            <Asistentes />
           </Suspense>
           <LimiteDeErrores>
           <Suspense fallback={<PageLoader />}>
@@ -308,6 +312,7 @@ function App() {
               <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes />} />
               <Route path="/programas" element={<ProgramasHub />} />
               <Route path="/entrenamiento-en-sitio" element={<ParaHospitales />} />
+              <Route path="/empresarial/*" element={<Empresarial />} />
               {/* Nombre anterior (2 dic): netlify.toml ya redirige con 301; esto cubre la navegación interna. */}
               <Route path="/para-hospitales" element={<Navigate to="/entrenamiento-en-sitio" replace />} />
 

@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { X, Users, Heart, Activity, Award, Gamepad2, PlayCircle, Hospital, Home as HomeIcon, Image, Camera, LogIn, User, LogOut, MessageSquare, Building2, BookOpen, HelpCircle } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { cruzar, precargarEmpresarial } from '../lib/cruceDivision';
 import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
+
+// HCE Empresarial sigue en borrador (18 dic 2026): /empresarial funciona por enlace
+// directo, pero el botón junto al logo se muestra hasta que la Dra. Trejo lo apruebe.
+const MOSTRAR_EMPRESARIAL = false;
 import { CONSULTAS_PUBLICAS } from '../data/consultasVisibles';
 
 const NurseCap = ({ size = 24, ...props }) => (
@@ -21,7 +26,9 @@ const NurseCap = ({ size = 24, ...props }) => (
 const Navbar = () => {
   // En la portada el logo del navbar espera a que termine la firma animada del
   // hero: si aparece antes, se ve el mismo logo dos veces mientras se arma.
-  const enPortada = useLocation().pathname === '/';
+  const { pathname } = useLocation();
+  const enPortada = pathname === '/';
+  const navigate = useNavigate();
 
   const { user, logout } = useAuth();
   const [scrolled, setScrolled] = useState(false);
@@ -52,7 +59,7 @@ const Navbar = () => {
 
   return (
     <>
-      <header className={`hce-header ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`hce-header ${scrolled ? 'scrolled' : ''}${MOSTRAR_EMPRESARIAL ? ' hce-header--division' : ''}`}>
         <div 
           className={`menu-toggle ${navOpen ? 'active' : ''}`} 
           id="menuToggle"
@@ -65,9 +72,34 @@ const Navbar = () => {
 
         <div className={`logo-wrap ${enPortada ? 'logo-wrap--espera' : ''}`}>
           <Link to="/">
-            <img src="/assets/componentes/ghghg-scaled.png" alt="HCE Logo" />
+            {/* En celular solo la marca: junto a los botones HCE / Empresarial no cabe el nombre. */}
+            {MOSTRAR_EMPRESARIAL ? (
+              <picture>
+                <source media="(max-width: 480px)" srcSet="/assets/componentes/hce-marca.webp" />
+                <img src="/assets/componentes/ghghg-scaled.png" alt="HCE Logo" />
+              </picture>
+            ) : (
+              <img src="/assets/componentes/ghghg-scaled.png" alt="HCE Logo" />
+            )}
           </Link>
         </div>
+
+        {/* HCE / HCE Empresarial (pedido de la Dra. Trejo, 18 dic 2026). Empresarial es
+            otra interfaz (/empresarial, sin este encabezado): se entra con un telón negro. */}
+        {MOSTRAR_EMPRESARIAL && (
+        <nav className="division-switch" aria-label="Sitio">
+          <Link to="/" className="activo" aria-current={enPortada ? 'page' : undefined}>HCE</Link>
+          <Link
+            to="/empresarial"
+            onClick={(e) => cruzar(e, navigate, '/empresarial', 'oscuro')}
+            onMouseEnter={precargarEmpresarial}
+            onFocus={precargarEmpresarial}
+            onTouchStart={precargarEmpresarial}
+          >
+            <span className="division-switch-largo">HCE&nbsp;</span>Empresarial
+          </Link>
+        </nav>
+        )}
 
         <div className="header-user-action">
           {user ? (

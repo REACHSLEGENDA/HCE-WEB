@@ -633,3 +633,68 @@
     animation: none;
   }
 }
+
+/* HCE / HCE Empresarial: dos botones junto al logo (pedido de la Dra. Trejo,
+   18 dic 2026). La pastilla blanca se desliza al lado activo. */
+.division-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: #eef2f7;
+  pointer-events: auto;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  isolation: isolate;
+}
+.division-switch a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: #475569;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+.division-switch a:hover { color: #020810; }
+.division-switch a.activo { color: #020810; }
+.division-switch a:focus-visible { outline: 3px solid #00a6c8; outline-offset: 2px; }
+.division-switch a.activo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(2, 8, 16, 0.12);
+  animation: division-pastilla 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Empresarial: oscuro, anuncia la otra interfaz. */
+.division-switch a:not(.activo) { background: #05070a; color: #fff; margin-left: 4px; }
+.division-switch a:not(.activo):hover { background: #1a2130; color: #fff; }
+@keyframes division-pastilla { from { opacity: 0; transform: scale(0.85); } }
+
+@media (max-width: 768px) {
+  .division-switch { font-size: 0.75rem; padding: 3px; }
+  .division-switch a { min-height: 34px; padding: 0 11px; }
+  .division-switch-largo { display: none; }
+}
+@media (max-width: 480px) {
+  .hce-header--division { gap: 10px; }
+  .hce-header--division .menu-toggle { flex: none; }
+  .hce-header--division .logo-wrap { height: 30px; }
+  .hce-header--division .logo-wrap a, .hce-header--division .logo-wrap picture { display: flex; height: 100%; }
+  .hce-header--division .logo-wrap img { height: 100%; width: auto; max-width: none; }
+}
+@media (max-width: 350px) {
+  .hce-header--division .logo-wrap { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .division-switch a.activo::before { animation: none; }
+}
